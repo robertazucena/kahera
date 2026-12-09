@@ -152,3 +152,21 @@ Plan payments (owners paying Kahera through PayMongo) are separate: Phase 04.
   (migration `20261210000100`).
 - Browser tests wait up to 45 s per step and save `tests/e2e/.out/failure-N.png`
   of every open page when something fails.
+
+## Suppliers
+
+- Restock tab → **Suppliers** (owners and managers): name, mobile number (Call / Text) and notes; how much was spent there this month and all time, the last purchase, what is usually bought there and its restocks. **Restock from here** opens the restock form with the supplier filled in. Removing a supplier archives it; its restocks stay.
+- The restock form's **Supplier** box suggests saved suppliers; typing a new name adds it as a supplier when the restock is saved (works offline).
+- `purchase.record` sends `supplier_id` only once the supplier is on the server, otherwise just `supplier_name`, so a supplier the server turns down (e.g. two phones adding the same name offline) can never make the restock fail.
+- The server links restocks by name (migration `20261210000300`): a new restock with a name but no id gets the active supplier of that name; adding or renaming a supplier links unlinked restocks typed with that name (old or new). Restocks stay permanent apart from that one link.
+- Reports → **Spending by supplier** for the chosen days.
+- Test: `tests/e2e/suppliers.e2e.mjs` (part of `npm run test:staging`).
+
+## Suppliers
+
+- Restock tab → **Suppliers** (owners and managers): name, mobile number (Call / Text) and notes; how much was spent there this month and all time, the last purchase, what is usually bought there and its restocks. **Restock from here** opens the restock form with the supplier filled in. Removing a supplier archives it; its restocks stay.
+- The restock form's **Supplier** box suggests saved suppliers; typing a new name adds it as a supplier when the restock is saved (works offline).
+- `purchase.record` sends `supplier_id` only once the supplier is on the server, otherwise just `supplier_name`, so a supplier the server turns down (e.g. two phones adding the same name offline) can never make the restock fail.
+- The server links restocks by name (migration `20261210000300`): a new restock with a name but no id gets the active supplier of that name; adding or renaming a supplier links unlinked restocks typed with that name (old or new). Restocks stay permanent apart from that one link. Restocks show the supplier's current name.
+- Reports → **Spending by supplier** for the chosen days.
+- Test: `tests/e2e/suppliers.e2e.mjs` (part of `npm run test:staging`).

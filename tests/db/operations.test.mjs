@@ -239,3 +239,23 @@ test('upserts without optional columns use the column defaults (sort = 0)', asyn
   assert.equal(s.sort, 7);
   await rejects(db.rpc(owner, 'upsert_category', { store_id: sid, sort: 1 }), /not-null|null value|23502/);
 });
+
+test('restocks link to their supplier by name: before, after, offline and on rename', async () => {
+  const buy = (supplier_name, extra = {}) => db.rpc(owner, 'record_purchase', { store_id: sid, client_txn_id: uuid(), supplier_name, paid_from: 'owner_pocket', items: [{ product_id: coke.id, qty: 1, unit_cost_centavos: 1500 }], ...extra });
+  const supOf = async (id) => (await db.sql(`select supplier_id from public.purchases where id = $1`, [id]))[0].supplier_id;
+  const early = await buy(' puregold ');
+  assert.equal(await supOf(early.purchase_id), null, 'no supplier yet');
+  const pg = await db.rpc(owner, 'upsert_supplier', { store_id: sid, name: 'Puregold' });
+  assert.equal(await supOf(early.purchase_id), pg.id, 'adding the supplier links the older typed restock');
+  const later = await buy('PUREGOLD');
+  assert.equal(await supOf(later.purchase_id), pg.id, 'a new restock typed with the name is linked');
+  const ben = await buy('Mang Ben');
+  const mb = await db.rpc(owner, 'upsert_supplier', { store_id: sid, name: 'Mang Ben' });
+  const ben2 = await buy('Mang Ben');
+  await db.rpc(owner, 'upsert_supplier', { store_id: sid, id: mb.id, name: 'Mang Ben (delivery)' });
+  assert.deepEqual([await supOf(ben.purchase_id), await supOf(ben2.purchase_id)], [mb.id, mb.id], 'still linked after a rename');
+  const other = await buy('Palengke', { supplier_id: mb.id });
+  assert.equal(await supOf(other.purchase_id), mb.id, 'an explicit supplier_id wins');
+  await rejects(db.sql(`update public.purchases set supplier_id = $1 where id = $2`, [pg.id, ben.purchase_id]), /permanent_record|cannot be edited/);
+  await rejects(db.sql(`update public.purchases set total_centavos = 1 where id = $1`, [early.purchase_id]), /permanent_record|cannot be edited/);
+});

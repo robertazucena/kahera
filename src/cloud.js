@@ -343,8 +343,9 @@ export const payQr = {
 export const credit = {
   async setLimit(storeId, customerId, centavos) {
     const rows = await run(
-      supabase.from('credit_accounts').update({ credit_limit_centavos: centavos }).eq('store_id', storeId).eq('customer_id', customerId).select('id'),
+      supabase.from('credit_accounts').update({ credit_limit_centavos: centavos }).eq('store_id', storeId).eq('customer_id', customerId).select('*'),
     );
     if (!rows || !rows.length) throw new CloudError('no_credit_account', 'You can set a limit after their first utang.');
+    return rows[0];
   },
 };

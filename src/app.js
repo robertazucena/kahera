@@ -2212,7 +2212,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
   <section class="panel">
     <h3>New restock</h3>
     <div class="stack">
-      <div class="field"><label for="rs-sup">Where you bought it <span style="font-weight:400">(optional)</span></label><input class="input" id="rs-sup" value="${h(s.rs.supplier)}" placeholder="e.g. Puregold, palengke, grocery"></div>
+      <div class="field"><label for="rs-sup">Supplier <span style="font-weight:400">(optional)</span></label><input class="input" id="rs-sup" list="sup-list" autocomplete="off" value="${h(s.rs.supplier)}" placeholder="e.g. Puregold, palengke, grocery"><datalist id="sup-list">${kEnsure(a).suppliers.map((x) => `<option value="${h(x.name)}"></option>`).join("")}</datalist><span class="hint" id="rs-suphint">${s.rs.supplier.trim() && !kSupByName(s.rs.supplier) ? "New supplier. It will be added to your suppliers." : ""}</span></div>
       ${kOn() && kDrawer().open ? `<div class="field"><label for="rs-from">Paid from</label><select class="select" id="rs-from">${Object.entries(kFrom).map(([k, v]) => `<option value="${k}" ${(s.rs.from || "cash_drawer") === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>` : ""}
       <div class="field"><label for="rs-pick">Add a product</label>
         <div style="display:flex;gap:8px"><select class="select" id="rs-pick"><option value="">Choose a product\u2026</option>${t.map((e) => `<option value="${e.id}">${h(e.name)} (${e.stock} left)</option>`).join("")}</select></div>
@@ -2235,7 +2235,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
       <button class="btn primary lg block" data-act="saveRestock" ${s.rs.items.length ? "" : "disabled"}>Save restock</button>
     </div>
   </section>
-  <section class="panel"><h3>Recent restocks</h3>
+  <div><section class="panel"><h3>Recent restocks</h3>
     ${
       a.restocks.length
         ? `<div class="list">${a.restocks
@@ -2247,7 +2247,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
             .join("")}</div>`
         : '<p style="color:var(--ink-3)">No restocks yet. Saved restocks appear here.</p>'
     }
-  </section></div>`;
+  </section>${kSupPanel()}</div></div>`;
     }
     function Ga(a) {
       const A = F().products.find((t) => t.id === a);
@@ -2272,7 +2272,9 @@ import { createSync, cents as kC, newId } from "./sync.js";
         i && ((i.stock += o.qty), o.cost > 0 && (i.cost = o.cost));
       });
       const e = t.reduce((o, i) => o + i.qty * i.cost, 0);
-      const kR = { id: oa(), ts: Date.now(), supplier: s.rs.supplier, items: t, total: e, ...(s.rs.from ? { from: s.rs.from } : {}) };
+      const kSu = s.rs.supplier.trim() ? kSupByName(s.rs.supplier) || kAddSupplier(s.rs.supplier.trim()) : null;
+      // Link by id only once the supplier is on the server; until then the name links it.
+      const kR = { id: oa(), ts: Date.now(), supplier: kSu ? kSu.name : "", ...(kSu ? { sid: kSu.id } : {}), ...(kSu && !kSu.pending ? { sidSynced: !0 } : {}), items: t, total: e, ...(s.rs.from ? { from: s.rs.from } : {}) };
       (kOpRestock(kR),
         A.restocks.unshift(kR),
         A.restocks.length > 150 && (A.restocks.length = 150),
@@ -2858,7 +2860,19 @@ import { createSync, cents as kC, newId } from "./sync.js";
               .join("")}</div>${slow.length > 8 ? `<button class="btn block" style="margin-top:12px" data-act="repSlowAll">${R.slowAll ? "Show fewer" : `Show all ${slow.length}`}</button>` : ""}`
           : `<div class="allgood"><span>${c("check", 20)}</span><b>Everything is selling</b><small>Every product in stock sold at least once on these days.</small></div>`
       }</section>
-    </div>`;
+    </div>${(() => {
+      const sp = kSupSpend(from, to2),
+        spT = sp.reduce((t, x) => t + x.a, 0),
+        spTop = Math.max(...sp.map((x) => x.a), 1);
+      return sp.length
+        ? `<section class="panel" style="margin-top:16px"><div class="hhead sp"><h3>Spending by supplier</h3><b class="num">${M(spT)}</b></div><div class="rlist">${sp
+            .map(
+              (x) =>
+                `<div class="rrow"><div class="rb"><div class="rt"><b>${x.name ? h(x.name) : "<span>No supplier</span>"}</b><span class="num">${M(x.a)}</span></div><div class="rbar"><i style="width:${Math.max(2, Math.round((x.a / spTop) * 100))}%"></i></div><small><span>${x.n === 1 ? "1 restock" : x.n + " restocks"}</span></small></div></div>`,
+            )
+            .join("")}</div></section>`
+        : "";
+    })()}`;
     }
     const kQty = (q) => String(Math.round(q * 1000) / 1000);
     // End-of-day summary for one day, as lines that can be shown or shared.
@@ -2960,6 +2974,129 @@ import { createSync, cents as kC, newId } from "./sync.js";
       } catch {
         N("Couldn't copy. Try again.");
       }
+    }
+    // --- suppliers
+    const kSupKey = (n) => String(n || "").trim().toLowerCase();
+    const kSup = (id) => (kEnsure(F()).suppliers || []).find((x) => x.id === id);
+    const kSupByName = (n) => (kEnsure(F()).suppliers || []).find((x) => kSupKey(x.name) === kSupKey(n));
+    function kAddSupplier(name, phone = "", notes = "") {
+      const d = kEnsure(F()),
+        su = { id: newId(), name: name.trim().slice(0, 120), phone, notes, created: Date.now(), ...(kOn() ? { pending: !0 } : {}) };
+      (d.suppliers.push(su), d.suppliers.sort((a, b) => a.name.localeCompare(b.name)));
+      kOn() && kSync.enqueue("supplier.upsert", { id: su.id, name: su.name, phone: phone || null, notes: notes || null });
+      return su;
+    }
+    // Restocks from a supplier: linked ones, plus older ones typed with the same name.
+    function kSupRestocks(su) {
+      const k = kSupKey(su.name);
+      return F().restocks.filter((r) => r.sid === su.id || (!r.sid && kSupKey(r.supplier) === k));
+    }
+    function kSupStats(su) {
+      const L = kSupRestocks(su),
+        now = new Date(),
+        mStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime(),
+        items = {};
+      L.forEach((r) => r.items.forEach((i) => ((items[i.pid || i.name] = items[i.pid || i.name] || { name: i.name, q: 0, a: 0 }), (items[i.pid || i.name].q += i.qty), (items[i.pid || i.name].a += i.qty * (i.cost || 0)))));
+      return {
+        L,
+        month: L.filter((r) => r.ts >= mStart).reduce((t, r) => t + r.total, 0),
+        all: L.reduce((t, r) => t + r.total, 0),
+        last: L.reduce((t, r) => Math.max(t, r.ts), 0),
+        top: Object.values(items).sort((a, b) => b.q - a.q).slice(0, 5),
+      };
+    }
+    function kSupPanel() {
+      const d = kEnsure(F());
+      return `<section class="panel" style="margin-top:16px"><div class="hhead sp"><h3>Suppliers</h3><button class="btn ghost sm" data-act="supAdd">${c("plus", 15)}Add supplier</button></div>${
+        d.suppliers.length
+          ? `<div class="list" id="suplist">${d.suppliers
+              .map((su) => ({ su, st: kSupStats(su) }))
+              .sort((a, b) => b.st.last - a.st.last || a.su.name.localeCompare(b.su.name))
+              .map(
+                ({ su, st }) =>
+                  `<button class="li" data-act="supOpen" data-id="${su.id}"><div class="hrow"><b>${h(su.name)}</b><div class="sm num">${st.last ? `<span>Last bought ${kWhen(st.last)}</span>` : "<span>No restocks yet</span>"}${su.phone ? ` \xB7 ${h(su.phone)}` : ""}</div></div><div style="text-align:right"><b class="num">${M(st.month)}</b><div class="sm">this month</div></div></button>`,
+              )
+              .join("")}</div>`
+          : '<p class="cempty">Save where you buy your stock, with their number, to see how much you spend at each. Suppliers you type in a restock are added here too.</p>'
+      }</section>`;
+    }
+    function kSupModal(id) {
+      const su = kSup(id);
+      if (!su) return aa();
+      const st = kSupStats(su),
+        tel = su.phone ? su.phone.replace(/[^\d+]/g, "") : "";
+      sa(`<h3>${h(su.name)}</h3>${su.notes ? `<p class="sub">${h(su.notes)}</p>` : ""}
+  ${tel ? `<div class="row2" style="margin:10px 0 4px"><a class="btn" href="tel:${h(tel)}">${c("bell", 16)}Call</a><a class="btn" href="sms:${h(tel)}">${c("edit", 16)}Text</a></div>` : ""}
+  <div class="summary" style="margin-top:12px">
+    <div class="rline"><span>This month</span><span class="num">${M(st.month)}</span></div>
+    <div class="rline"><span>All time</span><span class="num">${M(st.all)}</span></div>
+    <div class="rline"><span>Restocks</span><span class="num">${st.L.length}</span></div>
+    ${st.last ? `<div class="rline"><span>Last bought</span><span class="num">${$(st.last)}</span></div>` : ""}
+  </div>
+  ${st.top.length ? `<h4 class="eodh">What you buy here</h4><div class="summary">${st.top.map((i) => `<div class="rline"><span>${h(i.name)}</span><span class="num">${kQty(i.q)}</span></div>`).join("")}</div>` : ""}
+  ${
+    st.L.length
+      ? `<h4 class="eodh">Restocks</h4><div class="list">${st.L.slice(0, 8)
+          .map((r) => `<button class="li" data-act="viewRestock" data-id="${r.id}"><div><b class="num">${$a(r.ts)}</b><div class="sm"><span>${r.items.length === 1 ? "1 product" : r.items.length + " products"}</span></div></div><b class="num">${M(r.total)}</b></button>`)
+          .join("")}</div>`
+      : ""
+  }
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn primary" data-act="supRestock" data-id="${su.id}">${c("bag", 16)}Restock from here</button><button class="btn" data-act="supEdit" data-id="${su.id}">${c("edit", 16)}Edit</button><button class="btn ghost" data-act="supDel" data-id="${su.id}">${c("trash", 16)}Remove</button></div>`);
+    }
+    function kSupEditModal(id) {
+      const su = id ? kSup(id) : null;
+      sa(`<h3>${su ? "Edit supplier" : "Add supplier"}</h3>
+  <div class="stack" data-enter="supSave">
+    <div class="field"><label for="su-name">Name</label><input class="input" id="su-name" maxlength="120" value="${h(su ? su.name : "")}" placeholder="e.g. Puregold, palengke, Mang Ben (delivery)" data-autofocus></div>
+    <div class="field"><label for="su-phone">Mobile number <span class="hint">(optional)</span></label><input class="input" id="su-phone" inputmode="tel" value="${h(su ? su.phone : "")}" placeholder="0917 123 4567"></div>
+    <div class="field"><label for="su-notes">Notes <span class="hint">(optional)</span></label><input class="input" id="su-notes" maxlength="300" value="${h(su ? su.notes : "")}" placeholder="e.g. Delivers Tuesdays, pay in 7 days"></div>
+    <p class="err" id="suerr"></p>
+    <div><button class="btn primary" data-act="supSave" data-id="${su ? su.id : ""}">${su ? "Save" : "Add supplier"}</button></div>
+  </div>`);
+    }
+    function kSupSave(id) {
+      const name = f("su-name"),
+        phone = kPhone(f("su-phone")),
+        notes = f("su-notes"),
+        same = kSupByName(name);
+      if (!name) return void (m("#suerr").textContent = "Enter the supplier's name.");
+      if (phone === null) return void (m("#suerr").textContent = "Check the mobile number.");
+      if (same && same.id !== id) return void (m("#suerr").textContent = "You already have a supplier with that name.");
+      let su = id ? kSup(id) : null;
+      if (!su) su = kAddSupplier(name, phone, notes);
+      else {
+        // Restocks typed with the old name stay with this supplier (the server links them too).
+        const old = kSupKey(su.name);
+        F().restocks.forEach((r) => !r.sid && kSupKey(r.supplier) === old && (r.sid = su.id));
+        (Object.assign(su, { name: name.slice(0, 120), phone, notes }),
+          kEnsure(F()).suppliers.sort((a, b) => a.name.localeCompare(b.name)),
+          kOn() && kSync.enqueue("supplier.upsert", { id: su.id, name: su.name, phone: phone || null, notes: notes || null }));
+      }
+      (ta(z().id), D(), kSupModal(su.id), N(id ? "Supplier saved." : `Supplier added: ${su.name}`));
+    }
+    function kSupDel(b) {
+      const d = kEnsure(F()),
+        su = kSup(b.dataset.id);
+      if (!su) return;
+      if (b.dataset.confirm !== "1") return ((b.dataset.confirm = "1"), (b.innerHTML = c("trash", 16) + "<span>Tap again to remove</span>"), b.classList.add("danger"));
+      ((d.suppliers = d.suppliers.filter((x) => x.id !== su.id)),
+        kOn() && kSync.enqueue("supplier.upsert", { id: su.id, archived: !0 }),
+        ta(z().id),
+        aa(),
+        D(),
+        N(`Supplier removed: ${su.name}. Their restocks are kept.`));
+    }
+    // Spending by supplier for Reports.
+    function kSupSpend(from, to) {
+      const by = {};
+      F().restocks.forEach((r) => {
+        if (r.ts < from || r.ts >= to) return;
+        const su = (r.sid && kSup(r.sid)) || kSupByName(r.supplier),
+          k = su ? su.id : kSupKey(r.supplier) || "-",
+          x = by[k] || (by[k] = { name: su ? su.name : r.supplier || "", n: 0, a: 0 });
+        ((x.n += 1), (x.a += r.total));
+      });
+      return Object.values(by).sort((a, b) => b.a - a.a);
     }
     function Kt() {
       const a = z(),
@@ -3440,7 +3577,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
     let kSig = "",
       kSignOutAnyway = !1;
     const kSigOf = (d) =>
-      JSON.stringify([d.products, d.sales.slice(0, 50), d.restocks.slice(0, 20), d.customers, d.credit.slice(0, 50), d.expenses.slice(0, 60), d.expCats]);
+      JSON.stringify([d.products, d.sales.slice(0, 50), d.restocks.slice(0, 20), d.customers, d.credit.slice(0, 50), d.expenses.slice(0, 60), d.expCats, d.suppliers]);
     const kOn = () => {
       const st = z();
       return !!(st && st.cloud && kSync && kSync.storeId === st.id);
@@ -3511,6 +3648,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
           {
             client_txn_id: newId(),
             supplier_name: r.supplier || null,
+            ...(r.sid && r.sidSynced ? { supplier_id: r.sid } : {}),
             ...(r.from ? { paid_from: r.from } : {}),
             occurred_at: new Date(r.ts).toISOString(),
             items: r.items.map((i) => ({ product_id: i.pid, qty: i.qty, unit_cost_centavos: kC(i.cost) })),
@@ -3806,7 +3944,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
       kMgr = (st = z()) => !!st && (!st.cloud || st.role === "owner" || st.role === "manager");
     function kEnsure(d) {
       if (!d) return d;
-      (d.customers || (d.customers = []), d.credit || (d.credit = []), d.expenses || (d.expenses = []), d.refunds || (d.refunds = []));
+      (d.customers || (d.customers = []), d.credit || (d.credit = []), d.expenses || (d.expenses = []), d.refunds || (d.refunds = []), d.suppliers || (d.suppliers = []));
       (d.expCats && d.expCats.length) || (d.expCats = kExpCatsLocal.map((n) => ({ id: n, name: n })));
       return d;
     }
@@ -3927,7 +4065,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
   <div class="stack" data-enter="custPaySave">
     <div class="field"><label for="cp-amt">Amount paid</label><div class="prefix"><span>₱</span><input class="input num" id="cp-amt" inputmode="decimal" value="${cu.bal.toFixed(2)}" data-autofocus></div></div>
     <div class="seg kpay" role="radiogroup" aria-label="Paid with">${["cash", "gcash", "maya"].map((p) => `<button type="button" role="radio" aria-checked="${p === s.cpM}" class="${p === s.cpM ? "on" : ""}" data-act="cpM" data-v="${p}" data-id="${id}">${kPayName[p]}</button>`).join("")}</div>
-    ${s.cpM !== "cash" ? `<div class="field"><label for="cp-ref">Reference no. <span class="hint">(optional)</span></label><input class="input num" id="cp-ref" inputmode="numeric" maxlength="40" autocomplete="off"></div>` : ""}
+    ${s.cpM !== "cash" ? `<div class="field"><label for="cp-ref">Reference no. <span class="hint">(optional)</span></label><input class="input num" id="cp-ref" inputmode="numeric" maxlength="40" autocomplete="off" value="${h(s.cpRef || "")}"></div>` : ""}
     <p class="err" id="cperr"></p>
     <button class="btn primary lg block" data-act="custPaySave" data-id="${id}">Save payment</button>
   </div>`);
@@ -3935,7 +4073,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
     function kCustPaySave(id) {
       const cu = kCust(id),
         amt = Math.round(Z(f("cp-amt")) * 100) / 100,
-        ref = f("cp-ref"),
+        ref = (m("#cp-ref") ? f("cp-ref") : "") || (s.cpM !== "cash" ? (s.cpRef || "").trim() : ""),
         mth = s.cpM || "cash";
       if (!cu) return aa();
       if (!(amt > 0)) return void (m("#cperr").textContent = "Enter the amount paid.");
@@ -3993,7 +4131,8 @@ import { createSync, cents as kC, newId } from "./sync.js";
         if (st.cloud) {
           if (!navigator.onLine) return void (m("#cuerr").textContent = "Connect to the internet to change the utang limit.");
           try {
-            await cloud.credit.setLimit(st.id, cu.id, lim == null ? null : kC(lim));
+            const acct = await cloud.credit.setLimit(st.id, cu.id, lim == null ? null : kC(lim));
+            kOn() && acct && (await kSync.putRows("credit_accounts", [acct]));
           } catch (e) {
             return void (m("#cuerr").textContent = e.message);
           }
@@ -5061,6 +5200,15 @@ import { createSync, cents as kC, newId } from "./sync.js";
         (a.closest("#modal") && aa(), s.hist && (s.hist.open = !1), s.rep && (s.rep.open = !1), (s.tab = a.dataset.t), (s.cartOpen = !1), D(), window.scrollTo(0, 0));
       },
       tabMore: () => kMoreModal(),
+      supAdd: () => kSupEditModal(null),
+      supOpen: (a) => kSupModal(a.dataset.id),
+      supEdit: (a) => kSupEditModal(a.dataset.id),
+      supSave: (a) => kSupSave(a.dataset.id || null),
+      supDel: (a) => kSupDel(a),
+      supRestock: (a) => {
+        const su = kSup(a.dataset.id);
+        (aa(), su && (s.rs.supplier = su.name), (s.tab = "restock"), D(), window.scrollTo(0, 0));
+      },
       repOpen: () => {
         (s.hist && (s.hist.open = !1), (kRep().open = !0), D(), window.scrollTo(0, 0));
       },
@@ -5137,7 +5285,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
       },
       custAdd: () => kCustEditModal(null),
       custOpen: (b) => kCustModal(b.dataset.id),
-      custPay: (b) => kCustPayModal(b.dataset.id),
+      custPay: (b) => ((s.cpRef = ""), kCustPayModal(b.dataset.id)),
       cpM: (b) => {
         const amt = m("#cp-amt") && m("#cp-amt").value;
         ((s.cpM = b.dataset.v), kCustPayModal(b.dataset.id), amt && (m("#cp-amt").value = amt));
@@ -5466,7 +5614,11 @@ import { createSync, cents as kC, newId } from "./sync.js";
           s.rs.items[+A.dataset.rs][A.dataset.f] = A.value;
           const t = m("#rstotal");
           t && (t.textContent = M(s.rs.items.reduce((e, o) => e + Z(o.qty) * Z(o.cost), 0)));
-        } else if (A.id === "rs-sup") s.rs.supplier = A.value;
+        } else if (A.id === "rs-sup") {
+          s.rs.supplier = A.value;
+          const hn = m("#rs-suphint");
+          hn && (hn.textContent = kTr(A.value.trim() && !kSupByName(A.value) ? "New supplier. It will be added to your suppliers." : ""));
+        }
         else if (A.id === "pay-ref") s.payRef = A.value;
         else if (A.id === "ut-q") {
           s.utQ = A.value;
@@ -5480,7 +5632,8 @@ import { createSync, cents as kC, newId } from "./sync.js";
         } else if (A.id === "hs-q") {
           const H0 = kHist();
           ((H0.q = A.value), (H0.n = 50), kHistPaint());
-        } else if (A.id === "cu-q") {
+        } else if (A.id === "cp-ref") s.cpRef = A.value;
+        else if (A.id === "cu-q") {
           s.cuQ = A.value;
           const l0 = m("#culist");
           l0 && (l0.innerHTML = kCustRows());
@@ -5679,6 +5832,30 @@ import { createSync, cents as kC, newId } from "./sync.js";
         "Refunded": "Na-refund",
         "Part refunded": "Bahagyang na-refund",
         "Sales history": "Kasaysayan ng benta",
+        "e.g. Puregold, palengke, Mang Ben (delivery)": "hal. Puregold, palengke, Mang Ben (nagde-deliver)",
+        "e.g. Delivers Tuesdays, pay in 7 days": "hal. Nagde-deliver tuwing Martes, bayad sa loob ng 7 araw",
+        "Suppliers": "Mga supplier",
+        "Add supplier": "Magdagdag ng supplier",
+        "Edit supplier": "I-edit ang supplier",
+        "No restocks yet": "Wala pang restock",
+        "this month": "ngayong buwan",
+        "Save where you buy your stock, with their number, to see how much you spend at each. Suppliers you type in a restock are added here too.": "I-save kung saan ka bumibili ng paninda, kasama ang numero nila, para makita kung magkano ang gastos mo sa bawat isa. Kasama rin dito ang mga supplier na tina-type mo sa restock.",
+        "Call": "Tawagan",
+        "Text": "I-text",
+        "All time": "Lahat ng panahon",
+        "Restocks": "Mga restock",
+        "Last bought": "Huling bili",
+        "What you buy here": "Mga binibili mo rito",
+        "Restock from here": "Mag-restock dito",
+        "Enter the supplier's name.": "Ilagay ang pangalan ng supplier.",
+        "You already have a supplier with that name.": "May supplier ka nang ganyan ang pangalan.",
+        "Supplier saved.": "Na-save ang supplier.",
+        "Tap again to remove": "I-tap ulit para alisin",
+        "New supplier. It will be added to your suppliers.": "Bagong supplier. Idadagdag ito sa mga supplier mo.",
+        "Spending by supplier": "Gastos sa bawat supplier",
+        "No supplier": "Walang supplier",
+        "1 restock": "1 restock",
+        "1 product": "1 produkto",
         "No products yet": "Wala pang produkto",
         "Ask the store owner or a manager to add the products you sell. They will show up here.": "Hilingin sa may-ari o manager na idagdag ang mga paninda. Lalabas sila rito.",
         "End of day": "Pagsara ng araw",
@@ -6607,6 +6784,11 @@ import { createSync, cents as kC, newId } from "./sync.js";
         [/^(.+) only owes (₱[\d,.]+)\.$/, "$2 lang ang utang ni $1."],
         [/^(\d+(?:\.\d+)?) returned$/, "$1 ibinalik"],
         [/^(\d+(?:\.\d+)?) sold$/, "$1 nabenta"],
+        [/^Last bought (.+)$/, "Huling bili $1"],
+        [/^(\d+) restocks$/, "$1 restock"],
+        [/^(\d+) products$/, "$1 produkto"],
+        [/^Supplier added: (.+)$/, "Naidagdag ang supplier: $1"],
+        [/^Supplier removed: (.+)\. Their restocks are kept\.$/, "Inalis ang supplier: $1. Nananatili ang mga restock nila."],
         [/^(₱[\d,.]+) sales$/, "$1 benta"],
         [/^([−-]?₱[\d,.]+) profit$/, "$1 kita"],
         [/^Stock for (\d+\+?) days$/, "Stock para sa $1 araw"],

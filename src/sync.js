@@ -52,7 +52,7 @@ const SEEN_BY = {
 // Ops whose reply is the row itself: it goes straight into the mirror.
 const RETURNS_ROW = {
   'product.create': 'products', 'product.update': 'products', 'category.upsert': 'categories',
-  'customer.upsert': 'customers', 'expense_category.upsert': 'expense_categories', 'expense.void': 'expenses',
+  'customer.upsert': 'customers', 'supplier.upsert': 'suppliers', 'expense_category.upsert': 'expense_categories', 'expense.void': 'expenses',
   'cash_session.open': 'cash_sessions', 'cash_session.close': 'cash_sessions',
 };
 
@@ -331,6 +331,15 @@ export function createSync({ rpc, db = openDb(), realtime = null, online = () =>
     },
 
     /** Expense category id for a name, creating it (queued) if needed. */
+    /** Put rows the server just returned (outside sync) into this phone's copy, so a
+     *  rebuild before the next pull already has them. */
+    async putRows(tbl, rows) {
+      if (!st.storeId || !rows?.length) return;
+      const puts = rows.filter((r) => r.store_id === st.storeId).map((r) => putRow(tbl, r));
+      if (puts.length) await db.rows.bulkPut(puts);
+      emit({ type: 'change' });
+    },
+
     expenseCategoryId(name) {
       name = String(name || '').trim();
       if (!name) return null;
@@ -429,10 +438,17 @@ export function buildStore(src, dayKey) {
     back: r.restock ? (refundItems.get(r.id) || []).reduce((t, ri) => { const si = siById.get(ri.sale_item_id); return t + Number(ri.qty) * (pesos(si?.unit_cost_centavos) || pesos(si?.unit_price_centavos)); }, 0) : 0,
   }));
   const purchaseItems = itemsBy('purchase_items', 'purchase_id');
+  // Suppliers (archived ones still name their old restocks).
+  const supAll = new Map(src.rows('suppliers').map((x) => [x.id, x]));
+  const suppliers = new Map(
+    [...supAll.values()].filter((x) => !x.archived_at)
+      .map((x) => [x.id, { id: x.id, name: x.name, phone: x.phone || '', notes: x.notes || '', created: ms(x.created_at) }]),
+  );
   const restocks = src.rows('purchases').map((x) => ({
     id: x.id,
     ts: ms(x.occurred_at),
-    supplier: x.supplier_name || '',
+    supplier: supAll.get(x.supplier_id)?.name || x.supplier_name || '', // the supplier's current name
+    ...(x.supplier_id ? { sid: x.supplier_id } : {}),
     items: (purchaseItems.get(x.id) || []).map((i) => ({
       pid: i.product_id, name: products.get(i.product_id)?.name || '', qty: Number(i.qty), cost: pesos(i.unit_cost_centavos),
     })),
@@ -539,6 +555,11 @@ export function buildStore(src, dayKey) {
     } else if (o.type === 'expense.void' && o.state === 'pending') {
       const e = expenses.find((x) => x.id === p.expense_id);
       e && (e.voided = true);
+    } else if (o.type === 'supplier.upsert' && o.state === 'pending') {
+      const su = suppliers.get(p.id);
+      if (p.archived) suppliers.delete(p.id);
+      else if (su) Object.assign(su, { name: p.name ?? su.name, phone: p.phone ?? su.phone, notes: p.notes ?? su.notes });
+      else suppliers.set(p.id, { id: p.id, name: p.name, phone: p.phone || '', notes: p.notes || '', created: o.created, pending: true });
     } else if (o.type === 'purchase.record' && !src.seen.purchases.has(p.client_txn_id)) {
       if (o.ui) restocks.push(o.ui);
       for (const it of p.items) {
@@ -571,7 +592,8 @@ export function buildStore(src, dayKey) {
   const clist = [...customers.values()].sort((a, b) => a.name.localeCompare(b.name));
   return {
     drawer, refunds: refundsDaily.map((r) => ({ ts: r.ts, amt: r.amt, method: r.method })).sort((a, b) => b.ts - a.ts), customers: clist, credit: credit.slice(0, 1000), expenses: expenses.slice(0, 500), expCats: expCats.map((c) => ({ id: c.id, name: c.name })),
-    products: plist, sales, restocks: restocks.slice(0, 150), daily };
+    suppliers: [...suppliers.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    products: plist, sales, restocks, daily };
 }
 
 /**

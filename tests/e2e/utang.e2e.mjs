@@ -131,9 +131,12 @@ try {
   console.log('\n3. Utang limit');
   await A.p.locator('#modal [data-act="custEdit"]').click();
   await A.p.fill('#cu-limit', (half / 100).toFixed(2));
+  const limBox = await A.p.locator('#cu-limit').count();
   await A.p.locator('#modal [data-act="custSave"]').click();
   await waitFor(async () => Number((await acct())?.credit_limit_centavos) === half, 10000);
-  check(Number((await acct())?.credit_limit_centavos) === half, 'limit saved on the server');
+  if (Number((await acct())?.credit_limit_centavos) !== half)
+    console.log('    debug: limit box was there:', limBox, '| screen after save:', JSON.stringify((await A.p.locator('#modal').innerText()).slice(0, 160)), '| toast:', JSON.stringify(await A.p.locator('.toast, #toast').allInnerTexts().catch(() => [])), '| server:', JSON.stringify(await acct()));
+  check(Number((await acct())?.credit_limit_centavos) === half, `limit saved on the server${(await A.p.locator('#cuerr').count()) ? ` (form says: "${await A.p.locator('#cuerr').innerText()}")` : ''}`);
   await close(A.p);
   await tab(A.p, 'sell');
   await A.p.locator(`.tile[aria-label^="Add ${first},"]`).first().click();
@@ -199,7 +202,7 @@ try {
   check(!!ex2?.[0]?.voided_at, 'expense voided on the server');
 } catch (e) {
   failures++;
-  console.log('  ✖', e.message.split('\n')[0]);
+  console.log('  ✖', e.message.split('\n').slice(0, 14).join('\n     '));
   // Show what was on screen when it failed (most flakes are a click that timed out).
   for (const [i, pg] of (browser?.contexts() || []).flatMap((c) => c.pages()).entries()) {
     await pg.screenshot({ path: OUT + `failure-${i + 1}.png` }).then(() => console.log(`    screenshot: tests/e2e/.out/failure-${i + 1}.png`), () => {});

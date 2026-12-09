@@ -67,3 +67,5 @@
 .eodh{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--ink-3)}
 @media (max-width:900px){.rgrid{grid-template-columns:1fr}}
 @media (max-width:600px){.rkpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hhead{flex-wrap:wrap}.hhead .spacer{display:none}.hhead [data-act="eodOpen"]{width:100%;justify-content:center}.hhead.sp{flex-wrap:nowrap}}
+.hhead.sp h3{white-space:nowrap}
+#suplist .li>div:last-child{white-space:nowrap;flex-shrink:0}
