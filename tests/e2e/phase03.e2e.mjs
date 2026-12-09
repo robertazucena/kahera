@@ -19,7 +19,8 @@ const URL_ = env.VITE_SUPABASE_URL, KEY = env.VITE_SUPABASE_ANON_KEY, REF = env.
 const SECRET = process.env.SUPABASE_SECRET_KEY;
 if (!SECRET || !process.env.SUPABASE_DB_PASSWORD) { console.error('need SUPABASE_SECRET_KEY and SUPABASE_DB_PASSWORD'); process.exit(2); }
 const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const APP = 'http://localhost:5174/';
+// APP_URL=https://kahera.vercel.app/ runs against a deployed site instead of a local build.
+const APP = process.env.APP_URL || 'http://localhost:5174/';
 const OUT = root + 'tests/e2e/.out/';
 mkdirSync(OUT, { recursive: true });
 
@@ -37,8 +38,8 @@ const waitFor = async (fn, ms = 20000, step = 250) => {
 };
 
 console.log('• building the staging app');
-execSync('npx vite build --mode staging', { cwd: root, stdio: 'ignore' });
-const server = spawn('npx', ['vite', 'preview', '--mode', 'staging', '--port', '5174', '--strictPort'], { cwd: root, stdio: 'ignore' });
+if (!process.env.APP_URL) execSync('npx vite build --mode staging', { cwd: root, stdio: 'ignore' });
+const server = process.env.APP_URL ? null : spawn('npx', ['vite', 'preview', '--mode', 'staging', '--port', '5174', '--strictPort'], { cwd: root, stdio: 'ignore' });
 await waitFor(() => fetch(APP).then((r) => r.ok), 20000);
 
 const run = Date.now().toString(36);
@@ -174,7 +175,7 @@ try {
   console.log('  ✖', e.message);
 } finally {
   await browser?.close();
-  server.kill();
+  server?.kill();
   console.log('\n8. Clean up');
   try {
     if (storeId) await sql(`set session_replication_role = replica; do $$ declare t text; begin for t in select c.table_name from information_schema.columns c join information_schema.tables x using (table_schema, table_name) where c.table_schema = 'public' and c.column_name = 'store_id' and x.table_type = 'BASE TABLE' loop execute format('delete from public.%I where store_id = %L', t, '${storeId}'); end loop; delete from public.stores where id = '${storeId}'; end $$`);
