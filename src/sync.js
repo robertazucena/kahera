@@ -72,6 +72,7 @@ export function createSync({ rpc, db = openDb(), realtime = null, online = () =>
     extras: {}, // product id -> { gv, imgOff, hasImg, noSample }
     device: null,
     cursor: null,
+    view: null, // "full" or "cashier" (costs left out)
     syncing: false,
     lastSync: 0,
     error: null,
@@ -109,6 +110,7 @@ export function createSync({ rpc, db = openDb(), realtime = null, online = () =>
     st.extras = (await meta.get('px:' + storeId)) || {};
     st.device = (await meta.get('dev:' + storeId)) || null;
     st.cursor = (await meta.get('cur:' + storeId)) || null;
+    st.view = (await meta.get('view:' + storeId)) || null;
     st.lastSync = (await meta.get('last:' + storeId)) || 0;
     st.error = null;
   }
@@ -174,6 +176,23 @@ export function createSync({ rpc, db = openDb(), realtime = null, online = () =>
     for (let guard = 0; guard < 200; guard++) {
       const r = await rpc('sync_pull', { p_store_id: storeId, p_cursor: cursor, p_limit: 500 });
       if (st.storeId !== storeId) return;
+      // The server leaves costs out for cashiers. If this person's view changed
+      // (promoted or demoted), start over so the copy matches what they may see.
+      // Copies from before views existed were full ones.
+      const was = st.view || (st.cursor ? 'full' : null);
+      if (r.view && was && r.view !== was) {
+        await db.transaction('rw', db.rows, db.meta, async () => {
+          await db.rows.where('store_id').equals(storeId).delete();
+          await meta.set('cur:' + storeId, null);
+          await meta.set('view:' + storeId, r.view);
+        });
+        st.rows = new Map();
+        for (const k of Object.keys(st.seen)) st.seen[k] = new Set();
+        st.view = r.view;
+        cursor = st.cursor = null;
+        continue;
+      }
+      if (r.view && r.view !== st.view) { st.view = r.view; await meta.set('view:' + storeId, r.view); }
       const puts = (r.changes || []).map((c) => putRow(c.table, c.row));
       await db.transaction('rw', db.rows, db.meta, async () => {
         if (puts.length) await db.rows.bulkPut(puts);

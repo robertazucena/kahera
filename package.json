@@ -16,7 +16,7 @@
     "check:env": "node scripts/check-env.mjs",
     "gen:types": "node scripts/gen-types.mjs",
     "test:sync": "node --test tests/sync/",
-    "test:staging": "node scripts/smoke-staging.mjs && node tests/sync/staging.e2e.mjs && node tests/e2e/phase03.e2e.mjs && node tests/e2e/gcash.e2e.mjs && node tests/e2e/utang.e2e.mjs && node tests/e2e/drawer.e2e.mjs && node tests/e2e/refund.e2e.mjs && node tests/e2e/history.e2e.mjs && node tests/e2e/reports.e2e.mjs"
+    "test:staging": "node scripts/smoke-staging.mjs && node tests/sync/staging.e2e.mjs && node tests/e2e/phase03.e2e.mjs && node tests/e2e/gcash.e2e.mjs && node tests/e2e/utang.e2e.mjs && node tests/e2e/drawer.e2e.mjs && node tests/e2e/refund.e2e.mjs && node tests/e2e/history.e2e.mjs && node tests/e2e/reports.e2e.mjs && node tests/e2e/cashier.e2e.mjs"
   },
   "engines": {
     "node": ">=20"

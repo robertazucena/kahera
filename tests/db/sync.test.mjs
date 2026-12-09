@@ -182,6 +182,24 @@ test('sync_pull respects roles: a cashier never receives expenses', async () => 
   assert.ok(ownerRows.some((c) => c.table === 'expenses'));
 });
 
+test('sync_pull leaves costs out for cashiers, and says which view it is', async () => {
+  const cashier = await db.createUser('cashier-cost@test.kahera');
+  await addMember(db, owner, sid, cashier, 'cashier');
+  await db.rpc(owner, 'record_sale', { store_id: sid, client_txn_id: uuid(), items: [{ product_id: coke.id, qty: 1 }] });
+  await db.rpc(owner, 'record_purchase', { store_id: sid, client_txn_id: uuid(), items: [{ product_id: coke.id, qty: 5, unit_cost_centavos: 1400 }] });
+  const costKeys = (rows) => rows.filter((c) => ['cost_centavos', 'unit_cost_centavos', 'cost_total_centavos'].some((k) => k in c.row) || (c.table === 'purchases' && 'total_centavos' in c.row));
+  const first = await db.rpc(cashier, 'sync_pull', sid, null, 1000);
+  assert.equal(first.view, 'cashier');
+  const c = await pullAll(cashier);
+  assert.ok(c.rows.some((x) => x.table === 'products') && c.rows.some((x) => x.table === 'sale_items'));
+  assert.deepEqual(costKeys(c.rows).map((x) => x.table), [], 'no costs on a cashier phone');
+  assert.ok(c.rows.find((x) => x.table === 'sales').row.total_centavos != null, 'sale totals still there');
+  const o = await db.rpc(owner, 'sync_pull', sid, null, 1000);
+  assert.equal(o.view, 'full');
+  const ownerTables = new Set(costKeys((await pullAll(owner)).rows).map((x) => x.table));
+  for (const t of ['products', 'sales', 'sale_items', 'purchases', 'purchase_items']) assert.ok(ownerTables.has(t), `owner gets costs in ${t}`);
+});
+
 test('sync_pull rejects a malformed cursor', async () => {
   await rejects(db.rpc(owner, 'sync_pull', sid, 'garbage:x', 10), /22P02|invalid input/);
 });

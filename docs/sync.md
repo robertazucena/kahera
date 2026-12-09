@@ -65,10 +65,14 @@ shown as a red "N changes not saved" pill; tapping it explains why.
 - **Product photos stay on the phone** that took them (not uploaded yet).
 - **First sync downloads the store's whole history.** Fine for a sari-sari store's
   volume; paging by date can come later.
-- **`category.upsert` must send `sort`**: the server's generic upsert writes NULL
-  instead of the column default. The app sends it; a later migration should fix it.
-- **Cashiers can read cost prices** (RLS lets members read `products`). The screens
-  hide them; tighten in the admin/hardening phase if needed.
+- **Cashiers and costs:** `sync_pull` leaves every cost out for cashiers (product
+  costs, item costs on sales, stock movements and restocks, restock totals), so a
+  cashier's phone never stores them, and the Products screen is read-only for them
+  without the Cost column or stock value (migration `20261210000200`). The reply
+  carries `view` ('full' or 'cashier'); when it changes, the phone deletes its copy
+  and downloads the store again. A cashier could still read costs straight from the
+  REST API with their login (RLS is per row, not per column); closing that needs the
+  costs moved to an owner/manager-only table. Test: `tests/e2e/cashier.e2e.mjs`.
 - Realtime pings use a public broadcast channel named by store id. It carries no
   data, only "something changed".
 
@@ -140,3 +144,11 @@ Plan payments (owners paying Kahera through PayMongo) are separate: Phase 04.
 - Vercel variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (publishable) only. Never a secret key or DB password.
 - `vercel.json`: Vite build, `sw.js` and the manifest never cached (so phones see updates), hashed assets cached for a year, basic security headers.
 - Browser tests can run against a deployed site: `APP_URL=https://kahera.vercel.app/ node tests/e2e/refund.e2e.mjs`.
+
+## Cleanup (2026-12-10)
+
+- Creating a category, expense category, customer or supplier without optional
+  columns now gets the column defaults (e.g. `sort` = 0) instead of NULL
+  (migration `20261210000100`).
+- Browser tests wait up to 45 s per step and save `tests/e2e/.out/failure-N.png`
+  of every open page when something fails.

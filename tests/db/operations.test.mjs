@@ -227,3 +227,15 @@ test('payment with the wrong amount is not honoured', async () => {
   const [sub] = await db.sql(`select plan_id from public.subscriptions where store_id = $1`, [Y.store.id]);
   assert.equal(sub.plan_id, 'trial');
 });
+
+test('upserts without optional columns use the column defaults (sort = 0)', async () => {
+  const c = await db.rpc(owner, 'upsert_category', { store_id: sid, name: 'Walang sort' });
+  assert.equal(c.sort, 0);
+  const e = await db.rpc(owner, 'upsert_expense_category', { store_id: sid, name: 'Walang sort din' });
+  assert.equal(e.sort, 0);
+  const u = await db.rpc(owner, 'upsert_category', { store_id: sid, id: c.id, name: 'May pangalan na' });
+  assert.equal(u.sort, 0, 'update without sort keeps it');
+  const s = await db.rpc(owner, 'upsert_category', { store_id: sid, name: 'May sort', sort: 7 });
+  assert.equal(s.sort, 7);
+  await rejects(db.rpc(owner, 'upsert_category', { store_id: sid, sort: 1 }), /not-null|null value|23502/);
+});

@@ -1708,6 +1708,8 @@ import { createSync, cents as kC, newId } from "./sync.js";
         : lA();
     }
     function lA() {
+      if (!kMgr())
+        return `<div class="empty"><div class="eico">${c("box", 28)}</div><h3>No products yet</h3><p>Ask the store owner or a manager to add the products you sell. They will show up here.</p></div>`;
       return `<div class="empty"><div class="eico">${c("box", 28)}</div><h3>Add your paninda to start selling</h3><p>Add the products you sell with their prices and current stock. You can also start with a list of common sari-sari items and edit from there.</p>
   <div class="btns"><button class="btn primary" data-act="addProduct">${c("plus", 18)}Add a product</button><button class="btn" data-act="sample">Use common sari-sari items</button></div></div>`;
     }
@@ -1902,7 +1904,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
       return `<div class="kpis">
     <div class="kpi"><span>Products</span><b>${a.products.length}</b></div>
     <div class="kpi"><span>Items on hand</span><b>${A.toLocaleString(O())}</b></div>
-    <div class="kpi"><span>Stock value at cost</span><b>${V(t)}</b></div>
+    ${kMgr() ? `<div class="kpi"><span>Stock value at cost</span><b>${V(t)}</b></div>` : ""}
     <div class="kpi"><span>Low or out of stock</span><b style="${e ? "color:var(--sili)" : ""}">${e}</b></div>
   </div>
   <div class="toolbar">
@@ -1914,8 +1916,8 @@ import { createSync, cents as kC, newId } from "./sync.js";
     ]
       .map(([o, i]) => `<button class="${s.invF === o ? "on" : ""}" data-act="invF" data-f="${o}">${i}</button>`)
       .join("")}</div>
-    <button class="btn" data-act="sample">${c("c_misc", 17)}Add common items</button>
-    <button class="btn primary" data-act="addProduct">${c("plus", 18)}Add product</button>
+    ${kMgr() ? `<button class="btn" data-act="sample">${c("c_misc", 17)}Add common items</button>
+    <button class="btn primary" data-act="addProduct">${c("plus", 18)}Add product</button>` : ""}
   </div>
   <div class="tablewrap" id="invtable">${GA()}</div>`;
     }
@@ -1931,17 +1933,18 @@ import { createSync, cents as kC, newId } from "./sync.js";
                 (s.invF === "out" && e.stock <= 0)),
           )
           .sort((e, o) => (o.upd || 0) - (e.upd || 0) || e.name.localeCompare(o.name));
+      const mg = kMgr();
       return t.length
-        ? `<table><thead><tr><th>Product</th><th class="r">Price</th><th class="r hide-m">Cost</th><th class="r">Stock</th><th class="r"><span class="hide-m">Actions</span></th></tr></thead><tbody>
+        ? `<table><thead><tr><th>Product</th><th class="r">Price</th>${mg ? '<th class="r hide-m">Cost</th>' : ""}<th class="r">Stock</th>${mg ? '<th class="r"><span class="hide-m">Actions</span></th>' : ""}</tr></thead><tbody>
   ${t
     .map((e) => {
       const o = e.stock <= 0,
         i = !o && e.stock <= e.low;
       return `<tr class="${s.flash === e.id ? "flash" : ""}">
     <td><div class="pcell">${fa(e)}<div><b style="font-weight:600">${h(e.name)}</b>${SA(e)}<span class="sm">${h(e.cat || "Uncategorized")}</span></div></div></td>
-    <td class="r">${M(e.price)}</td><td class="r hide-m">${e.cost ? M(e.cost) : "\u2014"}</td>
+    <td class="r">${M(e.price)}</td>${mg ? `<td class="r hide-m">${e.cost ? M(e.cost) : "\u2014"}</td>` : ""}
     <td class="r"><span class="pill ${o ? "bad" : i ? "warn" : ""}">${e.stock} ${h(e.unit || "pc")}</span></td>
-    <td class="r"><div class="rowacts"><button class="btn sm hide-m" data-act="quickRestock" data-id="${e.id}">Restock</button><button class="iconbtn" data-act="editProduct" data-id="${e.id}" aria-label="Edit ${h(e.name)}">${c("edit", 18)}</button></div></td>
+    ${mg ? `<td class="r"><div class="rowacts"><button class="btn sm hide-m" data-act="quickRestock" data-id="${e.id}">Restock</button><button class="iconbtn" data-act="editProduct" data-id="${e.id}" aria-label="Edit ${h(e.name)}">${c("edit", 18)}</button></div></td>` : ""}
   </tr>`;
     })
     .join("")}</tbody></table>`
@@ -5676,6 +5679,8 @@ import { createSync, cents as kC, newId } from "./sync.js";
         "Refunded": "Na-refund",
         "Part refunded": "Bahagyang na-refund",
         "Sales history": "Kasaysayan ng benta",
+        "No products yet": "Wala pang produkto",
+        "Ask the store owner or a manager to add the products you sell. They will show up here.": "Hilingin sa may-ari o manager na idagdag ang mga paninda. Lalabas sila rito.",
         "End of day": "Pagsara ng araw",
         "End-of-day summary": "Buod ng araw",
         "Profit": "Kita",

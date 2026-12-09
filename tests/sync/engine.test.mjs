@@ -23,7 +23,7 @@ function fakeServer() {
   };
   const unit = put('units', { id: 'u-pc', code: 'pc' });
   const S = {
-    rows, pushes: 0, rejectNext: null, failNextPush: false,
+    rows, pushes: 0, rejectNext: null, failNextPush: false, view: 'full',
     stock: (id) => onHand.get(id) || 0,
     count: (t) => rows.filter((r) => r.table === t).length,
     apply(type, p) {
@@ -66,7 +66,8 @@ function fakeServer() {
       if (fn === 'sync_pull') {
         const after = a.p_cursor ? Number(a.p_cursor) : 0;
         const changes = rows.filter((r) => r.xid > after).sort((x, y) => x.xid - y.xid);
-        return { changes: changes.map((c) => ({ table: c.table, row: c.row })), cursor: String(xid - 1), has_more: false };
+        const strip = (r) => { if (S.view !== 'cashier') return r; const { cost_centavos, unit_cost_centavos, cost_total_centavos, ...rest } = r; return rest; };
+        return { changes: changes.map((c) => ({ table: c.table, row: strip(c.row) })), cursor: String(xid - 1), has_more: false, view: S.view };
       }
       throw new Error(fn);
     },
@@ -292,4 +293,26 @@ test('refund before the sale syncs: stock, sale, day totals, drawer and utang', 
   const d = b.daily[day(t0)];
   assert.deepEqual([d.t, d.p, d.n], [60, 25 - 10, 1]); // 100 − 40; profit 25 − (40 − 30 back on the shelf)
   assert.equal(b.drawer.open.expected, 60);
+});
+
+test('a change of view (cashier promoted, or demoted) downloads the store again', async () => {
+  const S = fakeServer();
+  const A = device(S, 'view');
+  await A.sync.open('store-v');
+  const pid = newId();
+  A.sync.enqueue('product.create', { id: pid, name: 'Coke', unit_code: 'pc', price_centavos: 2000, cost_centavos: 1500, low_stock_qty: 5, opening_qty: 24 },
+    { id: pid, name: 'Coke', cat: '', unit: 'pc', price: 20, cost: 15, stock: 24, low: 5 });
+  await settle(A);
+  assert.equal(A.sync.build(day).products[0].cost, 15, 'owner view has the cost');
+  S.view = 'cashier';
+  await settle(A);
+  let b = A.sync.build(day);
+  assert.equal(b.products.length, 1, 'store downloaded again');
+  assert.ok(!b.products[0].cost, 'demoted to cashier: cost gone from the phone');
+  assert.equal(b.products[0].stock, 24);
+  const raw = await A.db.rows.toArray();
+  assert.ok(raw.every((x) => !('cost_centavos' in x.r)), 'and from its storage');
+  S.view = 'full';
+  await settle(A);
+  assert.equal(A.sync.build(day).products[0].cost, 15, 'promoted: cost back');
 });

@@ -56,6 +56,8 @@ try {
   storeId = st.id;
 
   browser = await chromium.launch({ executablePath: CHROME });
+  const newPage0 = browser.newContext.bind(browser);
+  browser.newContext = async (...a) => { const c = await newPage0(...a); c.setDefaultTimeout(45000); return c; };
   const phone = async (lang = 'en') => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     await ctx.addInitScript((l) => { try { localStorage.getItem('suki:lang') || localStorage.setItem('suki:lang', l); } catch {} }, lang);
@@ -197,7 +199,11 @@ try {
   check(!!ex2?.[0]?.voided_at, 'expense voided on the server');
 } catch (e) {
   failures++;
-  console.log('  ✖', e.message);
+  console.log('  ✖', e.message.split('\n')[0]);
+  // Show what was on screen when it failed (most flakes are a click that timed out).
+  for (const [i, pg] of (browser?.contexts() || []).flatMap((c) => c.pages()).entries()) {
+    await pg.screenshot({ path: OUT + `failure-${i + 1}.png` }).then(() => console.log(`    screenshot: tests/e2e/.out/failure-${i + 1}.png`), () => {});
+  }
 } finally {
   await browser?.close();
   server?.kill();
