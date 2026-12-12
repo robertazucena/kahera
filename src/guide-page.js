@@ -10,6 +10,8 @@ const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const $ = (q) => document.querySelector(q);
 
 const P = {
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
   arw: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   sell: '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
@@ -146,16 +148,35 @@ const ART = {
     <div class="m-sec" data-hl="offline">${row('Saved on this phone', '3 sales')}</div>
     <div class="m-sec" data-hl="synced"><div class="m-sh"><b>${T('Back online', 'May internet na ulit')}</b><span class="m-pill on">${ico('check', 11)}Synced</span></div></div>`,
 };
-const NAV = [['sell', 'Sell', 'sell'], ['products', 'Products', 'box'], ['utang', 'Utang', 'users'], ['reports', 'Dashboard', 'chart'], ['more', 'More', 'more']];
+// The phone mirrors the real app on a phone: eyebrow pill and status pills on one row,
+// a floating tab bar whose active tab follows the lesson, and Help under More.
+const NAV = [['sell', 'Sell', 'Benta', 'sell'], ['products', 'Products', 'Paninda', 'box'], ['utang', 'Utang', 'Utang', 'users'], ['reports', 'Dashboard', 'Dashboard', 'chart']];
+const MORE_TABS = { restock: ['Restock', 'Restock', 'box'], expenses: ['Expenses', 'Gastos', 'wallet'], settings: ['Settings', 'Settings', 'gear'] };
+const ART_TAB = { nav: 'sell', sell: 'sell', pay: 'sell', qr: 'sell', utpick: 'sell', drawer: 'sell', sync: 'sell', products: 'products', form: 'products', utang: 'utang', customer: 'utang', dashboard: 'reports', sale: 'reports', restock: 'restock', expenses: 'expenses', settings: 'settings', team: 'settings', plan: 'settings' };
+const EYEBROW = { products: ['Inventory', 'Imbentaryo'], utang: ['Customers', 'Mamimili'], reports: ['Performance', 'Takbo ng negosyo'], restock: ['Restocking', 'Pagre-restock'], expenses: ['Money out', 'Labas na pera'], settings: ['Account', 'Account'] };
 function phone(art, hl) {
   const nav = art === 'nav';
-  return `<div class="phone" aria-hidden="true"><div class="ph-notch"></div>
-    <div class="ph-top"><span class="ph-store"><i></i>Tindahan ni Aling Nena</span><span class="ph-pills"><span class="m-pill on" ${nav ? 'data-hl="drawer"' : ''}>${ico('wallet', 10)}₱1,640</span><span class="m-pill" ${nav ? 'data-hl="sync"' : ''}>${ico('cloud', 10)}</span><span class="m-pill" ${nav ? 'data-hl="lang"' : ''}>TL</span></span></div>
-    <div class="ph-body">${(ART[art] || ART.nav)()}</div>
-    <div class="ph-nav">${NAV.map(([k, n, i]) => `<span ${nav ? `data-hl="${k}"` : ''} class="${k === 'more' && nav ? 'mh' : ''}">${ico(i, 15)}${n}</span>`).join('')}</div>
-    ${nav ? `<span class="ph-help" data-hl="help">${ico('help', 14)}Help</span>` : ''}
+  const hlA = (k) => (nav ? `data-hl="${k}"` : '');
+  if (art === 'register') {
+    // Registration happens on the public pages: Kahera's public header, no tab bar.
+    return `<div class="phone" data-on="${hl}" aria-hidden="true"><div class="ph-notch"></div>
+    <div class="ph-top ph-pub"><span class="ph-pub-l">${ico('menu', 16)}<i class="ph-logo"></i></span><span class="ph-pub-r">${ico('user', 16)}</span></div>
+    <div class="ph-body">${ART.register()}</div>
     <div class="m-hand"><i></i>${HAND}</div>
-  </div>`.replace('class="phone"', `class="phone" data-on="${hl}"`);
+  </div>`;
+  }
+  const tab = ART_TAB[art] || 'sell';
+  const eb = tab === 'sell' ? new Date().toLocaleDateString(L === 'tl' ? 'fil-PH' : 'en-PH', { weekday: 'long', month: 'long', day: 'numeric' }) : T(...EYEBROW[tab]);
+  const more = MORE_TABS[tab];
+  const item = (k, label, icon, on) => `<span ${hlA(k)} class="${on ? 'on' : ''}">${ico(icon, 15)}${label}</span>`;
+  return `<div class="phone" data-on="${hl}" aria-hidden="true"><div class="ph-notch"></div>
+    <div class="ph-top"><span class="ph-eyebrow"><i></i>${esc(eb)}</span><span class="ph-pills"><span class="m-pill on" ${hlA('drawer')}>${ico('wallet', 10)}₱1,640</span><span class="m-pill" ${hlA('sync')}>${ico('cloud', 10)}</span><span class="m-pill ok"><i class="dot"></i>${T('Active', 'Aktibo')}</span><span class="m-lang" ${hlA('lang')}><b class="${L === 'tl' ? 'on' : ''}">TL</b><b class="${L === 'en' ? 'on' : ''}">EN</b></span></span></div>
+    <div class="ph-body">${(ART[art] || ART.nav)()}</div>
+    <div class="ph-nav">${NAV.map(([k, en, tl, i]) => item(k, T(en, tl), i, k === tab)).join('')}${
+      more ? item('more', T(more[0], more[1]), more[2], true) : `<span ${nav ? 'data-hl="more"' : ''} class="${nav ? 'mh' : ''}">${ico('more', 15)}${T('More', 'Mas marami')}</span>`
+    }</div>
+    <div class="m-hand"><i></i>${HAND}</div>
+  </div>`;
 }
 function lightUp(root, hl) {
   root.querySelectorAll('[data-hl]').forEach((el) => el.classList.toggle('lit', el.dataset.hl === hl));
@@ -194,6 +215,11 @@ function render() {
   $('#gsbtn').setAttribute('aria-label', T('Search', 'Hanapin'));
   $('#gs').value && search($('#gs').value);
   $('#tocbtn').innerHTML = `${ico('list', 18)}<span>${T('Contents', 'Nilalaman')}</span>`;
+  $('#sitemenu').innerHTML = ico('menu', 20);
+  $('#sitemenu').setAttribute('aria-label', T('Menu', 'Menu'));
+  $('#gpback').innerHTML = state.gid ? `${ico('back', 16)}${T('All lessons', 'Lahat ng aralin')}` : `<b>${T('Guide', 'Gabay')}</b>`;
+  $('#gpback').classList.toggle('is-title', !state.gid);
+  $('.gp-sheet-card').innerHTML = siteSheet();
   $('#main').innerHTML = `<div class="gp-layout"><aside class="toc" id="toc" aria-label="${T('Table of contents', 'Talaan ng nilalaman')}">${toc()}</aside><div class="toc-scrim" data-toc="close"></div><div class="gp-content">${state.gid ? lesson() : home()}</div></div>`;
   if (state.gid) paintStep(false);
   else {
@@ -201,6 +227,21 @@ function render() {
     cp && requestAnimationFrame(() => lightUp(cp, 'charge'));
   }
   spy();
+}
+
+// Site menu (the same ☰ as the rest of Kahera's public pages). Lesson contents have their own labeled button.
+function siteSheet() {
+  const row = (href, label, cur) => `<a class="gp-sheet-li" href="${href}" ${cur ? 'aria-current="page" data-sheet="close"' : ''}><b>${label}</b>${ico('arw', 16)}</a>`;
+  return `<div class="gp-sheet-h"><h3 id="sitesheet-h">${T('Menu', 'Menu')}</h3><button class="iconbtn" data-sheet="close" aria-label="${T('Close', 'Isara')}">${ico('x', 18)}</button></div>
+  <nav class="gp-sheet-list">${row('/#why', T('Why Kahera', 'Bakit Kahera'))}${row('/#how', T('How it works', 'Paano ito gumagana'))}${row('#', T('Guide', 'Gabay'), true)}${row('/#pricing', T('Pricing', 'Presyo'))}</nav>
+  <div class="gp-sheet-foot"><a class="btn ghost" href="/#signin">${T('Sign in', 'Mag-sign in')}</a><a class="btn primary" href="/#register">${T('Register store', 'Mag-rehistro')}</a></div>`;
+}
+function sheetOpen(on) {
+  $('#sitesheet').hidden = !on;
+  document.body.classList.toggle('sheet-open', on);
+  $('#sitemenu').setAttribute('aria-expanded', String(on));
+  if (on) $('.gp-sheet-card .iconbtn').focus();
+  else $('#sitemenu').focus();
 }
 
 // Left-hand table of contents: every topic and its lessons.
@@ -306,6 +347,7 @@ function lesson() {
   return `<div class="lesson">
     <a class="backlink" href="#">${ico('back', 16)}${T('All lessons', 'Lahat ng aralin')}</a>
     <div class="l-grid">
+      <div class="l-cap" aria-live="polite"></div>
       <div class="l-phone">${phone(g.steps[0].art, g.steps[0].hl)}</div>
       <div class="l-text">
         <p class="eyebrow">${esc(pick(L, tp)[0])} · ${g.mins} min</p>
@@ -319,6 +361,16 @@ function lesson() {
     </div>
   </div>`;
 }
+
+// On phones the lesson phone is as big as fits between the step caption and the Back/Next bar.
+function fitPhone() {
+  const ph = $('.l-phone');
+  if (!ph) return;
+  if (innerWidth >= 900) return ph.style.removeProperty('--ps');
+  const room = innerHeight - $('.gp-top').offsetHeight - ($('.l-nav').offsetHeight || 70) - $('.l-cap').offsetHeight - 106;
+  ph.style.setProperty('--ps', Math.max(0.5, Math.min(1, room / 600, (innerWidth - 36) / 322)).toFixed(3));
+}
+addEventListener('resize', () => state.gid && fitPhone());
 
 function paintStep(scroll = true) {
   const g = GUIDES.find((x) => x.id === state.gid);
@@ -338,9 +390,13 @@ function paintStep(scroll = true) {
   $('.l-count').textContent = `${state.i + 1} / ${g.steps.length}`;
   $('[data-move="-1"]').disabled = state.i === 0;
   $('[data-move="1"]').innerHTML = last ? `${T('Finish', 'Tapusin')}${ico('check', 16)}` : `${T('Next', 'Susunod')}${ico('chev', 16)}`;
+  const [ct, cb] = pick(L, s);
+  $('.l-cap').innerHTML = `<span class="n num">${state.i + 1}</span><span class="tt"><b>${esc(ct)}</b><span>${esc(cb)}</span></span>`;
+  fitPhone();
   if (scroll && innerWidth < 900) {
-    const li = document.querySelector('.l-steps li.on');
-    li && li.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    // On phones, keep the picture in view: the step's caption sits right above it.
+    const top = $('.l-cap').getBoundingClientRect().top + scrollY - $('.gp-top').offsetHeight - 10;
+    scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 }
 
@@ -504,6 +560,8 @@ document.addEventListener('click', (e) => {
     qa.closest('.qa').classList.toggle('open', open);
     return;
   }
+  if (e.target.closest('#sitemenu')) return sheetOpen(true);
+  if (e.target.closest('[data-sheet="close"]')) sheetOpen(false);
   if (e.target.closest('#tocbtn')) return tocOpen(!document.body.classList.contains('toc-open'));
   if (e.target.closest('[data-toc="close"]') || e.target.closest('#toc a')) tocOpen(false);
   const t = e.target.closest('[data-go],[data-step],[data-move],#lang');
@@ -545,6 +603,7 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'gs') search(e.target.value);
 });
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.body.classList.contains('sheet-open')) return sheetOpen(false);
   if (e.key === 'Escape' && document.body.classList.contains('toc-open')) return tocOpen(false);
   if (!state.gid || e.target.matches('input,textarea')) return;
   if (e.key === 'ArrowRight') move(1);

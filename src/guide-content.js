@@ -39,7 +39,7 @@ export const GUIDES = [
       { sel: ['.kdrpill'], cloud: true, art: 'nav', hl: 'drawer', en: ['Cash drawer', 'Open the drawer with your starting cash. Kahera keeps count of what should be inside.'], tl: ['Kaha', 'Buksan ang kaha gamit ang panimulang pera. Bibilangin ng Kahera kung magkano dapat ang laman.'] },
       { sel: ['#ksync'], cloud: true, art: 'nav', hl: 'sync', en: ['Saved and synced', 'This shows if your sales are saved to your account. No internet? Keep selling; it syncs later.'], tl: ['Naka-save at naka-sync', 'Makikita rito kung naka-save na sa account ang mga benta. Walang internet? Tuloy lang ang benta; magsi-sync ito mamaya.'] },
       { sel: ['.langbtn'], art: 'nav', hl: 'lang', en: ['Tagalog or English', 'Tap here to switch the language any time.'], tl: ['Tagalog o English', 'Pindutin ito para magpalit ng wika kahit kailan.'] },
-      { sel: ['nav:help', '[data-act="tabMore"]'], art: 'nav', hl: 'help', en: ['Help is always here', 'Open Help for step-by-step guides. Tap "Show me" on any guide and Kahera points at the buttons for you.'], tl: ['Laging nandito ang Help', 'Buksan ang Help para sa mga gabay. Pindutin ang "Ipakita" sa kahit anong gabay at ituturo ng Kahera ang mga pipindutin.'] },
+      { sel: ['nav:help', '[data-act="tabMore"]'], art: 'nav', hl: 'more', en: ['Help is always here', 'Open Help for step-by-step guides. On a phone it is under More. Tap "Show me" on any guide and Kahera points at the buttons for you.'], tl: ['Laging nandito ang Help', 'Buksan ang Help para sa mga gabay. Sa phone, nasa More ito. Pindutin ang "Ipakita" sa kahit anong gabay at ituturo ng Kahera ang mga pipindutin.'] },
     ],
   },
   {

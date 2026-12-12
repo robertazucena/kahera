@@ -346,3 +346,80 @@ body.gp{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-
 @media (max-width:1100px){.gp-links{display:none}}
 @media (max-width:999px){.gp-top .gp-search{margin-left:auto}}
 @media (max-width:720px){.gp-sep,.gp-signin,#open{display:none}.gp-signin-i{display:inline-grid}.gp-brand small{display:none}.gp-brand span{display:none}.gp-brand{gap:0}}
+
+/* Lesson on phones: the phone fills the space it has, and each step jumps to it with a caption */
+.l-cap{display:none}
+@media (max-width:899px){
+  .l-phone .phone{transform:scale(var(--ps,1));transform-origin:top center;margin-bottom:calc((var(--ps,1) - 1) * 600px)}
+  .l-phone{margin-top:-6px;align-self:stretch;justify-content:center}
+  .l-cap{display:flex;order:1;align-self:stretch;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-sm);background:var(--surface);box-shadow:var(--sh-1)}
+  .l-cap .n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-size:13px;font-weight:600}
+  .l-cap .tt{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .l-cap .tt b{font-weight:600;font-size:15px}
+  .l-cap .tt span{color:var(--ink-2);font-size:14px;line-height:1.4}
+}
+@media (max-width:899px){.l-nav,.l-steps,.l-end{align-self:stretch}}
+
+/* ☰ is the site menu everywhere; lesson contents get a labeled button in a bar under the header */
+.gp-menubtn{display:none;flex:none;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
+.gp-menubtn:hover{background:var(--surface-3)}
+.gp-sub{display:none}
+@media (max-width:1100px){.gp-menubtn{display:inline-grid;margin-left:-6px}}
+@media (max-width:999px){
+  .gp-top{flex-wrap:wrap;row-gap:0}
+  .gp-top>.gp-tocbtn{display:none}
+  .gp-sub{display:flex;align-items:center;justify-content:space-between;flex-basis:calc(100% + 32px);max-width:none;gap:12px;margin:10px -16px -12px;padding:6px 16px;border-top:1px solid var(--line)}
+  .gp-back{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--ink-2);text-decoration:none;font-weight:500;font-size:14.5px}
+  .gp-back.is-title{color:var(--ink);pointer-events:none}
+  .gp-back.is-title b{font-weight:600}
+  .gp-sub .gp-tocbtn{order:0;height:34px;padding:0 12px;font-size:14px}
+  .gp-sub .gp-tocbtn span{display:inline}
+  .gp-sub .gp-tocbtn{width:auto}
+  .lesson>.backlink{display:none}
+}
+.gp-sheet{position:fixed;inset:0;z-index:50}
+.gp-sheet[hidden]{display:none}
+.gp-sheet-scrim{position:absolute;inset:0;background:rgba(8,14,12,.45);animation:gsfade .25s var(--ease)}
+.gp-sheet-card{position:absolute;left:0;right:0;bottom:0;max-height:90vh;overflow:auto;padding:18px 22px calc(22px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--surface);box-shadow:var(--sh-3);animation:gsup .35s var(--ease)}
+.gp-sheet-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.gp-sheet-h h3{font-size:24px;letter-spacing:-.03em}
+.gp-sheet-list{display:flex;flex-direction:column}
+.gp-sheet-li{display:flex;align-items:center;justify-content:space-between;padding:14px 10px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.gp-sheet-li b{font-weight:500}
+.gp-sheet-li[aria-current] b{font-weight:700;color:var(--brand)}
+.gp-sheet-foot{display:grid;gap:10px;margin-top:18px}
+.gp-sheet-foot .btn{width:100%;justify-content:center}
+body.sheet-open{overflow:hidden}
+@media (min-width:640px){.gp-sheet-card{left:50%;right:auto;bottom:auto;top:50%;width:420px;transform:translate(-50%,-50%);border-radius:24px}}
+@keyframes gsfade{from{opacity:0}}
+@keyframes gsup{from{transform:translateY(24px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gp-sheet-scrim,.gp-sheet-card{animation:none}}
+.gp-sheet-foot .btn.ghost{color:var(--ink);text-decoration:none;background:var(--surface-3)}.gp-sheet-foot .btn{text-decoration:none}
+@media (max-width:720px){.gp-menubtn{width:42px;height:42px}#sitemenu svg{width:24px;height:24px}.gp-brand svg{width:36px;height:36px}}
+
+/* Phone picture, matched to the real app on a phone */
+.ph-top{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:6px;row-gap:4px;padding:40px 12px 6px}
+.ph-eyebrow{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;background:var(--surface);box-shadow:var(--sh-1);font-size:10px;font-weight:500;color:var(--brand);white-space:nowrap}
+.ph-eyebrow i{width:4px;height:4px;border-radius:50%;background:currentColor}
+.ph-top .ph-pills{justify-self:end;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+.m-pill.ok{color:#2f8a5b}
+.m-pill .dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.m-lang{display:inline-flex;padding:2px;border-radius:999px;background:var(--surface-3);font:600 9px var(--mono);color:var(--ink-3)}
+.m-lang b{padding:2px 5px;border-radius:999px;font-weight:600}
+.m-lang b.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
+.phone.has-lit .ph-pills>.m-lang:not(.lit){opacity:.35}
+.phone .ph-pills .m-lang.lit{border-radius:999px}
+.ph-nav{grid-template-columns:repeat(5,1fr);margin:0 8px 16px;padding:4px;border:0;border-radius:999px;background:var(--glass,var(--surface));box-shadow:var(--sh-2)}
+.ph-nav span{color:var(--ink-3);padding:5px 0;border-radius:999px;font-size:9.5px;font-weight:500}
+.ph-nav span:first-child{color:var(--ink-3)}
+.ph-nav span.on{color:var(--btn-ink,#fff);background:var(--btn,var(--brand))}
+.phone .ph-nav span.on.lit{color:var(--btn-ink,#fff);background:var(--btn,var(--brand))}
+.ph-pub{display:flex;justify-content:space-between;padding:40px 14px 10px;color:var(--ink-2)}
+.ph-pub-l{display:flex;align-items:center;gap:10px}
+.ph-logo{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#7389F4,#3A4BCB)}
+@media (max-width:899px){.l-grid{gap:0}.l-text h1{margin:10px 0 8px}.l-cap{margin-top:22px}.l-phone{margin-top:14px}.l-steps{margin-top:24px}.l-end{margin-top:16px}.l-text .hint{margin-top:16px}}
+.ph-top{padding-top:52px;padding-bottom:12px}.ph-pub{padding-top:52px;padding-bottom:14px}
+@media (max-width:899px){.l-phone{margin-top:30px}}
+@media (max-width:899px){.l-phone{margin-top:48px}}
+@media (min-width:900px){.l-grid{gap:48px;margin-top:40px}}.l-count{white-space:nowrap}
+@media (max-width:899px){.l-steps{margin-top:48px}}

@@ -102,3 +102,4 @@ a.navlink{text-decoration:none;display:inline-flex;align-items:center}
 @media (max-width:600px){.mhead{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;row-gap:0;align-items:center}.mhead>div:first-child{display:contents}.mhead .eyebrow{grid-column:1;grid-row:1;justify-self:start}.mhead .mh-r{grid-column:2;grid-row:1;justify-self:end;margin:0}.mhead h2,.mhead p:not(.eyebrow){grid-column:1/-1}}
 .more-acct{margin-top:14px;padding-top:6px;border-top:1px solid var(--line)}.more-acct .li-out,.more-acct .li-out .ico{color:var(--warn)}
 @media (max-width:600px){.mhead h2{margin-top:22px}.mhead p:not(.eyebrow){margin-top:8px}}
+@media (max-width:720px){.lnav .lmenu{width:42px;height:42px}.lnav .lmenu svg{width:24px;height:24px}.lnav .brand svg,.lnav .brand img{width:36px;height:36px}}

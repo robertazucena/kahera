@@ -17,7 +17,7 @@
 </head>
 <body class="gp">
 <header class="gp-top">
-  <button class="gp-tocbtn" id="tocbtn" type="button" aria-controls="toc" aria-expanded="false"></button>
+  <button class="gp-menubtn" id="sitemenu" type="button" aria-haspopup="dialog" aria-expanded="false"></button>
   <a class="gp-brand" href="/"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7389F4"/><stop offset="1" stop-color="#3A4BCB"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#gpg)"/><path d="M12.1 8.4v15.2M21.7 8.8l-7.3 7 7.5 7.3" fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Kahera</span><small>Guide</small></a>
   <nav class="gp-links" aria-label="Kahera">
     <a href="/#why" data-l="why"></a><a href="/#how" data-l="how"></a><a href="/guide.html" aria-current="page" data-l="guide"></a><a href="/#pricing" data-l="pricing"></a>
@@ -34,7 +34,9 @@
   <a class="gp-signin" id="signin" href="/#signin"></a>
   <a class="gp-signin-i" id="signin-i" href="/#signin"></a>
   <a class="btn primary sm" id="open" href="/#register"></a>
+  <div class="gp-sub"><a class="gp-back" id="gpback" href="#"></a><button class="gp-tocbtn" id="tocbtn" type="button" aria-controls="toc" aria-expanded="false"></button></div>
 </header>
+<div class="gp-sheet" id="sitesheet" hidden><div class="gp-sheet-scrim" data-sheet="close"></div><div class="gp-sheet-card" role="dialog" aria-modal="true" aria-labelledby="sitesheet-h"></div></div>
 <main id="main"></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="/src/guide-page.js"></script>
