@@ -200,6 +200,8 @@ function pointAt(root) {
 const state = { gid: null, i: 0, q: '' };
 
 function render() {
+  const sb = document.querySelector('.gp-search');
+  sb && !sb.closest('.gp-top') && $('.gp-top').insertBefore(sb, $('#gsbtn'));
   document.documentElement.lang = L === 'tl' ? 'fil' : 'en';
   document.title = T('Kahera Guide: how to use Kahera', 'Gabay sa Kahera: paano gamitin ang Kahera');
   $('#lang').innerHTML = `<span class="${L === 'tl' ? 'on' : ''}">TL</span><span class="${L === 'en' ? 'on' : ''}">EN</span>`;
@@ -227,20 +229,18 @@ function render() {
     cp && requestAnimationFrame(() => lightUp(cp, 'charge'));
   }
   spy();
-  watchHeroSearch();
+  placeSearch();
 }
 
-// On the guide home, the big search box under the title does the header's job:
-// hide the header search while it is on screen, so there is only one.
-let heroObs;
-function watchHeroSearch() {
-  heroObs && heroObs.disconnect();
-  document.body.classList.remove('hero-search-vis');
-  const hs = document.querySelector('.hero-search');
-  if (!hs || !('IntersectionObserver' in window)) return;
-  heroObs = new IntersectionObserver(([e]) => document.body.classList.toggle('hero-search-vis', e.isIntersecting), { rootMargin: '-64px 0px 0px 0px' });
-  heroObs.observe(hs);
+// One search box: it lives on the guide home, under the title. (The header has none.)
+function placeSearch() {
+  const slot = document.querySelector('.hero-search');
+  if (!slot) return;
+  const sb = document.querySelector('.gp-search');
+  slot.replaceWith(sb);
+  $('#gs').placeholder = T('Search the guide: utang, sukli, GCash…', 'Hanapin sa gabay: utang, sukli, GCash…');
 }
+
 
 // Site menu (the same ☰ as the rest of Kahera's public pages). Lesson contents have their own labeled button.
 function siteSheet() {
@@ -310,9 +310,9 @@ function home() {
       <button class="btn primary lg" data-go="tour">${ico('play', 18)}${T('Start with the quick tour', 'Magsimula sa mabilis na tour')}</button>
       <button class="hero-search" data-focus-search>${ico('search', 18)}<span>${T('Search the guide: utang, sukli, GCash…', 'Hanapin sa gabay: utang, sukli, GCash…')}</span><kbd>/</kbd></button>
     </div>
-    <div class="prog"><div class="bar"><span style="width:${Math.round((n / GUIDES.length) * 100)}%"></span></div><small>${T(`${n} of ${GUIDES.length} lessons done`, `${n} sa ${GUIDES.length} aralin ang tapos`)}</small></div>
   </section>
   <nav class="topics" aria-label="${T('Topics', 'Mga paksa')}">${TOPICS.map((tp) => `<a href="#t-${tp.id}">${ico(TOPIC_ICO[tp.id], 16)}${esc(pick(L, tp)[0])}</a>`).join('')}<a href="#faq">${ico('help', 16)}${T('Questions', 'Mga tanong')}</a></nav>
+  <div class="prog home-prog"><div class="bar"><span style="width:${Math.round((n / GUIDES.length) * 100)}%"></span></div><small>${T(`${n} of ${GUIDES.length} lessons done`, `${n} sa ${GUIDES.length} aralin ang tapos`)}</small></div>
   <p class="none" hidden>${T('No lesson matches that. Try another word.', 'Walang tugmang aralin. Subukan ang ibang salita.')}</p>
   ${TOPICS.map((tp) => {
     const [tt, td] = pick(L, tp);
@@ -597,6 +597,7 @@ document.addEventListener('click', (e) => {
   if (!e.target.closest('.gp-search')) closeSearch(false);
 });
 function focusSearch() {
+  if (!document.querySelector('.hero-a .gp-search')) return;
   document.body.classList.add('search-open');
   const i = $('#gs');
   i.focus();

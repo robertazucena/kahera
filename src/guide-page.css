@@ -425,3 +425,23 @@ body.sheet-open{overflow:hidden}
 @media (max-width:899px){.l-steps{margin-top:48px}}
 @media (min-width:1101px){.gp-brand small{display:none}}@media (min-width:721px){.gp-top .gp-search{transition:opacity .2s}body.hero-search-vis:not(.search-open) .gp-top .gp-search{opacity:0;visibility:hidden;pointer-events:none}}
 @media (min-width:1000px){.hero{padding-top:35px}}
+@media (max-width:720px){.gp-top .gp-gsbtn{display:none}.gp-top .gp-lang{margin-left:auto}}
+/* Guide home: progress sits right above the lessons it counts */
+.home-prog{margin:0 0 28px}
+@media (min-width:1000px){.hero{padding-bottom:0}.home-prog{margin:20px 0 28px}}
+@media (max-width:720px){.hero-a{flex-direction:column;align-items:stretch}.hero-a .btn{width:100%;justify-content:center}.hero-a .hero-search{min-width:0}.topics{padding-bottom:12px}.home-prog{margin:4px 0 24px}}
+@media (max-width:720px){.hero-a .hero-search{flex:none;height:52px;width:100%}.home-prog .bar{flex:1;width:auto}.home-prog small{flex:none}}
+/* Phones/tablets: Contents opens from the right, next to its button; its title and close stay pinned */
+@media (max-width:999px){
+  .toc{left:auto;right:0;transform:translateX(105%);padding-top:0}
+  body.toc-open .toc{transform:none}
+  .toc-h{position:sticky;top:0;z-index:1;margin:0 -12px 6px;padding:16px 16px 12px 22px;background:var(--bg);border-bottom:1px solid var(--line)}
+}
+/* One search bar: only the one on the guide home. No search in the header, on any screen. */
+.gp-top .gp-search,.gp-top .gp-gsbtn{display:none!important}
+.hero-a .gp-search{display:flex!important;position:relative;left:auto;right:auto;top:auto;flex:1;min-width:260px;max-width:none;margin:0}
+.hero-a .gp-search input{height:52px;font-size:16px;padding-left:44px;box-shadow:none}
+.hero-a .gp-search>.ico{left:16px}
+@media (max-width:720px){.hero-a .gp-search{flex:none;width:100%;min-width:0}.hero-a .gp-search kbd{display:none}}
+.gp-top .gp-lang{margin-left:auto}.hero{position:relative;z-index:6}
+.hero{overflow:visible}
