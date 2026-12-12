@@ -1480,7 +1480,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     </div>
   </div></section>
   <section class="sec pricing2" id="pricing"><div class="wrap">${KA()}</div></section>
-  <footer class="foot"><div class="wrap"><span>\xA9 ${new Date().getFullYear()} Kahera. Made for Filipino small stores. <span class="credit">Portraits are AI-generated faces from the SFHQ dataset.</span></span><span class="mono">121.1029\xB0 E</span><span class="kfoot-r"><a class="link" href="/guide.html">Guide</a><button class="link" data-act="go" data-v="adminLogin">Platform admin</button></span></div></footer>
+  <footer class="foot"><div class="wrap"><span>\xA9 ${new Date().getFullYear()} Kahera. Made for Filipino small stores. <span class="credit">Portraits are AI-generated faces from the SFHQ dataset.</span></span><span class="mono">121.1029\xB0 E</span><span class="kfoot-r"><a class="link" href="/guide.html">Guide</a>${s.auth && s.isAdmin ? '<button class="link" data-act="go" data-v="adminLogin">Platform admin</button>' : ""}</span></div></footer>
   </div>`;
     }
     function Et() {
@@ -4647,6 +4647,9 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         if (((s.afterAuth = null), s.isAdmin)) return qa();
         N("This account is not a Kahera admin.");
       }
+      // The admin link is hidden from signed-out visitors, so the admin signs in
+      // through the normal page and lands on the admin home (it has My stores).
+      if (s.isAdmin) return qa();
       const mine = s.platform.stores.filter((x) => x.cloud);
       if (mine.length === 1 && !s.invites.length && !(kLegacy.length && mine[0].role === "owner")) return Ba(mine[0].id);
       ((s.view = "stores"), aa(), D(), window.scrollTo(0, 0));
@@ -5233,8 +5236,10 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       closeModal: aa,
       startReg: (a) => {
         a && a.closest && a.closest("#modal") && aa();
+        // A button that already names a plan (home page pricing) skips the Plan step,
+        // like Continue on that step does; Back still returns to it.
         ((s.reg = {
-          step: 0,
+          step: a.dataset.plan ? (s.auth ? 3 : 1) : 0,
           plan: a.dataset.plan || "trial",
           fullName: "",
           email: "",

@@ -74,11 +74,20 @@ try {
     const p = await ctx.newPage();
     p.on('pageerror', (e) => console.log('    page error:', e.message));
     await p.goto(APP);
-    await p.locator(asAdmin ? '[data-act="go"][data-v="adminLogin"]:visible' : '[data-act="go"][data-v="signin"]:visible').first().click();
+    // Signed out, nobody sees the Platform admin link; the admin uses the normal Sign in.
+    if (asAdmin) check(await p.locator('[data-v="adminLogin"]').count() === 0, 'Platform admin link hidden while signed out');
+    await p.locator('[data-act="go"][data-v="signin"]:visible').first().click();
     await p.fill('#s-email', who.email);
     await p.fill('#s-pass', who.password);
     await p.locator('[data-act="signin"]:visible').first().click();
     await p.waitForSelector(asAdmin ? '.admin-main' : '.shell', { timeout: 30000 });
+    if (asAdmin) {
+      await p.locator('[data-act="myStores"]').click();
+      await p.waitForSelector('[data-act="adminHome"]', { timeout: 15000 });
+      await p.locator('[data-act="adminHome"]').click();
+      await p.waitForSelector('.admin-main', { timeout: 15000 });
+    }
+    if (!asAdmin) check(await p.locator('[data-v="adminLogin"]').count() === 0, 'store owner sees no Platform admin link');
     return { ctx, p };
   };
   // Waits for a toast containing the text (an older toast may still be showing).
