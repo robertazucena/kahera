@@ -3270,7 +3270,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
           (i) => i.status !== "suspended" && i.expires > Date.now() && i.expires - Date.now() < 7 * 864e5,
         ).length,
         o = a.reduce((i, n) => i + n.payments.reduce((l, d) => l + d.amt, 0), 0);
-      return `<header class="adminbar"><div class="brand">${Ka()}<span>Kahera</span><small>Admin</small></div><div class="right">${ra()}<button class="btn ghost" data-act="signout">${c("out", 18)}Sign out</button>${la()}</div></header>
+      return `<header class="adminbar"><div class="brand">${Ka()}<span>Kahera</span><small>Admin</small></div><div class="right">${ra()}${s.auth ? `<button class="btn ghost" data-act="myStores">${c("store", 18)}My stores</button>` : ""}<button class="btn ghost" data-act="signout">${c("out", 18)}Sign out</button>${la()}</div></header>
   <main class="admin-main">
     <header class="mhead"><div><p class="eyebrow">Platform admin</p><h2>Stores</h2><p>Every store registered on Kahera, their plans and payments.</p></div></header>
     <div class="kpis">
@@ -4689,7 +4689,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
       : `<p class="notice" style="margin-top:0">You don't have a store yet. Register one, or ask a store owner to invite this email.</p>`
   }
   ${kLegacyView(mine.filter((x) => x.role === "owner"))}
-  <div class="actions">${s.isAdmin ? '<button class="btn ghost" data-act="adminHome">Platform admin</button>' : "<span></span>"}${owned < 5 ? `<button class="btn primary" data-act="startReg">${c("plus", 18)}Add a store</button>` : ""}</div>
+  <div class="actions">${s.isAdmin ? '<button class="btn ghost" data-act="adminHome" style="border:1px solid var(--line-2)">${c("shield", 18)}Platform admin</button>' : "<span></span>"}${owned < 5 ? `<button class="btn primary" data-act="startReg">${c("plus", 18)}Add a store</button>` : ""}</div>
   </div></div>`;
     }
     function kResetView() {
@@ -6241,6 +6241,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
         "Your session has expired. Please sign in again.": "Nag-expire na ang session mo. Mag-sign in ulit.",
         "Ask the store owner to renew the plan.": "Hilingin sa may-ari ng tindahan na i-renew ang plan.",
         "My stores": "Mga tindahan ko",
+        "Back to admin": "Balik sa admin",
         "Store details, plan, people and your account.": "Detalye ng tindahan, plan, mga tao at account mo.",
         "Store details and plan.": "Detalye ng tindahan at plan.",
         "Demo store": "Demo na tindahan",
