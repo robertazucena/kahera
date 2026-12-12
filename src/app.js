@@ -3934,7 +3934,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         q = kQrOf(p);
       q &&
         sa(`<h3>Scan to pay with ${kPayName[p]}</h3><p class="sub num">Total ${M(Ra())}</p>
-  <img src="${q}" alt="${kPayName[p]} QR" style="display:block;width:100%;max-width:340px;margin:14px auto;border-radius:var(--r-sm);background:#fff">
+  <div class="kqrc kqrc-${p} kqrc-big" style="margin:14px auto"><div class="kqrc-h"><span class="kqrc-dot"></span>${kPayName[p]}</div><img src="${q}" alt="${kPayName[p]} QR"></div>
   <button class="btn primary lg block" data-act="closeModal" data-autofocus>Done</button>`);
     }
     function kPaySplit(list) {
@@ -3951,16 +3951,33 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     function kQrPanel(a) {
       const edit = kQrEdit(a);
       return `<section class="panel"><h3>GCash and Maya</h3><p class="hint" style="margin:-4px 0 14px">Add your store's QR codes. At the counter, tap Show QR so the customer can scan and pay you directly.</p>
-    <div class="row2">${["gcash", "maya"]
+    <div class="kqrs">${["gcash", "maya"]
       .map((p) => {
-        const q = kQrOf(p, a);
-        return `<div class="field"><label>${kPayName[p]} QR</label><div class="kqr">${q ? `<img src="${q}" alt="${kPayName[p]} QR">` : '<span class="hint">No QR yet</span>'}</div>${
-          edit
-            ? `<div class="phbtns"><label class="btn sm">${c("image", 16)}${q ? "Replace" : "Upload"}<input type="file" accept="image/*" data-qr="${p}" hidden></label>${q ? `<button class="btn sm ghost" data-act="qrRemove" data-m="${p}">Remove</button>` : ""}</div>`
+        const q = kQrOf(p, a),
+          n = kPayName[p],
+          box = `<span class="kqr">${q ? `<img src="${q}" alt="${n} QR">` : '<span class="hint">No QR yet</span>'}</span>`;
+        // Tap the QR to see it full size; an empty box opens the file picker instead.
+        const tile = q
+          ? `<button type="button" class="kqrc-tap" data-act="qrView" data-m="${p}" aria-label="${n} QR">${box}<span class="kqrc-cap">Tap to enlarge</span></button>`
+          : edit
+            ? `<label class="kqrc-tap">${box}<span class="kqrc-cap">Tap to upload</span><input type="file" accept="image/*" data-qr="${p}" hidden></label>`
+            : `<div class="kqrc-tap">${box}</div>`;
+        return `<div class="kqrc kqrc-${p}"><div class="kqrc-h"><span class="kqrc-dot"></span>${n}</div>${tile}${
+          edit && q
+            ? `<div class="phbtns"><label class="btn sm">${c("image", 16)}Replace<input type="file" accept="image/*" data-qr="${p}" hidden></label><button class="btn sm ghost" data-act="qrRemove" data-m="${p}">Remove</button></div>`
             : ""
         }</div>`;
       })
       .join("")}</div></section>`;
+    }
+    function kQrView(p) {
+      const q = kQrOf(p),
+        n = kPayName[p];
+      q &&
+        sa(`<div class="kqrc kqrc-${p} kqrc-big"><div class="kqrc-h"><span class="kqrc-dot"></span>${n}</div>
+  <img src="${q}" alt="${n} QR"></div>
+  <p class="hint" style="text-align:center;margin:12px 0">Customers scan this to pay you with ${n}.</p>
+  <button class="btn primary lg block" data-act="closeModal" data-autofocus>Done</button>`);
     }
     // Keeps the whole QR (no square crop), max 900px.
     function kQrResize(file) {
@@ -5421,6 +5438,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         f0 && (f0.innerHTML = rA());
       },
       showQr: () => kShowQr(),
+      qrView: (b) => kQrView(b.dataset.m),
       utPick: (b) => ((s.utCid = b.dataset.id || ""), (s.utQ = ""), kFootRefresh()),
       utNew: () => {
         const nm = (s.utQ || "").trim();
@@ -6248,6 +6266,8 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         "GCash and Maya": "GCash at Maya",
         "Add your store's QR codes. At the counter, tap Show QR so the customer can scan and pay you directly.": "Idagdag ang mga QR code ng tindahan mo. Sa tindahan, pindutin ang Show QR para ma-scan ng customer at diretsong makabayad sa iyo.",
         "No QR yet": "Wala pang QR",
+        "Tap to enlarge": "Pindutin para lumaki",
+        "Tap to upload": "Pindutin para mag-upload",
         "Upload": "Mag-upload",
         "Replace": "Palitan",
         "Reference no.": "Reference no.",
@@ -7054,6 +7074,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         [/^Add your (GCash|Maya) QR in Settings to show it here\.$/, "Idagdag ang $1 QR mo sa Settings para maipakita rito."],
         [/^Scan to pay with (GCash|Maya)$/, "I-scan para magbayad sa $1"],
         [/^(GCash|Maya) QR saved\.$/, "Na-save ang $1 QR."],
+        [/^Customers scan this to pay you with (GCash|Maya)\.$/, "Ito ang isa-scan ng customer para magbayad sa iyo gamit ang $1."],
         [/^(GCash|Maya) QR removed\.$/, "Naalis ang $1 QR."],
         [/^has (\d+) products? saved on this phone from before accounts\.$/, "ay may $1 produktong naka-save sa phone na ito mula bago pa ang mga account."],
         [/^Copy into (.+)$/, "Kopyahin sa $1"],

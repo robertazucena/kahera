@@ -140,7 +140,7 @@ Plan payments (owners paying Kahera through PayMongo) are separate: Phase 04.
 
 ## Hosting (Cloudflare Pages)
 
-- Live: https://kahera.pages.dev (production data). Cloudflare Pages project `kahera`, connected to github.com/robertazucena/kahera; every push to `main` deploys, other branches get preview copies on staging data.
+- Live: https://kahera.co (production data; https://kahera.pages.dev serves the same site). Cloudflare Pages project `kahera`, connected to github.com/robertazucena/kahera; every push to `main` deploys, other branches get preview copies on staging data.
 - Variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (publishable) plus `NODE_VERSION=22`. Never a secret key or DB password.
 - `public/_headers`: `sw.js` and the manifest never cached (so phones see updates), hashed assets cached for a year, basic security headers. Pages serves `index.html` for unknown paths on its own.
 - Browser tests can run against a deployed preview: `APP_URL=https://<branch>.kahera.pages.dev/ node tests/e2e/refund.e2e.mjs` (previews use staging; never point tests at the production site).

@@ -90,6 +90,19 @@ try {
   check(!!up, 'GCash QR shows in Settings');
   const { data: files } = await api.storage.from('store-photos').list(storeId, { search: 'qr-' });
   check((files || []).some((f) => f.name.startsWith('qr-gcash-')), 'QR uploaded to the store\'s storage folder');
+  const [bg, bm] = [await A.p.locator('.kqrc-gcash').boundingBox(), await A.p.locator('.kqrc-maya').boundingBox()];
+  check(bg && bm && Math.abs(bg.y - bm.y) < 2 && bm.x > bg.x, 'GCash and Maya cards sit side by side');
+  await A.p.locator('.panel:has(.kqrs)').screenshot({ path: OUT + 'qr-settings.png' });
+  await A.p.locator('[data-act="qrView"][data-m="gcash"]').click();
+  check(await A.p.locator('#modal .kqrc-gcash img[alt="GCash QR"]').count() === 1, 'tapping the GCash QR opens it full size');
+  await A.p.locator('#modal .kqrc-gcash img').waitFor({ state: 'visible' }); await A.p.waitForTimeout(400);
+  await A.p.screenshot({ path: OUT + 'qr-enlarged.png' });
+  await A.p.locator('#modal .btn.primary[data-act="closeModal"]').click();
+  await A.p.setViewportSize({ width: 390, height: 844 });
+  const [pg, pm] = [await A.p.locator('.kqrc-gcash').boundingBox(), await A.p.locator('.kqrc-maya').boundingBox()];
+  check(pg && pm && Math.abs(pg.y - pm.y) < 2, 'still side by side on a phone-sized screen');
+  await A.p.locator('.panel:has(.kqrs)').screenshot({ path: OUT + 'qr-settings-phone.png' });
+  await A.p.setViewportSize({ width: 1280, height: 900 });
 
   console.log('\n2. Sell with GCash');
   await A.p.locator('.side .nav [data-act="tab"][data-t="sell"]').click();

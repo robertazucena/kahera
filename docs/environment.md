@@ -5,7 +5,7 @@ Three environments, each a separate Supabase project with the same migrations:
 | | Development | Staging | Production |
 | --- | --- | --- | --- |
 | Database | Local Supabase (Docker) or a free cloud project | Supabase project `kahera-staging` | Supabase project `kahera-prod` |
-| Frontend | `localhost` | Cloudflare Pages previews (non-`main` branches) | Cloudflare Pages, https://kahera.pages.dev (branch `main`) |
+| Frontend | `localhost` | Cloudflare Pages previews (non-`main` branches) | Cloudflare Pages, https://kahera.co (branch `main`; also https://kahera.pages.dev) |
 | Payments (Phase 5) | PayMongo test keys | PayMongo test keys | PayMongo live keys |
 | Env file | `.env.development.local` | Hosting env vars + `.env.staging.local` | Hosting env vars + `.env.production.local` |
 
@@ -58,7 +58,7 @@ For each of `kahera-staging` and `kahera-prod`:
 
 Kahera is a static site (the `dist/` folder from `npm run build`), so any static host works.
 
-**Now:** Cloudflare Pages at https://kahera.pages.dev (set up 2026-12-12; details under Hosted projects below). Vercel was used before and is deleted.
+**Now:** Cloudflare Pages at https://kahera.co (also https://www.kahera.co and https://kahera.pages.dev; set up 2026-12-12; details under Hosted projects below). Vercel was used before and is deleted.
 
 **Before launch: Cloudflare Pages** (free, commercial use allowed). Headers live in `public/_headers`. Pages already serves `index.html` for unknown paths, so there is no `_redirects` file (a catch-all rule would also hide missing files).
 
@@ -139,7 +139,7 @@ Moved on 2026-12-12 to a separate Supabase account (organization "Kahera"), rebu
 | Secret key (Keychain, tests only) | "Supabase kahera-staging secret key" | not stored |
 | Session pooler | `aws-1-ap-southeast-1.pooler.supabase.com:5432`, user `postgres.<ref>` | same |
 
-Hosting: Cloudflare Pages project `kahera` (Cloudflare account robertazucena@gmail.com, connected to GitHub robertazucena/kahera, kahera repo only). Production branch `main` → https://kahera.pages.dev, built with `npm run build` → `dist`, `NODE_VERSION=22`. Production variables point at kahera-prod; Preview variables (other branches) point at kahera-staging. kahera-prod's Site URL is https://kahera.pages.dev. Set up 2026-12-12. kahera.vercel.app was deleted on 2026-12-12.
+Hosting: Cloudflare Pages project `kahera` (Cloudflare account robertazucena@gmail.com, connected to GitHub robertazucena/kahera, kahera repo only). Production branch `main` → https://kahera.co (custom domains kahera.co + www.kahera.co; https://kahera.pages.dev still works), built with `npm run build` → `dist`, `NODE_VERSION=22`. Production variables point at kahera-prod; Preview variables (other branches) point at kahera-staging. kahera-prod's Site URL is https://kahera.pages.dev. Domain kahera.co is registered at GoDaddy (renews Dec 2027) with DNS on Cloudflare (nameservers edward/pearl.ns.cloudflare.com, free plan). Set up 2026-12-12. kahera.vercel.app was deleted on 2026-12-12.
 
 All 20 migrations pushed to both on 2026-12-12. Auth set by hand to match `docs/auth.md` (new projects default to **8-digit** email codes; Kahera needs 6).
 
