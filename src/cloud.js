@@ -49,9 +49,9 @@ const MESSAGES = {
   store_suspended: 'This store is paused. Contact Kahera support.',
   subscription_expired: 'This store\'s plan has ended. Renew to make changes.',
   bad_plan: 'Pick Monthly or Yearly.',
-  bad_reference: 'Enter the reference number from your GCash receipt (13 digits).',
+  bad_reference: 'Enter the reference number from your receipt.',
   payment_pending: 'Your last payment is still being checked. Wait for it before sending another.',
-  reference_used: 'That reference number was already used. Check your GCash receipt.',
+  reference_used: 'That reference number was already used. Check your receipt.',
   reason_required: 'Say why the payment is rejected. The owner will see it.',
   already_reviewed: 'This payment was already checked.',
 };
@@ -337,6 +337,7 @@ export const admin = {
       plan: p.plan_id,
       amt: Number(p.amount_centavos) / 100,
       ref: p.reference,
+      method: p.method || 'gcash',
       ts: Date.parse(p.submitted_at),
       expires: p.current_period_end ? Date.parse(p.current_period_end) : null,
     }));
@@ -347,12 +348,16 @@ export const admin = {
 
 // ---------------------------------------------------------------- plan billing (manual GCash until PayMongo)
 
-// Where owners send plan payments (the user's GCash account).
-export const BILLING_GCASH = { name: 'Robert Jr Azucena', number: '0960 880 1181', placeholder: false };
+// Where owners send plan payments (the user's own wallets). qr: an image in
+// public/billing/ (served at /billing/...), or null until one is added. A wallet
+// with placeholder: true is not offered to owners.
+export const BILLING_GCASH = { name: 'Robert Jr Azucena', number: '0960 880 1181', placeholder: false, qr: '/billing/gcash-qr.png' };
+export const BILLING_MAYA = { name: 'Robert Jr Azucena', number: '0960 880 1181', placeholder: false, qr: '/billing/maya-qr.png' };
+export const BILLING_WALLETS = { gcash: BILLING_GCASH, maya: BILLING_MAYA };
 
 export const billing = {
-  submit: (storeId, plan, reference) =>
-    rpc('submit_manual_payment', { p_store_id: storeId, p_plan_id: plan, p_reference: reference }),
+  submit: (storeId, plan, reference, method = 'gcash') =>
+    rpc('submit_manual_payment', { p_store_id: storeId, p_plan_id: plan, p_reference: reference, p_method: method }),
 };
 
 // ---------------------------------------------------------------- GCash / Maya QR (store-photos/<store>/qr-<method>-<time>.jpg)

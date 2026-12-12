@@ -1,4 +1,4 @@
-// Plan payment by GCash, in a real browser against staging: the owner sends a
+// Plan payment by GCash or Maya (Kahera's QR codes in the pay window), in a real browser against staging: the owner sends a
 // reference number, a Kahera admin rejects it with a reason, the owner sees the
 // reason and sends again, the admin approves and the plan is extended. Also the
 // pay window in Tagalog on a 375px phone.
@@ -48,7 +48,8 @@ const owner = { email: `e2eb-${run}@example.com`, password: `Billing${run}9x` };
 const boss = { email: `e2ea-${run}@example.com`, password: `Admin${run}9x` };
 // Unique 13-digit GCash-style reference numbers for this run.
 const ref1 = String(Date.now()).slice(-13).padStart(13, '7');
-const ref2 = String(Date.now() + 1).slice(-13).padStart(13, '8');
+// Maya receipts use letters and digits.
+const ref2 = ('MY7' + Date.now().toString(36).toUpperCase()).slice(0, 12);
 let storeId, browser;
 const users = [];
 try {
@@ -60,7 +61,8 @@ try {
   }
   await sql(`insert into public.platform_admins (user_id) values ('${boss.id}')`);
   const api = createClient(URL_, KEY, { auth: { persistSession: false } });
-  await api.auth.signInWithPassword(owner);
+  const { error: sie } = await api.auth.signInWithPassword(owner);
+  if (sie) throw new Error('owner sign-in: ' + sie.message);
   const { data: st, error: se } = await api.rpc('create_store', { p: { name: `Billing ${run}` } });
   if (se) throw se;
   storeId = st.id;
@@ -100,7 +102,21 @@ try {
   await settings(O.p);
   await O.p.locator('main [data-act="renew"]').click();
   const m1 = await O.p.locator('#modal').innerText();
-  check(m1.includes('Pay with GCash') && m1.includes('0960 880 1181') && m1.includes('Robert Jr Azucena'), 'GCash name and number shown');
+  check(m1.includes('Pay for your plan') && m1.includes('0960 880 1181') && m1.includes('Robert Jr Azucena'), 'GCash name and number shown');
+  check(await O.p.locator('#modal .kbillqr.kqrc-gcash img[src="/billing/gcash-qr.png"]').count() === 1, "Kahera's GCash QR shown in the pay window");
+  check(await waitFor(() => O.p.locator('#modal .kbillqr img').evaluate((i) => i.complete && i.naturalWidth > 0), 10000), 'the QR image loads');
+  await O.p.locator('#modal [data-act="billQr"]').click();
+  check(await O.p.locator('#modal .kqrc-big.kqrc-gcash img').count() === 1, 'tapping the QR opens it full size');
+  await O.p.locator('#modal [data-act="billBack"]').click();
+  check(await O.p.locator('#pay-ref').count() === 1, 'Back to payment returns to the pay window');
+  await O.p.locator('#modal [data-act="billWallet"][data-v="maya"]').click();
+  const mm = await O.p.locator('#modal').innerText();
+  check(await O.p.locator('#modal .kbillqr.kqrc-maya img[src="/billing/maya-qr.png"]').count() === 1 && mm.includes('Maya number') && mm.includes('Maya receipt'), 'switching to Maya shows the Maya QR, number and receipt label');
+  await O.p.fill('#pay-ref', 'ABCDEFGH');
+  await O.p.locator('#paybtn').click();
+  check((await O.p.locator('#err').innerText()).includes('Maya receipt'), 'a Maya reference without digits is refused');
+  await O.p.locator('#modal [data-act="billWallet"][data-v="gcash"]').click();
+  await O.p.fill('#pay-ref', '');
   check(m1.includes('₱249.00'), 'monthly amount ₱249.00');
   await O.p.fill('#pay-ref', '123');
   await O.p.locator('#paybtn').click();
@@ -138,20 +154,25 @@ try {
   check(s4.includes("Your last payment wasn't approved") && s4.includes('No GCash payment with this reference number'), 'reason shown in Settings');
   await O.p.locator('main [data-act="renew"]').click();
   check((await O.p.locator('#modal').innerText()).includes('No GCash payment'), 'reason shown in the pay window too');
-  await O.p.fill('#pay-ref', ref2);
+  await O.p.locator('#modal [data-act="billWallet"][data-v="maya"]').click();
+  await O.p.fill('#pay-ref', ref2.toLowerCase().replace(/(.{4})/g, '$1 '));
   await O.p.locator('#paybtn').click();
-  check(await toast(O.p, 'Payment sent for checking.'), 'second payment sent');
+  check(await toast(O.p, 'Payment sent for checking.'), 'second payment sent, this time by Maya');
 
   console.log('\n5. Admin approves');
   await B.p.locator('[data-act="adPayRefresh"]').click();
   await waitFor(async () => (await B.p.locator('.admin-main').innerText()).includes(ref2), 20000);
+  check(await B.p.locator('.admin-main tr:has-text("' + ref2 + '") .kwal-maya').count() === 1, 'admin list marks it Paid with Maya');
   await B.p.locator(`[data-act="adPay"]`).first().click();
+  check((await B.p.locator('#modal').innerText()).includes("Open Kahera's Maya"), 'check window says to open Maya');
+  await B.p.screenshot({ path: OUT + 'billing-admin-maya.png' });
   await B.p.locator('#payok').click();
   check(await toast(B.p, 'extended to'), 'toast: extended');
   const after = await sub();
   const days = Math.round((Date.parse(after.current_period_end) - trialEnd) / 864e5);
   check(after.plan_id === 'monthly' && days === 30, `plan monthly, extended 30 days from the trial end (${days})`);
-  const pays = (await admin.from('payment_transactions').select('status, provider_payment_id').eq('store_id', storeId)).data;
+  const pays = (await admin.from('payment_transactions').select('status, provider_payment_id, method').eq('store_id', storeId)).data;
+  check(pays.some((x) => x.provider_payment_id === ref1 && x.method === 'gcash') && pays.some((x) => x.provider_payment_id === ref2 && x.method === 'maya'), 'payments recorded as GCash and Maya');
   check(pays.length === 2 && pays.some((x) => x.status === 'failed' && x.provider_payment_id === ref1) && pays.some((x) => x.status === 'paid' && x.provider_payment_id === ref2), 'one rejected, one paid');
 
   console.log('\n6. Owner sees the plan extended');
@@ -167,10 +188,14 @@ try {
   await T.p.locator('#modal [data-act="tab"][data-t="settings"]').click();
   await T.p.locator('main [data-act="renew"]').click();
   const t7 = await T.p.locator('#modal').innerText();
-  check(t7.includes('Magbayad sa GCash') && t7.includes('Ipasuri ang bayad'), 'pay window in Tagalog');
+  const tlMiss = ['Bayaran ang plano mo', 'I-scan gamit ang GCash', 'Ipasuri ang bayad'].filter((x) => !t7.includes(x));
+  check(!tlMiss.length, 'pay window in Tagalog' + (tlMiss.length ? ` (missing: ${tlMiss.join(', ')}; got: ${t7.replace(/\s+/g, ' ').slice(0, 300)})` : ''));
   const over = await T.p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check(over <= 1, `no sideways scroll on a 375px phone (${over}px)`);
   await T.p.screenshot({ path: OUT + 'billing-phone.png' });
+  await T.p.locator('#modal [data-act="billWallet"][data-v="maya"]').click();
+  await T.p.locator('#modal .kbillqr img').scrollIntoViewIfNeeded();
+  await T.p.screenshot({ path: OUT + 'billing-phone-maya.png' });
   await B.p.screenshot({ path: OUT + 'billing-admin.png', fullPage: true });
 } catch (e) {
   failures++;
