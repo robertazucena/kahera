@@ -1396,7 +1396,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
           `<span class="segs" style="max-width:110px">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < o ? "on" : ""}" ${i < o && o <= 2 ? 'style="background:var(--warn)"' : ""}></i>`).join("")}</span>`;
       return `<div class="land">
   <header class="lnav"><div class="wrap">${ma()}
-    <nav><button class="navlink hide-m hide-md" data-act="scrollTo" data-to="why">Why Kahera</button><button class="navlink hide-m hide-md" data-act="scrollTo" data-to="how">How it works</button><button class="navlink hide-m" data-act="scrollTo" data-to="pricing">Pricing</button><button class="navlink hide-xs" data-act="go" data-v="signin">Sign in</button>${ra()}<button class="btn primary" data-act="startReg">Register store${wa()}</button>${la()}</nav>
+    <nav><button class="navlink hide-m hide-md" data-act="scrollTo" data-to="why">Why Kahera</button><button class="navlink hide-m hide-md" data-act="scrollTo" data-to="how">How it works</button><a class="navlink hide-m hide-md" href="/guide.html">Guide</a><button class="navlink hide-m" data-act="scrollTo" data-to="pricing">Pricing</button><button class="navlink hide-xs" data-act="go" data-v="signin">Sign in</button>${ra()}<button class="btn primary" data-act="startReg">Register store${wa()}</button>${la()}</nav>
   </div></header>
   <section class="hero4"><div class="hglow" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="floaters" aria-hidden="true">
@@ -1435,7 +1435,8 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     <div class="how-head" data-reveal>
       <div><span class="eyebrow">How it works</span><h2>Ready before your first <span class="soft">customer of the day.</span></h2></div>
       <div class="how-side"><p>Three steps from sign-up to your first sale. No training, no hardware to buy. Any phone or tablet will do.</p>
-        <button class="arrowlink" data-act="startReg">Start free for 14 days${wa()}</button></div>
+        <button class="arrowlink" data-act="startReg">Start free for 14 days${wa()}</button>
+        <a class="arrowlink kguide-link" href="/guide.html">See the step-by-step guide${wa()}</a></div>
     </div>
     <ol class="tl" data-reveal>
       <li class="tstep"><span class="node">01</span><div class="tcard">
@@ -1479,7 +1480,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     </div>
   </div></section>
   <section class="sec pricing2" id="pricing"><div class="wrap">${KA()}</div></section>
-  <footer class="foot"><div class="wrap"><span>\xA9 ${new Date().getFullYear()} Kahera. Made for Filipino small stores. <span class="credit">Portraits are AI-generated faces from the SFHQ dataset.</span></span><span class="mono">121.1029\xB0 E</span><button class="link" data-act="go" data-v="adminLogin">Platform admin</button></div></footer>
+  <footer class="foot"><div class="wrap"><span>\xA9 ${new Date().getFullYear()} Kahera. Made for Filipino small stores. <span class="credit">Portraits are AI-generated faces from the SFHQ dataset.</span></span><span class="mono">121.1029\xB0 E</span><span class="kfoot-r"><a class="link" href="/guide.html">Guide</a><button class="link" data-act="go" data-v="adminLogin">Platform admin</button></span></div></footer>
   </div>`;
     }
     function Et() {
@@ -5883,6 +5884,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         // Help and guides
         Help: "Tulong",
         Guide: "Gabay",
+        "See the step-by-step guide": "Tingnan ang gabay na sunud-sunod",
         "Step-by-step guides. Tap Show me and Kahera points at the buttons.": "Mga gabay na sunud-sunod. Pindutin ang Ipakita at ituturo ng Kahera ang mga button.",
         // Plan payment by GCash
         "Pay with GCash": "Magbayad sa GCash",

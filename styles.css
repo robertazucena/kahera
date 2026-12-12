@@ -69,3 +69,13 @@
 @media (max-width:600px){.rkpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hhead{flex-wrap:wrap}.hhead .spacer{display:none}.hhead [data-act="eodOpen"]{width:100%;justify-content:center}.hhead.sp{flex-wrap:nowrap}}
 .hhead.sp h3{white-space:nowrap}
 #suplist .li>div:last-child{white-space:nowrap;flex-shrink:0}
+
+/* Landing: pricing blocks line up with the top bar and footer edges */
+.pricing2 .pr-grid,.pricing2 .incl,.pricing2 .faq{max-width:none}
+/* Landing: links to the guide */
+a.navlink{text-decoration:none;display:inline-flex;align-items:center}
+.how-side .kguide-link{display:inline-flex;margin:18px 0 0 28px;text-decoration:none;color:var(--ink-2)}
+.how-side .kguide-link:hover{color:var(--ink)}
+.kfoot-r{display:inline-flex;align-items:center;gap:20px}
+.kfoot-r a.link{text-decoration:none}
+@media (max-width:600px){.how-side .kguide-link{display:flex;margin-left:0;margin-top:12px}}
