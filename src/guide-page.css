@@ -423,3 +423,5 @@ body.sheet-open{overflow:hidden}
 @media (max-width:899px){.l-phone{margin-top:48px}}
 @media (min-width:900px){.l-grid{gap:48px;margin-top:40px}}.l-count{white-space:nowrap}
 @media (max-width:899px){.l-steps{margin-top:48px}}
+@media (min-width:1101px){.gp-brand small{display:none}}@media (min-width:721px){.gp-top .gp-search{transition:opacity .2s}body.hero-search-vis:not(.search-open) .gp-top .gp-search{opacity:0;visibility:hidden;pointer-events:none}}
+@media (min-width:1000px){.hero{padding-top:35px}}

@@ -227,6 +227,19 @@ function render() {
     cp && requestAnimationFrame(() => lightUp(cp, 'charge'));
   }
   spy();
+  watchHeroSearch();
+}
+
+// On the guide home, the big search box under the title does the header's job:
+// hide the header search while it is on screen, so there is only one.
+let heroObs;
+function watchHeroSearch() {
+  heroObs && heroObs.disconnect();
+  document.body.classList.remove('hero-search-vis');
+  const hs = document.querySelector('.hero-search');
+  if (!hs || !('IntersectionObserver' in window)) return;
+  heroObs = new IntersectionObserver(([e]) => document.body.classList.toggle('hero-search-vis', e.isIntersecting), { rootMargin: '-64px 0px 0px 0px' });
+  heroObs.observe(hs);
 }
 
 // Site menu (the same ☰ as the rest of Kahera's public pages). Lesson contents have their own labeled button.
@@ -611,3 +624,14 @@ document.addEventListener('keydown', (e) => {
 });
 
 route();
+
+// Same loading screen as the app: hold it briefly so the logo animation can play, then fade it out.
+(function hidePre() {
+  const pre = document.getElementById('pre');
+  if (!pre) return;
+  const min = matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 1600;
+  setTimeout(() => {
+    pre.classList.add('done');
+    setTimeout(() => pre.remove(), 800);
+  }, Math.max(0, min - performance.now()));
+})();

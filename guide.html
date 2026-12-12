@@ -16,6 +16,35 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 </head>
 <body class="gp">
+<div id="pre" role="status" aria-live="polite" aria-label="Loading Kahera">
+  <div class="pre-in">
+    <div class="pre-mark">
+      <span class="pre-ring"></span>
+      <svg class="pre-logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7389F4"/><stop offset="1" stop-color="#3A4BCB"/></linearGradient><clipPath id="pc"><rect width="32" height="32" rx="9"/></clipPath></defs>
+        <rect width="32" height="32" rx="9" fill="url(#pg)"/>
+        <g clip-path="url(#pc)"><rect class="pre-shine" x="-20" y="-8" width="10" height="48" fill="#fff" opacity=".28" transform="rotate(20 16 16)"/></g>
+        <path class="pre-k" pathLength="1" d="M12.1 8.4v15.2M21.7 8.8l-7.3 7 7.5 7.3" fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="pre-b b1" d="M8.1 11.6h6.4" stroke="#FFC76B" stroke-width="2.2" stroke-linecap="round"/>
+        <path class="pre-b b2" d="M8.1 15.1h6.4" stroke="#FFC76B" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <span class="pre-coin c1">₱</span><span class="pre-coin c2">₱</span><span class="pre-coin c3">₱</span>
+    </div>
+    <div class="pre-word" aria-hidden="true"><span>K</span><span>a</span><span>h</span><span>e</span><span>r</span><span>a</span></div>
+    <div class="pre-tape" aria-hidden="true"><i></i><b></b></div>
+    <div class="pre-msg" aria-hidden="true"><span></span><span></span><span></span></div>
+  </div>
+</div>
+<script>
+(function () {
+  try {
+    var tl = (localStorage.getItem('suki:lang') || 'tl') === 'tl';
+    var t = localStorage.getItem('suki:theme'); t && (document.documentElement.dataset.theme = t);
+    var m = tl ? ['Binubuksan ang gabay\u2026', 'Inihahanda ang mga aralin\u2026', 'Halos handa na\u2026'] : ['Opening the guide\u2026', 'Getting the lessons ready\u2026', 'Almost there\u2026'];
+    document.querySelectorAll('#pre .pre-msg span').forEach(function (s, k) { s.textContent = m[k]; });
+    document.getElementById('pre').setAttribute('aria-label', tl ? 'Binubuksan ang gabay ng Kahera' : 'Loading the Kahera guide');
+  } catch (e) {}
+})();
+</script>
 <header class="gp-top">
   <button class="gp-menubtn" id="sitemenu" type="button" aria-haspopup="dialog" aria-expanded="false"></button>
   <a class="gp-brand" href="/"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7389F4"/><stop offset="1" stop-color="#3A4BCB"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#gpg)"/><path d="M12.1 8.4v15.2M21.7 8.8l-7.3 7 7.5 7.3" fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Kahera</span><small>Guide</small></a>
