@@ -4689,7 +4689,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
       : `<p class="notice" style="margin-top:0">You don't have a store yet. Register one, or ask a store owner to invite this email.</p>`
   }
   ${kLegacyView(mine.filter((x) => x.role === "owner"))}
-  <div class="actions">${s.isAdmin ? '<button class="btn ghost" data-act="adminHome" style="border:1px solid var(--line-2)">${c("shield", 18)}Platform admin</button>' : "<span></span>"}${owned < 5 ? `<button class="btn primary" data-act="startReg">${c("plus", 18)}Add a store</button>` : ""}</div>
+  <div class="actions">${s.isAdmin ? `<button class="btn ghost" data-act="adminHome" style="border:1px solid var(--line-2)">${c("shield", 18)}Platform admin</button>` : "<span></span>"}${owned < 5 ? `<button class="btn primary" data-act="startReg">${c("plus", 18)}Add a store</button>` : ""}</div>
   </div></div>`;
     }
     function kResetView() {
