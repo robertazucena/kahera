@@ -22,7 +22,7 @@ const check = (ok, msg) => { console.log(ok ? '  ✔' : '  ✖', msg); if (!ok) 
 const day = (ts) => new Date(ts).toISOString().slice(0, 10);
 const admin = createClient(URL_, SECRET, { auth: { persistSession: false } });
 const sql = (q) => new Promise((resolve, reject) => {
-  const p = spawn('supabase', ['db', 'query', '--remote', REF, '--yes', q], { env: process.env });
+  const p = spawn('supabase', ['db', 'query', process.env.SUPABASE_DB_URL ? '--remote=' + process.env.SUPABASE_DB_URL : '--remote', ...(process.env.SUPABASE_DB_URL ? [] : [REF]), '--yes', q], { env: process.env });
   let out = ''; p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (out += d));
   p.on('close', (c) => (c === 0 && !out.includes('"_tag":"Error"') ? resolve(out) : reject(new Error(out.slice(-600)))));
 });
@@ -117,7 +117,7 @@ try {
   try { await cashier.call('sync_pull', { p_store_id: other.id, p_cursor: null, p_limit: 10 }); } catch (e) { blocked = e.code === 'forbidden'; }
   check(blocked, "cashier can't pull a store they don't belong to");
   try { await cashier.call('sync_pull', { p_store_id: storeId, p_cursor: null, p_limit: 10 }); check(true, 'cashier can pull their own store'); } catch { check(false, 'cashier can pull their own store'); }
-  await sql(`set session_replication_role = replica; do $$ declare t text; begin for t in select c.table_name from information_schema.columns c join information_schema.tables x using (table_schema, table_name) where c.table_schema = 'public' and c.column_name = 'store_id' and x.table_type = 'BASE TABLE' loop execute format('delete from public.%I where store_id = %L', t, '${other.id}'); end loop; delete from public.stores where id = '${other.id}'; end $$`);
+  await sql(`do $$ declare t text; begin for i in 1..6 loop for t in select c.table_name from information_schema.columns c join information_schema.tables x using (table_schema, table_name) where c.table_schema = 'public' and c.column_name = 'store_id' and x.table_type = 'BASE TABLE' loop begin execute format('alter table public.%I disable trigger user', t); execute format('delete from public.%I where store_id = %L', t, '${other.id}'); execute format('alter table public.%I enable trigger user', t); exception when foreign_key_violation then null; end; end loop; end loop; alter table public.stores disable trigger user; delete from public.stores where id = '${other.id}'; alter table public.stores enable trigger user; end $$`);
   for (const d of [A, B, C]) d.sync.close();
 } catch (e) {
   failures++;
@@ -125,7 +125,7 @@ try {
 } finally {
   console.log('\n6. Clean up');
   try {
-    if (storeId) await sql(`set session_replication_role = replica; do $$ declare t text; begin for t in select c.table_name from information_schema.columns c join information_schema.tables x using (table_schema, table_name) where c.table_schema = 'public' and c.column_name = 'store_id' and x.table_type = 'BASE TABLE' loop execute format('delete from public.%I where store_id = %L', t, '${storeId}'); end loop; delete from public.stores where id = '${storeId}'; end $$`);
+    if (storeId) await sql(`do $$ declare t text; begin for i in 1..6 loop for t in select c.table_name from information_schema.columns c join information_schema.tables x using (table_schema, table_name) where c.table_schema = 'public' and c.column_name = 'store_id' and x.table_type = 'BASE TABLE' loop begin execute format('alter table public.%I disable trigger user', t); execute format('delete from public.%I where store_id = %L', t, '${storeId}'); execute format('alter table public.%I enable trigger user', t); exception when foreign_key_violation then null; end; end loop; end loop; alter table public.stores disable trigger user; delete from public.stores where id = '${storeId}'; alter table public.stores enable trigger user; end $$`);
     for (const id of users) { const { error } = await admin.auth.admin.deleteUser(id); if (error) throw error; }
     console.log('  ✔ test stores and accounts deleted');
   } catch (e) { failures++; console.log('  ✖ cleanup:', e.message); }

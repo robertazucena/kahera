@@ -5,9 +5,9 @@ Three environments, each a separate Supabase project with the same migrations:
 | | Development | Staging | Production |
 | --- | --- | --- | --- |
 | Database | Local Supabase (Docker) or a free cloud project | Supabase project `kahera-staging` | Supabase project `kahera-prod` |
-| Frontend | `localhost` | Vercel **Preview** deployments | Vercel **Production** |
+| Frontend | `localhost` | Cloudflare Pages previews (non-`main` branches) | Cloudflare Pages, https://kahera.pages.dev (branch `main`) |
 | Payments (Phase 5) | PayMongo test keys | PayMongo test keys | PayMongo live keys |
-| Env file | `.env.development.local` | Vercel Preview env + `.env.staging.local` | Vercel Production env + `.env.production.local` |
+| Env file | `.env.development.local` | Hosting env vars + `.env.staging.local` | Hosting env vars + `.env.production.local` |
 
 ## 1. Run the database tests (no Docker, no account)
 
@@ -46,7 +46,7 @@ For each of `kahera-staging` and `kahera-prod`:
 3. **Auth settings** (Dashboard → Authentication), matching `supabase/config.toml`:
    - Email sign-up on, email confirmations on, minimum password length 8 (letters + digits).
    - Phone sign-up **off** until we decide on SMS OTP.
-   - Site URL: the Vercel production URL (prod) or preview URL pattern (staging).
+   - Site URL: the production site URL (prod) or the test site URL (staging). Add the Cloudflare Pages URL to the redirect URLs when the site moves.
 4. Make yourself a platform admin (SQL editor, once):
    ```sql
    insert into public.platform_admins (user_id)
@@ -54,7 +54,22 @@ For each of `kahera-staging` and `kahera-prod`:
    ```
 5. Fill `.env.<env>.local` from `.env.example` and run `npm run check:env -- staging` (or `production`).
 
-## 4. Vercel
+## 4. Hosting
+
+Kahera is a static site (the `dist/` folder from `npm run build`), so any static host works.
+
+**Now:** Cloudflare Pages at https://kahera.pages.dev (set up 2026-12-12; details under Hosted projects below). Vercel was used before and is deleted.
+
+**Before launch: Cloudflare Pages** (free, commercial use allowed). Headers live in `public/_headers`. Pages already serves `index.html` for unknown paths, so there is no `_redirects` file (a catch-all rule would also hide missing files).
+
+1. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → `robertazucena/kahera`.
+2. Production branch `main`. Build command `npm run build`. Output folder `dist`.
+3. Environment variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` . Never a secret key.
+4. Supabase → Authentication → URL Configuration: set the Site URL to the new address and add it to the redirect URLs.
+5. Run the browser tests against it: `APP_URL=https://<project>.pages.dev/ npm run test:staging`.
+6. Done 2026-12-12; the Vercel project is deleted.
+
+Environment variables (same names on either host):
 
 Project settings → Environment Variables:
 
@@ -64,13 +79,13 @@ Project settings → Environment Variables:
 | `VITE_SUPABASE_URL` | staging URL | prod URL | yes |
 | `VITE_SUPABASE_ANON_KEY` | staging anon key | prod anon key | yes (it's designed to be public) |
 
-**Never** add `SUPABASE_SERVICE_ROLE_KEY`, database URLs or payment secrets to Vercel. They belong in Supabase Edge Function secrets:
+**Never** add `SUPABASE_SERVICE_ROLE_KEY`, database URLs or payment secrets to the host. They belong in Supabase Edge Function secrets:
 
 ```sh
 supabase secrets set --project-ref <ref> PAYMONGO_SECRET_KEY=... PAYMONGO_WEBHOOK_SECRET=...
 ```
 
-(Edge Functions get `SUPABASE_SERVICE_ROLE_KEY` automatically.) `.vercelignore` keeps `supabase/`, `tests/`, `scripts/` and env files out of every deployment. Only the static app is uploaded.
+(Edge Functions get `SUPABASE_SERVICE_ROLE_KEY` automatically.) Cloudflare Pages only serves the `dist/` folder.
 
 `npm run check:env` refuses any configuration where a service-role key, a database URL or a secret-named variable has a browser prefix (`VITE_`, `PUBLIC_`, `NEXT_PUBLIC_`). It also refuses a production setup with test payment keys, or a staging setup with live ones.
 
@@ -79,12 +94,59 @@ supabase secrets set --project-ref <ref> PAYMONGO_SECRET_KEY=... PAYMONGO_WEBHOO
 - [ ] `npm run test:db` passes.
 - [ ] Migrations pushed to staging; sign up, create a store and record a sale through the API on staging.
 - [ ] Run the two-connection sync test against staging (see Known limitations in database.md).
-- [ ] Point-in-time recovery / daily backups enabled on the production project (paid plan).
+- [ ] Nightly backup running for production (see Backups below). Free. Supabase Pro (about US$25/month; check supabase.com/pricing) adds its own 7 days of daily backups and stops the free plan's pausing after a week without activity. It's an owner decision for when paying stores arrive. Point-in-time recovery is a separate, more expensive add-on that Kahera doesn't need.
 - [ ] Production auth emails use a custom SMTP sender (Supabase's built-in sender is rate-limited).
+  Staging (2026-12-12): Gmail SMTP (smtp.gmail.com:587, a Google app password named "Kahera Supabase",
+  sender name Kahera) and the three code templates from `supabase/templates/` pasted into Auth > Emails > Templates.
+  Production: same settings and templates. Move to Resend once Kahera has its own domain.
 
-## Staging (`kahera-staging-sg`, Singapore, ref `pfzilpryiizudcynvqnp`)
+## Backups
 
-DB password: macOS Keychain item "Supabase kahera-staging DB password". Migrations pushed 2026-12-09.
+The free Supabase plan has no backups you can restore yourself, so `.github/workflows/backup.yml` makes one every night at 02:00 Philippine time (you can also start it by hand from the Actions tab). It runs `scripts/backup-db.sh`, which dumps roles, schema and data (sign-in accounts included), encrypts it into one file and uploads it to a private Cloudflare R2 bucket. Until the secrets below exist, the workflow does nothing and says so.
+
+Not included: files in Supabase Storage (product and store photos, receipts). The backup keeps their records but not the files.
+
+Setup (once):
+1. Cloudflare → R2 → create a private bucket, e.g. `kahera-backups`. R2's free tier is 10 GB, and these backups are tens of KB now. Add a lifecycle rule to delete objects after 30 days.
+2. R2 → Manage API tokens → create a token with *Object Read & Write* on that bucket only.
+3. GitHub → repo Settings → Secrets and variables → Actions → add:
+   `SUPABASE_DB_URL` (Supabase → Connect → **Session pooler** URL, with the password; GitHub can't reach the direct IPv6 address),
+   `BACKUP_PASSPHRASE` (a long random phrase; also keep it in a password manager, because without it the backups can't be opened),
+   `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`.
+4. Actions → Nightly database backup → Run workflow, and check that a file appears in the bucket.
+
+GitHub stops scheduled workflows after 60 days without activity in the repo; it emails a warning first.
+
+Restore (into a **new, empty** Supabase project; never over a live one):
+```sh
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in kahera-<time>.tar.gz.enc | tar -xzf -
+cd kahera-<time>
+psql "<new project's session pooler URL>" --single-transaction -v ON_ERROR_STOP=1 \
+  -f roles.sql -f schema.sql -c 'SET session_replication_role = replica' -f data.sql
+```
+Tested 2026-12-11: a staging backup restored into a fresh local Supabase with the same row counts as staging. The script leaves out `storage.buckets_vectors` and `storage.vector_indexes` (internal and unused by Kahera), because a restore can't write to them.
+
+## Hosted projects (Supabase organization "Kahera", Free plan, Singapore)
+
+Moved on 2026-12-12 to a separate Supabase account (organization "Kahera"), rebuilt from the migrations. The old `kahera-staging-sg` (ref `pfzilpryiizudcynvqnp`, previous account) only held test data and was deleted on 2026-12-12.
+
+| | Staging | Production |
+| --- | --- | --- |
+| Project | `kahera-staging` | `kahera-prod` |
+| Ref | `fpkcalaxsdzylkyewsnm` | `umnjesjmipbtkxvblmhb` |
+| Env file | `.env.staging.local` | `.env.production.local` |
+| DB password (Keychain) | "Supabase kahera-staging DB password" | "Supabase kahera-prod DB password" |
+| Secret key (Keychain, tests only) | "Supabase kahera-staging secret key" | not stored |
+| Session pooler | `aws-1-ap-southeast-1.pooler.supabase.com:5432`, user `postgres.<ref>` | same |
+
+Hosting: Cloudflare Pages project `kahera` (Cloudflare account robertazucena@gmail.com, connected to GitHub robertazucena/kahera, kahera repo only). Production branch `main` → https://kahera.pages.dev, built with `npm run build` → `dist`, `NODE_VERSION=22`. Production variables point at kahera-prod; Preview variables (other branches) point at kahera-staging. kahera-prod's Site URL is https://kahera.pages.dev. Set up 2026-12-12. kahera.vercel.app was deleted on 2026-12-12.
+
+All 20 migrations pushed to both on 2026-12-12. Auth set by hand to match `docs/auth.md` (new projects default to **8-digit** email codes; Kahera needs 6).
+
+Migrations and SQL can go straight to the session pooler, no CLI login needed:
+`supabase db push --db-url "postgresql://postgres.<ref>:<url-encoded password>@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres"`.
+The browser tests accept the same URL as `SUPABASE_DB_URL` (with `SUPABASE_SECRET_KEY` and `SUPABASE_DB_PASSWORD`).
+The pooler user isn't a superuser, so test cleanup pauses each table's user triggers instead of `session_replication_role`.
 
 `.env.staging.local` (git-ignored, never committed, never pasted in chat):
 

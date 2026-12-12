@@ -19,7 +19,7 @@ const URL_ = env.VITE_SUPABASE_URL, KEY = env.VITE_SUPABASE_ANON_KEY, REF = env.
 const SECRET = process.env.SUPABASE_SECRET_KEY;
 if (!SECRET || !process.env.SUPABASE_DB_PASSWORD) { console.error('need SUPABASE_SECRET_KEY and SUPABASE_DB_PASSWORD'); process.exit(2); }
 const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-// APP_URL=https://kahera.vercel.app/ runs against a deployed site instead of a local build.
+// APP_URL=https://<branch>.kahera.pages.dev/ runs against a deployed preview (staging data) instead of a local build.
 const APP = process.env.APP_URL || 'http://localhost:5174/';
 const OUT = root + 'tests/e2e/.out/';
 mkdirSync(OUT, { recursive: true });
@@ -28,7 +28,7 @@ let failures = 0;
 const check = (ok, msg) => { console.log(ok ? '  ✔' : '  ✖', msg); if (!ok) failures++; };
 const admin = createClient(URL_, SECRET, { auth: { persistSession: false } });
 const sql = (q) => new Promise((resolve, reject) => {
-  const p = spawn('supabase', ['db', 'query', '--remote', REF, '--yes', q], { env: process.env });
+  const p = spawn('supabase', ['db', 'query', process.env.SUPABASE_DB_URL ? '--remote=' + process.env.SUPABASE_DB_URL : '--remote', ...(process.env.SUPABASE_DB_URL ? [] : [REF]), '--yes', q], { env: process.env });
   let out = ''; p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (out += d));
   p.on('close', (c) => (c === 0 && !out.includes('"_tag":"Error"') ? resolve(out) : reject(new Error(out.slice(-600)))));
 });
@@ -207,7 +207,7 @@ try {
   console.log('\n6. Clean up');
   try {
     if (storeId) {
-      await sql(`set session_replication_role = replica; do $$ declare t text; begin for t in select c.table_name from information_schema.columns c join information_schema.tables x using (table_schema, table_name) where c.table_schema = 'public' and c.column_name = 'store_id' and x.table_type = 'BASE TABLE' loop execute format('delete from public.%I where store_id = %L', t, '${storeId}'); end loop; delete from public.stores where id = '${storeId}'; end $$`);
+      await sql(`do $$ declare t text; begin for i in 1..6 loop for t in select c.table_name from information_schema.columns c join information_schema.tables x using (table_schema, table_name) where c.table_schema = 'public' and c.column_name = 'store_id' and x.table_type = 'BASE TABLE' loop begin execute format('alter table public.%I disable trigger user', t); execute format('delete from public.%I where store_id = %L', t, '${storeId}'); execute format('alter table public.%I enable trigger user', t); exception when foreign_key_violation then null; end; end loop; end loop; alter table public.stores disable trigger user; delete from public.stores where id = '${storeId}'; alter table public.stores enable trigger user; end $$`);
     }
     if (userId) { const { error } = await admin.auth.admin.deleteUser(userId); if (error) throw error; }
     console.log('  ✔ test store and account deleted');

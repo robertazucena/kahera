@@ -138,12 +138,13 @@ Plan payments (owners paying Kahera through PayMongo) are separate: Phase 04.
 - Fix: a restocked refund of an item with no cost now leaves est. profit alone (the sale counted ₱0 profit for it), instead of taking the full price off.
 - Test: `tests/e2e/reports.e2e.mjs` (part of `npm run test:staging`).
 
-## Hosting (Vercel)
+## Hosting (Cloudflare Pages)
 
-- Live (staging data): https://kahera.vercel.app. Vercel project `kahera/kahera`, connected to github.com/robertazucena/kahera; every push to `main` deploys.
-- Vercel variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (publishable) only. Never a secret key or DB password.
-- `vercel.json`: Vite build, `sw.js` and the manifest never cached (so phones see updates), hashed assets cached for a year, basic security headers.
-- Browser tests can run against a deployed site: `APP_URL=https://kahera.vercel.app/ node tests/e2e/refund.e2e.mjs`.
+- Live: https://kahera.pages.dev (production data). Cloudflare Pages project `kahera`, connected to github.com/robertazucena/kahera; every push to `main` deploys, other branches get preview copies on staging data.
+- Variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (publishable) plus `NODE_VERSION=22`. Never a secret key or DB password.
+- `public/_headers`: `sw.js` and the manifest never cached (so phones see updates), hashed assets cached for a year, basic security headers. Pages serves `index.html` for unknown paths on its own.
+- Browser tests can run against a deployed preview: `APP_URL=https://<branch>.kahera.pages.dev/ node tests/e2e/refund.e2e.mjs` (previews use staging; never point tests at the production site).
+- Vercel (kahera.vercel.app) was used for testing until 2026-12-12 and is deleted.
 
 ## Cleanup (2026-12-10)
 

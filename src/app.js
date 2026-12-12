@@ -1092,6 +1092,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
         isAdmin: !1,
         team: null,
         adStores: null,
+        adPending: null,
         afterAuth: null,
         authNote: "",
         rp: null,
@@ -1615,7 +1616,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
   <div class="authcard"><div class="donebig" style="text-align:left;padding:0"><div class="ring" style="margin:0 0 16px;background:var(--sili-soft);color:var(--sili)">${c("alert", 28)}</div></div>
   <h1>${t ? "This store is paused" : "Your plan has ended"}</h1>
   <p class="sub">${t ? `${h(a.name)} was paused by Kahera. Contact support to turn it back on. Your products and sales are kept safe.` : `${h(a.name)}'s ${H[a.plan].name.toLowerCase()} plan ended on ${$(a.expires)}. Renew to keep selling. Your products and sales are kept safe.`}</p>
-  ${t ? "" : kOwner(a) ? '<button class="btn primary lg block" data-act="renew">Renew plan</button>' : '<p class="notice">Ask the store owner to renew the plan.</p>'}
+  ${t ? "" : kOwner(a) ? (a.cloud && a.payReq && a.payReq.status === "pending" ? kPayReqNote(a) : '<button class="btn primary lg block" data-act="renew">Renew plan</button>' + (a.cloud ? kPayReqNote(a) : "")) : '<p class="notice">Ask the store owner to renew the plan.</p>'}
   </div></div>`;
     }
     const oA = [
@@ -3145,13 +3146,102 @@ import { createSync, cents as kC, newId } from "./sync.js";
         e = s.renewMethod || "gcash",
         o = H[t],
         i = Math.max(Date.now(), A.expires);
+      if (!a && A.cloud) return kGcashPay(A, t, o, i);
       sa(`<h3>${a ? "Record payment" : "Renew plan"}</h3><p class="sub">${h(A.name)}</p>
   <div class="methods" style="grid-template-columns:1fr 1fr;margin-bottom:16px">${["monthly", "yearly"].map((n) => `<button class="method ${n === t ? "sel" : ""}" data-act="renewPlan" data-p="${n}" data-store="${a || ""}">${H[n].name}<small class="num">${V(H[n].price)}${H[n].per}</small></button>`).join("")}</div>
   <div class="summary"><div class="rline"><span>New end date</span><b>${$(i + o.days * 864e5)}</b></div><div class="rline rtotal"><span>Amount</span><span>${M(o.price)}</span></div></div>
-  ${a ? '<div class="field"><label for="a-method">Paid through</label><select class="select" id="a-method"><option value="gcash">GCash</option><option value="maya">Maya</option><option value="card">Card</option><option value="cash">Cash</option><option value="bank">Bank transfer</option></select></div>' : A.cloud ? '<p class="notice" style="margin-top:14px">Online payment with GCash, Maya and card opens soon. Your store keeps working until your plan ends.</p>' : DA(e)}
+  ${a ? '<div class="field"><label for="a-method">Paid through</label><select class="select" id="a-method"><option value="gcash">GCash</option><option value="maya">Maya</option><option value="card">Card</option><option value="cash">Cash</option><option value="bank">Bank transfer</option></select></div>' : DA(e)}
   <p class="err" id="err"></p>
-  <button class="btn primary lg block" style="margin-top:18px" data-act="renewPay" data-store="${a || ""}" id="paybtn" ${!a && A.cloud ? "disabled" : ""}>${a ? "Record payment and extend" : "Pay " + M(o.price)}</button>
-  ${a || A.cloud ? "" : '<p class="notice">This prototype simulates payment. No money is charged.</p>'}`);
+  <button class="btn primary lg block" style="margin-top:18px" data-act="renewPay" data-store="${a || ""}" id="paybtn">${a ? "Record payment and extend" : "Pay " + M(o.price)}</button>
+  ${a ? "" : '<p class="notice">This prototype simulates payment. No money is charged.</p>'}`);
+    }
+    // ---------------------------------------------------------------- Plan payment by GCash (manual check until PayMongo)
+    // The owner sends the plan price to Kahera's GCash and types the reference
+    // number; a Kahera admin checks GCash and approves (plan extended) or rejects.
+    const kRefOk = (r) => /^\d{10,20}$/.test(String(r || "").replace(/[\s-]/g, ""));
+    function kGcashPay(A, t, o, i) {
+      const g = cloud.BILLING_GCASH,
+        q = A.payReq;
+      if (q && q.status === "pending")
+        return sa(`<h3>Payment being checked</h3><p class="sub">${h(A.name)}</p>${kPayReqNote(A)}
+  <button class="btn primary lg block" style="margin-top:18px" data-act="closeModal">OK</button>`);
+      sa(`<h3>Pay with GCash</h3><p class="sub">${h(A.name)}</p>
+  ${q && q.status === "failed" ? kPayReqNote(A) : ""}
+  <div class="methods" style="grid-template-columns:1fr 1fr;margin-bottom:16px">${["monthly", "yearly"].map((n) => `<button class="method ${n === t ? "sel" : ""}" data-act="renewPlan" data-p="${n}" data-store="">${H[n].name}<small class="num">${V(H[n].price)}${H[n].per}</small></button>`).join("")}</div>
+  <div class="summary"><div class="rline"><span>New end date</span><b>${$(i + o.days * 864e5)}</b></div><div class="rline rtotal"><span>Amount</span><span>${M(o.price)}</span></div></div>
+  <ol class="stack" style="margin:16px 0 0;padding-left:20px;gap:14px">
+    <li><b>Send the amount with GCash</b><div class="summary" style="margin-top:8px">
+      <div class="rline"><span>Send to</span><b>${h(g.name)}</b></div>
+      <div class="rline"><span>GCash number</span><b class="num">${h(g.number)}</b></div>
+      <div class="rline"><span>Amount</span><b class="num">${M(o.price)}</b></div></div></li>
+    <li><div class="field"><label for="pay-ref">Reference number from your GCash receipt</label><input class="input mono" id="pay-ref" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="13 digits" data-autofocus></div></li>
+  </ol>
+  <p class="err" id="err"></p>
+  <button class="btn primary lg block" style="margin-top:18px" data-act="renewPay" data-store="" id="paybtn">Send for checking</button>
+  <p class="notice">Kahera checks your payment, usually within a day. Your plan is extended once it's approved. Your store keeps working until your plan ends.</p>`);
+    }
+    // Status of the owner's latest GCash payment (pending or rejected).
+    function kPayReqNote(A) {
+      const q = A.payReq;
+      if (!q || !["pending", "failed"].includes(q.status)) return "";
+      if (q.status === "pending")
+        return `<div class="summary" style="margin-top:12px;background:var(--warn-soft)">
+    <div class="rline"><b>Payment being checked</b></div>
+    <div class="rline"><span>Plan</span><b>${H[q.plan] ? H[q.plan].name : h(q.plan)}</b></div>
+    <div class="rline"><span>Amount</span><b class="num">${M(q.amt)}</b></div>
+    <div class="rline"><span>Reference number</span><b class="num">${h(q.ref)}</b></div>
+    <div class="rline"><span>Sent</span><b>${$(q.ts)}</b></div>
+    <p class="hint" style="margin:6px 0 0">Kahera checks your payment, usually within a day. Your plan is extended once it's approved.</p>
+    <div style="margin-top:8px"><button class="btn sm" data-act="payCheck">Check again</button></div></div>`;
+      // Rejected: show it until a newer payment replaces it or the plan was extended since.
+      if (A.payments.some((p) => p.ts > q.ts)) return "";
+      return `<div class="summary" style="margin-top:12px;background:var(--sili-soft)">
+    <div class="rline"><b>Your last payment wasn't approved</b></div>
+    <div class="rline"><span>Reference number</span><b class="num">${h(q.ref)}</b></div>
+    <div class="rline"><span>Reason</span><b>${h(q.note)}</b></div>
+    <p class="hint" style="margin:6px 0 0">Check your GCash receipt and send it again. Contact Kahera if you think this is a mistake.</p></div>`;
+    }
+    // Admin: GCash payments waiting to be checked.
+    function kAdPending() {
+      const L = s.adPending || [];
+      const head = `<section class="panel" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 style="margin:0">Payments to check</h3><button class="btn sm ghost" data-act="adPayRefresh">Refresh</button></div>`;
+      if (!L.length) return head + `<p class="hint">No payments waiting. Owners' GCash payments appear here.</p></section>`;
+      return `${head}
+    <p class="hint">Find each reference number and amount in Kahera's GCash before approving.</p>
+    <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Store</th><th class="hide-m">Owner email</th><th>Amount</th><th>Reference number</th><th class="hide-m">Sent</th><th class="r"></th></tr></thead><tbody>
+    ${L.map(
+      (p) => `<tr><td><b>${h(p.storeName)}</b><span class="sm mono">${h(p.storeCode)}</span></td>
+      <td class="hide-m">${h(p.ownerEmail || "—")}</td>
+      <td class="num nw"><b>${M(p.amt)}</b><span class="sm">${H[p.plan] ? H[p.plan].name : h(p.plan)}</span></td>
+      <td class="mono nw">${h(p.ref)}</td>
+      <td class="hide-m num nw">${$(p.ts)}</td>
+      <td class="r"><button class="btn sm primary" data-act="adPay" data-id="${p.id}">Check</button></td></tr>`,
+    ).join("")}</tbody></table></div></section>`;
+    }
+    function kAdPayModal(id) {
+      const p = (s.adPending || []).find((x) => x.id === id);
+      if (!p) return;
+      const pl = H[p.plan],
+        from = Math.max(Date.now(), p.expires || 0);
+      sa(`<h3>Check payment</h3><p class="sub">${h(p.storeName)} <span class="mono">${h(p.storeCode)}</span></p>
+  <div class="summary">
+    <div class="rline"><span>Owner email</span><span>${h(p.ownerEmail || "—")}</span></div>
+    <div class="rline"><span>Plan</span><b>${pl ? pl.name : h(p.plan)}</b></div>
+    <div class="rline"><span>Reference number</span><b class="mono">${h(p.ref)}</b></div>
+    <div class="rline"><span>Sent</span><b>${$(p.ts)}</b></div>
+    <div class="rline"><span>Plan ends now</span><b>${p.expires ? $(p.expires) : "—"}</b></div>
+    ${pl ? `<div class="rline"><span>New end date if approved</span><b>${$(from + pl.days * 864e5)}</b></div>` : ""}
+    <div class="rline rtotal"><span>Amount</span><span>${M(p.amt)}</span></div>
+  </div>
+  <p class="notice" style="margin-top:14px">Open Kahera's GCash and find this reference number and amount before approving.</p>
+  <p class="err" id="err"></p>
+  <button class="btn primary lg block" style="margin-top:14px" data-act="adPayOk" data-id="${p.id}" id="payok">Approve and extend plan</button>
+  <div class="field" style="margin-top:18px"><label for="rej-note">Or reject it. Reason the owner will see</label><input class="input" id="rej-note" maxlength="200" placeholder="e.g. No GCash payment with this reference number"></div>
+  <button class="btn block danger" style="margin-top:10px" data-act="adPayNo" data-id="${p.id}" id="payno">Reject payment</button>`);
+    }
+    async function kAdReload() {
+      const [st, pend] = await Promise.all([cloud.admin.stores(), cloud.admin.pending()]);
+      ((s.adStores = st), (s.adPending = pend));
     }
     function XA(a, A, t) {
       const e = H[A];
@@ -3189,6 +3279,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
       <div class="kpi"><span>On free trial</span><b>${t}</b></div>
       <div class="kpi"><span>Ending within 7 days</span><b style="${e ? "color:#b07400" : ""}">${e}</b></div>
     </div>
+    ${kAdPending()}
     <div class="toolbar">
       <div class="searchbar">${c("search")}<input id="adq" type="search" placeholder="Search store, owner, code or city" value="${h(s.adQ)}" aria-label="Search stores"></div>
       <div class="seg">${[
@@ -3537,7 +3628,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
       if (!s.auth || !s.isAdmin) return ((s.afterAuth = "admin"), (s.view = "adminLogin"), D());
       (sA({ role: "admin" }), (s.view = "admin"), D());
       try {
-        ((s.adStores = await cloud.admin.stores()), s.adStores.forEach((x) => x.hasAv && kLoadLogo(x)));
+        (await kAdReload(), s.adStores.forEach((x) => x.hasAv && kLoadLogo(x)));
       } catch (e) {
         N(e.message);
       }
@@ -4481,7 +4572,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
         J());
     }
     function kClearAuth() {
-      ((s.auth = null), (s.me = null), (s.invites = []), (s.isAdmin = !1), (s.team = null), (s.adStores = null), kStripCloud());
+      ((s.auth = null), (s.me = null), (s.invites = []), (s.isAdmin = !1), (s.team = null), (s.adStores = null), (s.adPending = null), kStripCloud());
     }
     function kMergeStores(list) {
       const prev = {};
@@ -4730,7 +4821,20 @@ import { createSync, cents as kC, newId } from "./sync.js";
           <div class="rline"><span>Store code</span><b>${a.code}</b></div>
           <div class="rline"><span>Your role</span><b>${KR[a.role]}</b></div>
         </div>
-        ${own ? `<button class="btn primary block" data-act="renew">${a.plan === "trial" ? "Upgrade to a paid plan" : "Renew or change plan"}</button>` : ""}
+        ${own ? `<button class="btn primary block" data-act="renew">${a.plan === "trial" ? "Upgrade to a paid plan" : "Renew or change plan"}</button>${kPayReqNote(a)}` : ""}
+        ${
+          own && a.payments.length
+            ? `<div class="list" style="margin-top:12px">${a.payments
+                .slice()
+                .reverse()
+                .slice(0, 4)
+                .map(
+                  (t) =>
+                    `<div class="li"><div><b style="font-weight:600">${H[t.plan] ? H[t.plan].name : h(t.plan)} plan</b><div class="sm num">${$(t.ts)}</div></div><b class="num">${M(t.amt)}</b></div>`,
+                )
+                .join("")}</div>`
+            : ""
+        }
       </section>
       <section class="panel"><h3>People</h3><div id="team-body">${kTeamBody(a)}</div></section>
       <section class="panel"><h3>Your account</h3><div class="stack" data-enter="saveProfile">
@@ -5442,6 +5546,41 @@ import { createSync, cents as kC, newId } from "./sync.js";
       renew: () => {
         ((s.renewPlan = "monthly"), (s.renewMethod = "gcash"), Ja());
       },
+      payCheck: async (a) => {
+        const id = z() && z().id;
+        if (!id) return;
+        await kTry(a, null, async () => {
+          await kRefreshStores();
+          const st = _(id),
+            q = st && st.payReq;
+          (st && s.view === "blocked" && !["expired", "suspended"].includes(ea(st)) && (s.view = "store"),
+            aa(),
+            D(),
+            N(q && q.status === "pending" ? "Still being checked." : q && q.status === "failed" ? "Your payment wasn't approved. See Settings." : "Payment approved. Your plan is extended."));
+        });
+      },
+      adPay: (a) => kAdPayModal(a.dataset.id),
+      adPayRefresh: async (a) => {
+        await kTry(a, null, async () => (await kAdReload(), D()));
+      },
+      adPayOk: async (a) => {
+        const p = (s.adPending || []).find((x) => x.id === a.dataset.id);
+        if (!p) return;
+        await kTry(m("#payok"), "err", async () => {
+          (await cloud.admin.review(p.id, !0), await kAdReload(), aa(), D());
+          const st = _(p.storeId);
+          N(`${p.storeName} extended to ${$(st ? st.expires : Date.now())}.`);
+        });
+      },
+      adPayNo: async (a) => {
+        const p = (s.adPending || []).find((x) => x.id === a.dataset.id),
+          note = f("rej-note");
+        if (!p) return;
+        if (!note) return void (m("#err").textContent = "Say why the payment is rejected. The owner will see it.");
+        await kTry(m("#payno"), "err", async () => {
+          (await cloud.admin.review(p.id, !1, note), await kAdReload(), aa(), D(), N("Payment rejected. The owner will see the reason."));
+        });
+      },
       renewPlan: (a) => {
         ((s.renewPlan = a.dataset.p), Ja(a.dataset.store || void 0));
       },
@@ -5461,7 +5600,14 @@ import { createSync, cents as kC, newId } from "./sync.js";
           (XA(i, s.renewPlan || "monthly", f("a-method")), aa(), D(), N(`${i.name} extended to ${$(i.expires)}.`));
           return;
         }
-        if (z() && z().cloud) return;
+        if (z() && z().cloud) {
+          const st = z(),
+            ref = f("pay-ref").replace(/[\s-]/g, "");
+          if (!kRefOk(ref)) return void (m("#err").textContent = "Enter the reference number from your GCash receipt (13 digits).");
+          return kTry(m("#paybtn"), "err", async () => {
+            (await cloud.billing.submit(st.id, s.renewPlan || "monthly", ref), await kRefreshStores(), aa(), D(), N("Payment sent for checking."));
+          });
+        }
         const t = s.renewMethod || "gcash";
         if (!PA(t)) {
           m("#err").textContent =
@@ -5729,6 +5875,50 @@ import { createSync, cents as kC, newId } from "./sync.js";
         }
       }));
     const gA = {
+        // Plan payment by GCash
+        "Pay with GCash": "Magbayad sa GCash",
+        "Payment being checked": "Sinusuri ang bayad",
+        "Send the amount with GCash": "Ipadala ang halaga sa GCash",
+        "Send to": "Ipadala kay",
+        "Reference number from your GCash receipt": "Reference number mula sa GCash receipt mo",
+        "13 digits": "13 numero",
+        "Send for checking": "Ipasuri ang bayad",
+        "Kahera checks your payment, usually within a day. Your plan is extended once it's approved. Your store keeps working until your plan ends.":
+          "Susuriin ng Kahera ang bayad mo, kadalasan sa loob ng isang araw. Mapapahaba ang plan mo kapag naaprubahan. Tuloy ang tindahan mo hanggang matapos ang plan.",
+        "Kahera checks your payment, usually within a day. Your plan is extended once it's approved.":
+          "Susuriin ng Kahera ang bayad mo, kadalasan sa loob ng isang araw. Mapapahaba ang plan mo kapag naaprubahan.",
+        "Reference number": "Reference number",
+        Sent: "Ipinadala",
+        OK: "OK",
+        "Check again": "Tingnan ulit",
+        "Your last payment wasn't approved": "Hindi naaprubahan ang huling bayad mo",
+        "Check your GCash receipt and send it again. Contact Kahera if you think this is a mistake.":
+          "Tingnan ang GCash receipt mo at ipadala ulit. Kontakin ang Kahera kung sa tingin mo ay mali ito.",
+        "Enter the reference number from your GCash receipt (13 digits).": "Ilagay ang reference number mula sa GCash receipt mo (13 numero).",
+        "Payment sent for checking.": "Naipadala ang bayad para suriin.",
+        "Still being checked.": "Sinusuri pa.",
+        "Your payment wasn't approved. See Settings.": "Hindi naaprubahan ang bayad mo. Tingnan sa Settings.",
+        "Payment approved. Your plan is extended.": "Naaprubahan ang bayad. Napahaba na ang plan mo.",
+        "Pick Monthly or Yearly.": "Pumili ng Buwanan o Taunan.",
+        "Your last payment is still being checked. Wait for it before sending another.": "Sinusuri pa ang huling bayad mo. Hintayin ito bago magpadala ulit.",
+        "That reference number was already used. Check your GCash receipt.": "Nagamit na ang reference number na iyan. Tingnan ang GCash receipt mo.",
+        "Payments to check": "Mga bayad na susuriin",
+        "No payments waiting. Owners' GCash payments appear here.": "Walang naghihintay na bayad. Lalabas dito ang mga GCash na bayad ng may-ari.",
+        Refresh: "I-refresh",
+        "Find each reference number and amount in Kahera's GCash before approving.": "Hanapin ang bawat reference number at halaga sa GCash ng Kahera bago aprubahan.",
+        Check: "Suriin",
+        "Check payment": "Suriin ang bayad",
+        "Plan ends now": "Katapusan ng plan ngayon",
+        "New end date if approved": "Bagong katapusan kapag inaprubahan",
+        "Open Kahera's GCash and find this reference number and amount before approving.":
+          "Buksan ang GCash ng Kahera at hanapin ang reference number at halagang ito bago aprubahan.",
+        "Approve and extend plan": "Aprubahan at pahabain ang plan",
+        "Or reject it. Reason the owner will see": "O tanggihan. Dahilang makikita ng may-ari",
+        "e.g. No GCash payment with this reference number": "hal. Walang GCash na bayad sa reference number na ito",
+        "Reject payment": "Tanggihan ang bayad",
+        "Say why the payment is rejected. The owner will see it.": "Sabihin kung bakit tinanggihan ang bayad. Makikita ito ng may-ari.",
+        "Payment rejected. The owner will see the reason.": "Tinanggihan ang bayad. Makikita ng may-ari ang dahilan.",
+        "This payment was already checked.": "Nasuri na ang bayad na ito.",
         "Email confirmed.": "Nakumpirma na ang email.",
         "Your stores": "Mga tindahan mo",
         "Signed in as": "Naka-sign in bilang",

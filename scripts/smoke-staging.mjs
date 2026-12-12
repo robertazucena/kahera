@@ -24,7 +24,7 @@ const admin = createClient(URL_, SECRET, { auth: { persistSession: false } });
 const app = createClient(URL_, KEY, { auth: { persistSession: false } });
 const call = async (fn, args) => { const { data, error } = await app.rpc(fn, args); if (error) throw new Error(`${fn}: ${error.message}`); return data; };
 const sql = (q) => new Promise((resolve, reject) => {
-  const p = spawn('supabase', ['db', 'query', '--remote', REF, '--yes', q], { env: process.env });
+  const p = spawn('supabase', ['db', 'query', process.env.SUPABASE_DB_URL ? '--remote=' + process.env.SUPABASE_DB_URL : '--remote', ...(process.env.SUPABASE_DB_URL ? [] : [REF]), '--yes', q], { env: process.env });
   let out = ''; p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (out += d));
   p.on('close', (c) => (c === 0 && !out.includes('"_tag":"Error"') ? resolve(out) : reject(new Error(out.slice(-600)))));
 });
@@ -89,7 +89,7 @@ try {
 } finally {
   console.log('\n5. Clean up');
   try {
-    if (storeId) await sql(`set session_replication_role = replica; do $$ declare t text; begin for t in select c.table_name from information_schema.columns c join information_schema.tables x using (table_schema, table_name) where c.table_schema = 'public' and c.column_name = 'store_id' and x.table_type = 'BASE TABLE' loop execute format('delete from public.%I where store_id = %L', t, '${storeId}'); end loop; delete from public.stores where id = '${storeId}'; end $$`);
+    if (storeId) await sql(`do $$ declare t text; begin for i in 1..6 loop for t in select c.table_name from information_schema.columns c join information_schema.tables x using (table_schema, table_name) where c.table_schema = 'public' and c.column_name = 'store_id' and x.table_type = 'BASE TABLE' loop begin execute format('alter table public.%I disable trigger user', t); execute format('delete from public.%I where store_id = %L', t, '${storeId}'); execute format('alter table public.%I enable trigger user', t); exception when foreign_key_violation then null; end; end loop; end loop; alter table public.stores disable trigger user; delete from public.stores where id = '${storeId}'; alter table public.stores enable trigger user; end $$`);
     if (userId) { const { error } = await admin.auth.admin.deleteUser(userId); if (error) throw error; }
     console.log('  ✔ test store and account deleted');
   } catch (e) { failures++; console.log('  ✖ cleanup:', e.message); }

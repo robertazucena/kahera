@@ -48,6 +48,12 @@ const MESSAGES = {
   owner_locked: 'The owner\'s access can\'t be changed.',
   store_suspended: 'This store is paused. Contact Kahera support.',
   subscription_expired: 'This store\'s plan has ended. Renew to make changes.',
+  bad_plan: 'Pick Monthly or Yearly.',
+  bad_reference: 'Enter the reference number from your GCash receipt (13 digits).',
+  payment_pending: 'Your last payment is still being checked. Wait for it before sending another.',
+  reference_used: 'That reference number was already used. Check your GCash receipt.',
+  reason_required: 'Say why the payment is rejected. The owner will see it.',
+  already_reviewed: 'This payment was already checked.',
 };
 
 export class CloudError extends Error {
@@ -211,6 +217,18 @@ export function toAppStore(x, extra = {}) {
       ts: Date.parse(p.paid_at),
       plan: p.plan_id,
     })),
+    payReq: x.payment_request
+      ? {
+          id: x.payment_request.id,
+          status: x.payment_request.status,
+          plan: x.payment_request.plan_id,
+          amt: Number(x.payment_request.amount_centavos) / 100,
+          ref: x.payment_request.reference,
+          ts: Date.parse(x.payment_request.submitted_at),
+          reviewedAt: x.payment_request.reviewed_at ? Date.parse(x.payment_request.reviewed_at) : null,
+          note: x.payment_request.note || '',
+        }
+      : null,
     role: x.role || null,
     settings: set,
     avOff: set.logo_style === 'initials',
@@ -308,6 +326,33 @@ export const admin = {
     rpc('admin_record_manual_payment', {
       p_store_id: storeId, p_plan_id: plan, p_method: method, p_reference: reference || null,
     }),
+  /** GCash payments owners sent for checking, oldest first. */
+  async pending() {
+    return (await rpc('admin_pending_payments')).map((p) => ({
+      id: p.id,
+      storeId: p.store_id,
+      storeName: p.store_name,
+      storeCode: p.store_code,
+      ownerEmail: p.owner_email,
+      plan: p.plan_id,
+      amt: Number(p.amount_centavos) / 100,
+      ref: p.reference,
+      ts: Date.parse(p.submitted_at),
+      expires: p.current_period_end ? Date.parse(p.current_period_end) : null,
+    }));
+  },
+  review: (paymentId, approve, note) =>
+    rpc('admin_review_manual_payment', { p_payment_id: paymentId, p_approve: approve, p_note: note || null }),
+};
+
+// ---------------------------------------------------------------- plan billing (manual GCash until PayMongo)
+
+// Where owners send plan payments (the user's GCash account).
+export const BILLING_GCASH = { name: 'Robert Jr Azucena', number: '0960 880 1181', placeholder: false };
+
+export const billing = {
+  submit: (storeId, plan, reference) =>
+    rpc('submit_manual_payment', { p_store_id: storeId, p_plan_id: plan, p_reference: reference }),
 };
 
 // ---------------------------------------------------------------- GCash / Maya QR (store-photos/<store>/qr-<method>-<time>.jpg)

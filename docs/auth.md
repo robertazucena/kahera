@@ -72,14 +72,15 @@ insert into public.platform_admins (user_id) select id from auth.users where ema
 set them in the dashboard to match `supabase/config.toml`:
 
 1. Authentication → Sign In / Providers → Email: enable, **Confirm email on**,
-   **Secure password change on**, OTP length 6, OTP expiry 3600.
+   **Secure password change on**, OTP length 6 (new projects default to 8), OTP expiry 3600.
 2. Authentication → Policies: minimum length 8, require letters and digits.
 3. Authentication → Email Templates: paste `supabase/templates/confirmation.html`
    (Confirm signup), `recovery.html` (Reset password), `email-change.html`
    (Change email). They use `{{ .Token }}`, not links.
 4. Authentication → URL Configuration: Site URL = the app URL.
 5. Authentication → SMTP: a real sender (the built-in one is limited to a few
-   emails per hour and is for testing only).
+   emails per hour and is for testing only). Set this before step 3: new projects
+   don't allow template edits until custom SMTP is saved.
 6. Keep the email rate limit low in hosted projects (the local 200/hour is for tests).
 
 ## Tests
