@@ -1,0 +1,80 @@
+/* Kahera guide: Help tab, tour, welcome. Uses the app's tokens (styles.css). */
+
+.khelp{display:flex;flex-direction:column;gap:16px;max-width:820px}
+.khero{display:grid;gap:14px;background:linear-gradient(135deg,var(--brand-soft),var(--surface) 70%)}
+.khero h3{margin:2px 0 4px;font-size:22px;letter-spacing:-.01em}
+.khero .hint{margin:0}
+.khero-a{display:flex;flex-wrap:wrap;gap:8px}
+.khero-a .btn{gap:8px}
+.kprog{height:6px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+.kprog span{display:block;height:100%;border-radius:inherit;background:var(--brand);transition:width .4s var(--ease)}
+.khq{margin:0}
+.kgtopic h3{margin:0 0 2px}
+.kgtopic>.hint{margin:0 0 12px}
+.kgd-list{display:flex;flex-direction:column;gap:8px}
+
+.kgd{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+.kgd[open]{border-color:var(--line-2);box-shadow:var(--sh-1)}
+.kgd summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;cursor:pointer;list-style:none;border-radius:inherit}
+.kgd summary::-webkit-details-marker{display:none}
+.kgd summary:hover{background:var(--surface-2)}
+.kgd summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.kgd summary>.ico:last-child{flex:none;color:var(--ink-3);transition:transform .2s var(--ease)}
+.kgd[open] summary>.ico:last-child{transform:rotate(90deg)}
+.kgd-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.kgd-t b{font-weight:600;font-size:15px}
+.kgd-t small{color:var(--ink-2);font-size:13px}
+.kgd-m{flex:none;font-size:12px;color:var(--ink-3)}
+.kgd-ck{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line-2);color:transparent}
+.kgd-ck.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.kgd-steps{margin:0;padding:4px 16px 4px 50px;display:flex;flex-direction:column;gap:10px;counter-reset:ks;list-style:none}
+.kgd-steps li{position:relative;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.45;color:var(--ink-2)}
+.kgd-steps li b{color:var(--ink);font-weight:600}
+.kgd-steps li::before{counter-increment:ks;content:counter(ks);position:absolute;left:-34px;top:0;width:22px;height:22px;border-radius:50%;background:var(--surface-3);color:var(--ink-2);font:600 12px/22px var(--mono);text-align:center}
+.kgd-a{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 16px 50px}
+.kgd-a .btn{gap:8px}
+.kfaq p{margin:0;padding:0 16px 16px 14px;color:var(--ink-2);line-height:1.5;font-size:14px}
+
+/* Tour */
+.ktour{position:fixed;inset:0;z-index:80}
+.ktour-block{position:absolute;inset:0}
+.ktour-spot{position:fixed;border-radius:12px;box-shadow:0 0 0 3px var(--brand),0 0 0 9999px rgba(8,14,12,.55);transition:left .3s var(--ease),top .3s var(--ease),width .3s var(--ease),height .3s var(--ease);pointer-events:none}
+.ktour.centered .ktour-spot{left:50%;top:50%;width:0;height:0;box-shadow:0 0 0 9999px rgba(8,14,12,.55)}
+.ktour-tip{position:fixed;background:var(--surface);color:var(--ink);border-radius:var(--r);box-shadow:var(--sh-3);padding:14px 16px 16px;animation:ktin .25s var(--ease)}
+.ktour-h{display:flex;align-items:center;justify-content:space-between;color:var(--brand);font-size:13px;font-weight:600}
+.ktour-h .iconbtn{width:32px;height:32px;margin:-6px -8px -6px 0}
+.ktour-tip h4{margin:4px 0 6px;font-size:18px;letter-spacing:-.01em}
+.ktour-tip p{margin:0;color:var(--ink-2);line-height:1.5;font-size:15px}
+.ktour-dots{display:flex;gap:5px;margin:14px 0 12px}
+.ktour-dots i{width:6px;height:6px;border-radius:999px;background:var(--surface-3);transition:width .25s var(--ease),background .25s}
+.ktour-dots i.was{background:var(--brand-2)}
+.ktour-dots i.on{width:18px;background:var(--brand)}
+.ktour-a{display:flex;justify-content:space-between;gap:8px}
+.ktour-a .btn{min-width:96px}
+@media (max-width:639px){
+  .ktour-tip{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));top:auto}
+  .ktour.centered .ktour-tip{top:auto}
+}
+@keyframes ktin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Welcome */
+.kwelcome{position:fixed;inset:0;z-index:79;display:grid;place-items:center;padding:16px;background:rgba(8,14,12,.5);animation:kfade .2s var(--ease)}
+.kwelcome-card{width:min(380px,100%);background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--sh-3);padding:24px;text-align:center;animation:ktin .3s var(--ease)}
+.kwelcome-card h3{margin:12px 0 6px;font-size:21px}
+.kwelcome-card p{margin:0 0 18px;color:var(--ink-2);line-height:1.5}
+.kwelcome-card .btn+.btn{margin-top:6px}
+.kwelcome-badge{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--brand-soft);color:var(--brand)}
+@keyframes kfade{from{opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+  .ktour-spot,.ktour-tip,.kwelcome,.kwelcome-card,.kprog span{transition:none;animation:none}
+}
+
+/* Pointing hand: glides to the target, then taps it */
+.ktour-hand{position:fixed;left:0;top:0;width:36px;height:36px;z-index:2;pointer-events:none;opacity:0;transform:translate(50vw,100vh);transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .3s;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.ktour-hand.on{opacity:1}
+.ktour-hand svg{display:block;animation:khtap 1.6s .7s var(--ease) infinite;transform-origin:15px 6px}
+.ktour-hand i{position:absolute;left:15px;top:6px;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid #fff;opacity:0;animation:khrip 1.6s .7s ease-out infinite}
+@keyframes khtap{0%,55%,100%{transform:none}65%{transform:translateY(3px) scale(.9)}75%{transform:none}}
+@keyframes khrip{0%,62%{opacity:0;transform:scale(.4)}66%{opacity:.95}100%{opacity:0;transform:scale(1.7)}}
+@media (prefers-reduced-motion:reduce){.ktour-hand{transition:opacity .2s}.ktour-hand svg,.ktour-hand i{animation:none}}

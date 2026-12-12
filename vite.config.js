@@ -2,7 +2,13 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  build: { outDir: 'dist', target: 'es2020', sourcemap: true },
+  build: {
+    outDir: 'dist',
+    target: 'es2020',
+    sourcemap: true,
+    // The app, plus the public step-by-step guide (guide.html).
+    rollupOptions: { input: { main: 'index.html', guide: 'guide.html' } },
+  },
   server: { port: 5173, strictPort: true },
   plugins: [
     VitePWA({

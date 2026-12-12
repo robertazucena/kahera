@@ -1,5 +1,6 @@
 import * as cloud from "./cloud.js";
 import { createSync, cents as kC, newId } from "./sync.js";
+import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
 ((function () {
   try {
     var m = localStorage.getItem("suki:theme");
@@ -89,6 +90,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
         bag: '<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
         receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
         more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+        help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8M12 17.3v.2"/>',
       },
       c = (a, A = 20) =>
         `<svg class="ico" width="${A}" height="${A}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${La[a] || ""}</svg>`,
@@ -1240,6 +1242,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
         admin: Dt,
       };
       ((m("#app").innerHTML = (a[s.view] || kA)()), ht(), Ta());
+      s.view === "store" && s.session && !s.session.admin && kWelcome({ role: kRole(z()), cloud: !!z().cloud });
       const A = m("#app [data-autofocus]");
       A && window.matchMedia("(min-width:900px)").matches && A.focus();
     }
@@ -1627,6 +1630,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
       ["expenses", "Expenses", "receipt"],
       ["reports", "Dashboard", "chart"],
       ["settings", "Settings", "gear"],
+      ["help", "Help", "help"],
     ];
     // Phones: at most 5 buttons; the rest go under "More".
     function kBottomNav(a) {
@@ -1647,7 +1651,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
         .join("")}</div>`);
     }
     const kTabs = (a) =>
-      a && a.cloud && a.role === "cashier" ? oA.filter((t) => ["sell", "products", "utang", "settings"].includes(t[0])) : oA;
+      a && a.cloud && a.role === "cashier" ? oA.filter((t) => ["sell", "products", "utang", "settings", "help"].includes(t[0])) : oA;
     function va() {
       return F().products.filter((A) => A.stock <= A.low).length;
     }
@@ -1666,6 +1670,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
           expenses: ["Expenses", "Rent, electricity and other costs, and what is left after them.", "Money out"],
           reports: ["Dashboard", "How your store is doing today, this month and this year.", "Performance"],
           settings: ["Settings", a.cloud ? "Store details, plan, people and your account." : "Store details and plan.", "Account"],
+          help: ["Help", "Step-by-step guides. Tap Show me and Kahera points at the buttons.", "Guide"],
         },
         [e, o, i] = t[s.tab],
         n = kTabs(a)
@@ -1689,7 +1694,7 @@ import { createSync, cents as kC, newId } from "./sync.js";
   </div>`;
     }
     function TA() {
-      return (kEnsure(F()), { sell: bt, products: Qt, utang: kUtangView, restock: Mt, expenses: kExpensesView, reports: Lt, settings: Kt }[s.tab]());
+      return (kEnsure(F()), { sell: bt, products: Qt, utang: kUtangView, restock: Mt, expenses: kExpensesView, reports: Lt, settings: Kt, help: () => kHelpView({ role: kRole(z()), cloud: !!z().cloud }) }[s.tab]());
     }
     function ft() {
       const a = F();
@@ -5875,6 +5880,10 @@ import { createSync, cents as kC, newId } from "./sync.js";
         }
       }));
     const gA = {
+        // Help and guides
+        Help: "Tulong",
+        Guide: "Gabay",
+        "Step-by-step guides. Tap Show me and Kahera points at the buttons.": "Mga gabay na sunud-sunod. Pindutin ang Ipakita at ituturo ng Kahera ang mga button.",
         // Plan payment by GCash
         "Pay with GCash": "Magbayad sa GCash",
         "Payment being checked": "Sinusuri ang bayad",
