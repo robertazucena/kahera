@@ -89,6 +89,8 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
         bag: '<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
         receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+        user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+        menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
         more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
         help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8M12 17.3v.2"/>',
       },
@@ -1395,9 +1397,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         e = (o) =>
           `<span class="segs" style="max-width:110px">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < o ? "on" : ""}" ${i < o && o <= 2 ? 'style="background:var(--warn)"' : ""}></i>`).join("")}</span>`;
       return `<div class="land">
-  <header class="lnav"><div class="wrap">${ma()}
-    <nav><button class="navlink hide-m hide-md" data-act="scrollTo" data-to="why">Why Kahera</button><button class="navlink hide-m hide-md" data-act="scrollTo" data-to="how">How it works</button><a class="navlink hide-m hide-md" href="/guide.html">Guide</a><button class="navlink hide-m" data-act="scrollTo" data-to="pricing">Pricing</button><button class="navlink hide-xs" data-act="go" data-v="signin">Sign in</button>${ra()}<button class="btn primary" data-act="startReg">Register store${wa()}</button>${la()}</nav>
-  </div></header>
+  ${kPubNav()}
   <section class="hero4"><div class="hglow" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="floaters" aria-hidden="true">
       ${Pa("5%", "4%", 88, "#EE6E6A", "#FFD9C2", "bl1")}${Pa("86%", "46%", 92, "#4C6FE6", "#D3DEFF", "bl2")}
@@ -1538,7 +1538,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     ${A.price ? `<p class="notice" style="margin-top:0">Online payment opens soon. You can pay for your plan from Settings before your trial ends.</p>` : ""}
     <div class="actions"><span></span><button class="btn primary lg" data-act="openStore" data-id="${i.id}">Open my store${wa()}</button></div>`;
       }
-      return `<div class="authwrap"><div class="aura" aria-hidden="true"></div><header class="topbar">${ma()}<nav>${ra()}${la()}</nav></header><div class="authcard ${a.step === 0 ? "wide" : ""}">${e}${o}</div></div>`;
+      return `<div class="authwrap"><div class="aura" aria-hidden="true"></div>${kPubNav("reg")}<div class="authcard ${a.step === 0 ? "wide" : ""}">${e}${o}</div></div>`;
     }
     function DA(a) {
       return `<div class="methods" role="radiogroup" aria-label="Payment method">${Object.entries(Aa)
@@ -1601,7 +1601,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     }
     function yt() {
       const adm = s.afterAuth === "admin";
-      return `<div class="authwrap"><div class="aura" aria-hidden="true"></div><header class="topbar">${ma()}<nav>${ra()}<button class="btn ghost" data-act="go" data-v="landing">Home</button>${la()}</nav></header>
+      return `<div class="authwrap"><div class="aura" aria-hidden="true"></div>${kPubNav(adm ? "" : "signin")}
   <div class="authcard"><h1>${adm ? "Platform admin" : "Sign in to Kahera"}</h1><p class="sub">${adm ? "Sign in with your Kahera admin account." : "Enter the email and password you registered with."}</p>
   ${s.authNote ? `<p class="err" role="status" style="margin:0 0 14px">${h(s.authNote)}</p>` : ""}
   ${cloud.configured ? "" : '<p class="err" role="status" style="margin:0 0 14px">This copy of Kahera is not connected to its server, so you can only try the demo.</p>'}
@@ -1649,7 +1649,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       const rest = kTabs(z()).filter((t) => !["sell", "products", "utang", "reports"].includes(t[0]));
       sa(`<h3>More</h3><div class="list" style="margin-top:8px">${rest
         .map(([l, d, p]) => `<button class="li" style="width:100%;text-align:left" data-act="tab" data-t="${l}"><div style="display:flex;align-items:center;gap:12px">${c(p, 20)}<b>${d}</b></div>${c("arw", 16)}</button>`)
-        .join("")}</div>`);
+        .join("")}</div><div class="list more-acct">${kAccountRows()}</div>`);
     }
     const kTabs = (a) =>
       a && a.cloud && a.role === "cashier" ? oA.filter((t) => ["sell", "products", "utang", "settings", "help"].includes(t[0])) : oA;
@@ -3105,7 +3105,18 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       });
       return Object.values(by).sort((a, b) => b.a - a.a);
     }
+    function kAccountRows() {
+      const row = (act, ico, label, cls = "") =>
+        `<button class="li ${cls}" style="width:100%;text-align:left" data-act="${act}"><div style="display:flex;align-items:center;gap:12px">${c(ico, 20)}<b>${label}</b></div></button>`;
+      return `${s.session.admin ? row("backAdmin", "shield", "Back to admin") : ""}${s.auth ? row("myStores", "store", "My stores") : ""}${row("signout", "out", "Sign out", "li-out")}`;
+    }
+    function kAccountBtns() {
+      return `${s.session.admin ? `<button class="btn ghost" data-act="backAdmin">${c("shield", 16)}Back to admin</button>` : ""}${s.auth ? `<button class="btn ghost" data-act="myStores">${c("store", 16)}My stores</button>` : ""}<button class="btn ghost" data-act="signout">${c("out", 16)}Sign out</button>`;
+    }
     function Kt() {
+      return `${KtBody()}<section class="panel m-only" style="margin-top:18px"><h3>Session</h3><div class="m-acts">${kAccountBtns()}</div></section>`;
+    }
+    function KtBody() {
       const a = z(),
         A = ea(a);
       if (a.cloud) return kSettings(a);
@@ -4668,6 +4679,14 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       `<header class="topbar">${ma()}<nav>${ra()}${extra}${la()}</nav></header>`;
 
     // ---------------------------------------------------------------- views
+    function kPubNav(hide = "") {
+      const home = s.view === "landing",
+        brand = home ? ma() : `<button class="brand brand-btn" data-act="go" data-v="landing" aria-label="Kahera home">${Ka()}<span>Kahera</span></button>`;
+      return `<header class="lnav"><div class="wrap"><button class="iconbtn lmenu" data-act="landMenu" aria-label="Menu" aria-haspopup="dialog">${c("menu", 20)}</button>${brand}
+    <nav class="lnav-links" aria-label="Sections"><button class="navlink" data-act="scrollTo" data-to="why">Why Kahera</button><button class="navlink" data-act="scrollTo" data-to="how">How it works</button><a class="navlink" href="/guide.html">Guide</a><button class="navlink" data-act="scrollTo" data-to="pricing">Pricing</button></nav>
+    <div class="lnav-acts"><span class="lnav-util">${ra()}${la()}</span><span class="lnav-sep" aria-hidden="true"></span>${hide === "signin" ? "" : `<button class="navlink lnav-signin" data-act="go" data-v="signin">Sign in</button><button class="iconbtn lnav-signin-i" data-act="go" data-v="signin" aria-label="Sign in" title="Sign in">${c("user", 20)}</button>`}${hide === "reg" ? "" : `<button class="btn primary" data-act="startReg">Register store${wa()}</button>`}</div>
+  </div></header>`;
+    }
     function kStoresView() {
       const mine = s.platform.stores.filter((x) => x.cloud),
         owned = mine.filter((x) => x.role === "owner").length,
@@ -4717,7 +4736,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     <button class="btn primary lg block" data-act="rpSet">Set new password</button>
     <p class="notice" style="text-align:center">No code? Check your spam folder, or <button class="link" data-act="rpSend">send a new code</button>.</p>
   </div>`;
-      return `<div class="authwrap"><div class="aura" aria-hidden="true"></div>${kTop('<button class="btn ghost" data-act="go" data-v="signin">Sign in</button>')}<div class="authcard">${body}</div></div>`;
+      return `<div class="authwrap"><div class="aura" aria-hidden="true"></div>${kPubNav()}<div class="authcard">${body}</div></div>`;
     }
     function kTgl(key, label, on, dis) {
       return `<div class="li"><span>${label}</span><button class="tgl ${on ? "on" : ""}" type="button" role="switch" aria-checked="${!!on}" aria-label="${label}" data-act="kTgl" data-k="${key}" ${dis ? "disabled" : ""} style="border:0;cursor:pointer"></button></div>`;
@@ -5066,6 +5085,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     });
     const za = {
       go: (a) => {
+        a.closest("#modal") && aa();
         const v = a.dataset.v;
         if (v === "adminLogin" && s.isAdmin) return qa();
         ((s.afterAuth = v === "adminLogin" ? "admin" : null), (s.authNote = v === "signin" ? s.authNote : ""));
@@ -5160,9 +5180,21 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         const A = document.querySelector("#why .wrap");
         A && ((A.innerHTML = nA()), Ta());
       },
+      landMenu: () => {
+        const it = (attrs, label) =>
+          `<button class="li" style="width:100%;text-align:left" ${attrs}><b>${label}</b>${c("arw", 16)}</button>`;
+        sa(`<h3>Menu</h3><div class="list lmenu-list" style="margin-top:8px">${it('data-act="scrollTo" data-to="why"', "Why Kahera")}${it('data-act="scrollTo" data-to="how"', "How it works")}<a class="li" style="width:100%;color:inherit;text-decoration:none" href="/guide.html"><b>Guide</b>${c("arw", 16)}</a>${it('data-act="scrollTo" data-to="pricing"', "Pricing")}</div>
+        <div class="lmenu-foot"><div class="lmenu-util">${ra()}${la()}</div><button class="btn ghost" data-act="go" data-v="signin">Sign in</button><button class="btn primary" data-act="startReg">Register store</button></div>`);
+      },
       scrollTo: (a) => {
-        const A = document.getElementById(a.dataset.to);
-        A && window.scrollTo({ top: A.getBoundingClientRect().top + window.scrollY - 76, behavior: "smooth" });
+        a.closest("#modal") && aa();
+        const to = a.dataset.to,
+          jump = (smooth) => {
+            const A = document.getElementById(to);
+            A && window.scrollTo({ top: A.getBoundingClientRect().top + window.scrollY - 76, behavior: smooth ? "smooth" : "auto" });
+          };
+        if (s.view !== "landing" && !document.getElementById(to)) return ((s.view = "landing"), D(), requestAnimationFrame(() => jump(!1)));
+        jump(!0);
       },
       lang: () => {
         s.lang = s.lang === "tl" ? "en" : "tl";
@@ -5183,6 +5215,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       },
       closeModal: aa,
       startReg: (a) => {
+        a && a.closest && a.closest("#modal") && aa();
         ((s.reg = {
           step: 0,
           plan: a.dataset.plan || "trial",
@@ -6683,6 +6716,10 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         "What happens after the free trial?": "Ano ang mangyayari pagkatapos ng libreng trial?",
         "When you are open": "Kung kailan bukas ang tindahan",
         "Why Kahera": "Bakit Kahera",
+        Menu: "Menu",
+        Session: "Session",
+        Sections: "Mga seksyon",
+        "Kahera home": "Home ng Kahera",
         "Write the code down or take a screenshot. Anyone who will use the store's device needs it.":
           "Isulat ang code o kumuha ng screenshot. Kailangan ito ng sinumang gagamit ng device ng tindahan.",
         Year: "Taon",
@@ -7142,6 +7179,19 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         }
       })());
     async function jt() {
+      const go = location.hash.match(/^#(signin|register)$/);
+      if (go && s.view === "landing") {
+        history.replaceState(null, "", location.pathname);
+        return go[1] === "signin" ? ((s.view = "signin"), D()) : za.startReg({ dataset: {} });
+      }
+      const sec = location.hash.match(/^#(why|how|pricing)$/);
+      if (sec && s.view === "landing") {
+        history.replaceState(null, "", location.pathname);
+        return requestAnimationFrame(() => {
+          const el = document.getElementById(sec[1]);
+          el && window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76 });
+        });
+      }
       const a = location.hash.match(/^#(demo|landing)(?:\/([a-z]+))?(?:\/(en|tl))?$/);
       if (!a) return;
       const [, A, t, e] = a.length === 4 ? a : [a[0], a[1], void 0, a[2]];

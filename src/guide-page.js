@@ -10,6 +10,8 @@ const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const $ = (q) => document.querySelector(q);
 
 const P = {
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+  arw: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   sell: '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
   box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
@@ -181,7 +183,12 @@ function render() {
   document.title = T('Kahera Guide: how to use Kahera', 'Gabay sa Kahera: paano gamitin ang Kahera');
   $('#lang').innerHTML = `<span class="${L === 'tl' ? 'on' : ''}">TL</span><span class="${L === 'en' ? 'on' : ''}">EN</span>`;
   $('#lang').setAttribute('aria-label', T('Lumipat sa Tagalog', 'Switch to English'));
-  $('#open').innerHTML = `${T('Open Kahera', 'Buksan ang Kahera')}${ico('chev', 16)}`;
+  $('#open').innerHTML = `${T('Register store', 'Mag-rehistro')}${ico('arw', 16)}`;
+  $('#signin').textContent = T('Sign in', 'Mag-sign in');
+  $('#signin-i').innerHTML = ico('user', 20);
+  $('#signin-i').setAttribute('aria-label', T('Sign in', 'Mag-sign in'));
+  const LK = { why: T('Why Kahera', 'Bakit Kahera'), how: T('How it works', 'Paano ito gumagana'), guide: T('Guide', 'Gabay'), pricing: T('Pricing', 'Presyo') };
+  document.querySelectorAll('.gp-links [data-l]').forEach((a) => (a.textContent = LK[a.dataset.l]));
   $('#gs').placeholder = T('Search the guide', 'Hanapin sa gabay');
   $('#gs').setAttribute('aria-label', T('Search the guide', 'Hanapin sa gabay'));
   $('#gsbtn').setAttribute('aria-label', T('Search', 'Hanapin'));
