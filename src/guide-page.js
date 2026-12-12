@@ -3,6 +3,9 @@
 import './guide-page.css';
 import { TOPICS, GUIDES, FAQ, pick } from './guide-content.js';
 import { doneSet, markDone, HAND } from './guide.js';
+import { startUpdates } from './update-bar.js';
+
+startUpdates();
 
 let L = (localStorage.getItem('suki:lang') || 'tl') === 'tl' ? 'tl' : 'en';
 const T = (en, tl) => (L === 'tl' ? tl : en);
