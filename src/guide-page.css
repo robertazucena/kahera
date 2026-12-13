@@ -445,3 +445,4 @@ body.sheet-open{overflow:hidden}
 @media (max-width:720px){.hero-a .gp-search{flex:none;width:100%;min-width:0}.hero-a .gp-search kbd{display:none}}
 .gp-top .gp-lang{margin-left:auto}.hero{position:relative;z-index:6}
 .hero{overflow:visible}
+.gp-layout.gp-solo{display:block;max-width:1040px;margin:0 auto}

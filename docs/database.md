@@ -32,7 +32,7 @@ Postgres on Supabase. The database itself enforces every rule: store isolation, 
 | | `inventory_balances` | `on_hand` per product, kept equal to the ledger sum by trigger. May go negative (an offline phone sold stock that was never recorded); the app shows 0 and suggests a count. |
 | Sales | `sales` | One per checkout. Checks `total = subtotal − discount` and `paid − change = total`. |
 | | `sale_items` | Snapshot of name, unit, price and cost at sale time. |
-| | `sale_payments` | Split payments: cash (with tendered), GCash, Maya, card, bank, credit (utang). |
+| | `sale_payments` | Split payments: cash (with tendered), GCash, BPI (Maya on older sales), card, bank, credit (utang). |
 | | `refunds`, `refund_items` | Partial or full. A sale discount is shared out in proportion; a full refund returns exactly the rest. |
 | Customers | `customers` | |
 | | `credit_accounts` | Utang account per customer: optional limit, cached balance (≥ 0), open/frozen/closed. |

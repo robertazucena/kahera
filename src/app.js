@@ -25,7 +25,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       },
       Aa = {
         gcash: { name: "GCash", sub: "Pay with your GCash number" },
-        maya: { name: "Maya", sub: "Pay with your Maya wallet" },
+        bpi: { name: "BPI", sub: "Pay with BPI or any bank app" },
         card: { name: "Card", sub: "Visa or Mastercard" },
       },
       Wa = ["pc", "pack", "sachet", "bottle", "can", "cup", "bar", "kg", "box"],
@@ -1318,7 +1318,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       </article>
     </div>
     <div class="incl" data-reveal>
-      <div class="incl-h"><span>Included in every plan</span><span class="paym"><em>GCash</em><em>Maya</em><em>Card</em></span></div>
+      <div class="incl-h"><span>Included in every plan</span><span class="paym"><em>GCash</em><em>BPI</em><em>Card</em></span></div>
       <div class="incl-g">${e.map(([i, n]) => `<div><span class="ii">${c(i, 16)}</span>${n}</div>`).join("")}</div>
     </div>
     <div class="faq" data-reveal>${o.map(([i, n], l) => `<details ${l === 0 ? "open" : ""}><summary>${i}<span class="pm" aria-hidden="true"></span></summary><p>${n}</p></details>`).join("")}</div>`;
@@ -1526,6 +1526,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         <div class="field"><label for="f-brgy">Barangay</label><input class="input" id="f-brgy" value="${h(a.brgy)}" placeholder="e.g. San Roque"></div>
         <div class="field"><label for="f-city">City or municipality</label><input class="input" id="f-city" value="${h(a.city)}" placeholder="e.g. Marikina"></div>
       </div>
+      <div class="field"><label for="f-ref">Agent or referral code <span class="hint">(optional)</span></label><input class="input mono" id="f-ref" value="${h(a.ref ?? cloud.savedReferral().ref)}" placeholder="e.g. AG-7KQ2 or KH-4MZP" autocapitalize="characters" autocomplete="off" maxlength="20"><p class="hint" style="margin:4px 0 0">From the Kahera agent who visited you, or the store code of a friend who uses Kahera.</p></div>
       <p class="err" id="err"></p>
     </div>
     <div class="actions"><button class="btn ghost" data-act="regBack">${c("back", 18)}Back</button><button class="btn primary lg" data-act="regCreate">Create my store${wa()}</button></div>`;
@@ -2661,7 +2662,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       ["all", "All"],
       ["cash", "Cash"],
       ["gcash", "GCash"],
-      ["maya", "Maya"],
+      ["bpi", "BPI"],
       ["utang", "Utang"],
       ["refunded", "Refunded"],
     ];
@@ -2917,7 +2918,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
   </div>
   ${
     Object.keys(E.byPay).length || E.paidN
-      ? `<h4 class="eodh">Money in</h4><div class="summary">${["cash", "gcash", "maya", "utang"]
+      ? `<h4 class="eodh">Money in</h4><div class="summary">${["cash", "gcash", "bpi", "maya", "utang"]
           .filter((k) => E.byPay[k])
           .map((k) => row(k === "utang" ? "Sold on utang" : kPayName[k], M(E.byPay[k])))
           .join("")}${E.paidN ? row("Utang paid back", M(E.paidT)) : ""}</div>`
@@ -2952,7 +2953,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
           `${t("Expenses")}: ${E.expT ? "-" + M(E.expT) : M(0)}`,
           `${t("Left after expenses")}: ${money(E.profit - E.expT)}`,
         ];
-      const pays = ["cash", "gcash", "maya", "utang"].filter((k) => E.byPay[k]);
+      const pays = ["cash", "gcash", "bpi", "maya", "utang"].filter((k) => E.byPay[k]);
       (pays.length || E.paidN) &&
         L.push("", t("Money in"), ...pays.map((k) => `${t(k === "utang" ? "Sold on utang" : kPayName[k])}: ${M(E.byPay[k])}`), ...(E.paidN ? [`${t("Utang paid back")}: ${M(E.paidT)}`] : []));
       E.drw &&
@@ -3165,7 +3166,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       sa(`<h3>${a ? "Record payment" : "Renew plan"}</h3><p class="sub">${h(A.name)}</p>
   <div class="methods" style="grid-template-columns:1fr 1fr;margin-bottom:16px">${["monthly", "yearly"].map((n) => `<button class="method ${n === t ? "sel" : ""}" data-act="renewPlan" data-p="${n}" data-store="${a || ""}">${H[n].name}<small class="num">${V(H[n].price)}${H[n].per}</small></button>`).join("")}</div>
   <div class="summary"><div class="rline"><span>New end date</span><b>${$(i + o.days * 864e5)}</b></div><div class="rline rtotal"><span>Amount</span><span>${M(o.price)}</span></div></div>
-  ${a ? '<div class="field"><label for="a-method">Paid through</label><select class="select" id="a-method"><option value="gcash">GCash</option><option value="maya">Maya</option><option value="card">Card</option><option value="cash">Cash</option><option value="bank">Bank transfer</option></select></div>' : DA(e)}
+  ${a ? '<div class="field"><label for="a-method">Paid through</label><select class="select" id="a-method"><option value="gcash">GCash</option><option value="bpi">BPI</option><option value="card">Card</option><option value="cash">Cash</option><option value="bank">Bank transfer</option></select></div>' : DA(e)}
   <p class="err" id="err"></p>
   <button class="btn primary lg block" style="margin-top:18px" data-act="renewPay" data-store="${a || ""}" id="paybtn">${a ? "Record payment and extend" : "Pay " + M(o.price)}</button>
   ${a ? "" : '<p class="notice">This prototype simulates payment. No money is charged.</p>'}`);
@@ -3174,9 +3175,9 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     // The owner sends the plan price to Kahera's GCash and types the reference
     // number; a Kahera admin checks GCash and approves (plan extended) or rejects.
     const kRefClean = (r) => String(r || "").replace(/[\s-]/g, "").toUpperCase(),
-      kRefOk = (r, w = "gcash") => (w === "maya" ? /^(?=.*\d)[A-Z0-9]{6,24}$/ : /^\d{10,20}$/).test(kRefClean(r)),
+      kRefOk = (r, w = "gcash") => (w === "gcash" ? /^\d{10,20}$/ : /^(?=.*\d)[A-Z0-9]{6,30}$/).test(kRefClean(r)),
       // Wallets the owner can pay Kahera with (a wallet still marked placeholder is hidden).
-      kBillWallets = () => ["gcash", "maya"].filter((w) => !cloud.BILLING_WALLETS[w].placeholder),
+      kBillWallets = () => ["gcash", "bpi"].filter((w) => !cloud.BILLING_WALLETS[w].placeholder),
       kBillWallet = () => {
         const ws = kBillWallets();
         return ws.includes(s.billWallet) ? s.billWallet : ws[0] || "gcash";
@@ -3196,11 +3197,11 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
   <div class="summary"><div class="rline"><span>New end date</span><b>${$(i + o.days * 864e5)}</b></div><div class="rline rtotal"><span>Amount</span><span>${M(o.price)}</span></div></div>
   ${ws.length > 1 ? `<div class="seg kpay" role="radiogroup" aria-label="Pay with" style="margin-top:16px">${ws.map((x) => `<button type="button" role="radio" aria-checked="${x === w}" class="${x === w ? "on" : ""}" data-act="billWallet" data-v="${x}">${kPayName[x]}</button>`).join("")}</div>` : ""}
   <ol class="stack" style="margin:16px 0 0;padding-left:20px;gap:20px">
-    <li><b>${g.qr ? `Scan with ${n}, or send to the number` : `Send the amount with ${n}`}</b>
+    <li><b>${g.qr ? (g.number ? `Scan with ${n}, or send to the number` : `Scan with ${n} or any bank app`) : `Send the amount with ${n}`}</b>
       ${g.qr ? `<button type="button" class="kqrc kqrc-${w} kbillqr" data-act="billQr" aria-label="${n} QR"><span class="kqrc-h"><span class="kqrc-dot"></span>${n}</span><img src="${g.qr}" alt="${n} QR"><span class="kqrc-cap">Tap to enlarge</span></button>` : ""}
       <div class="summary" style="margin:12px 0 0">
       <div class="rline"><span>Send to</span><b>${h(g.name)}</b></div>
-      <div class="rline"><span>${n} number</span><b class="num">${h(g.number)}</b></div>
+      ${g.number ? `<div class="rline"><span>${n} number</span><b class="num">${h(g.number)}</b></div>` : ""}
       <div class="rline"><span>Amount</span><b class="num">${M(o.price)}</b></div></div></li>
     <li><div class="field"><label for="pay-ref">Reference number from your ${n} receipt</label><input class="input mono" id="pay-ref" ${w === "gcash" ? 'inputmode="numeric"' : 'autocapitalize="characters"'} autocomplete="off" maxlength="30" placeholder="${w === "gcash" ? "13 digits" : "Letters and numbers"}" data-autofocus></div></li>
   </ol>
@@ -3216,7 +3217,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       g.qr &&
         sa(`<h3>${n} QR</h3><p class="sub">Scan to pay Kahera for your plan.</p>
   <div class="kqrc kqrc-${w} kqrc-big" style="margin-top:14px"><div class="kqrc-h"><span class="kqrc-dot"></span>${n}</div><img src="${g.qr}" alt="${n} QR"></div>
-  <div class="summary" style="margin:12px 0 0"><div class="rline"><span>Send to</span><b>${h(g.name)}</b></div><div class="rline"><span>${n} number</span><b class="num">${h(g.number)}</b></div></div>
+  <div class="summary" style="margin:12px 0 0"><div class="rline"><span>Send to</span><b>${h(g.name)}</b></div>${g.number ? `<div class="rline"><span>${n} number</span><b class="num">${h(g.number)}</b></div>` : ""}</div>
   <button class="btn primary lg block" style="margin-top:16px" data-act="billBack" data-autofocus>Back to payment</button>`);
     }
     // Status of the owner's latest GCash payment (pending or rejected).
@@ -3244,15 +3245,15 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     function kAdPending() {
       const L = s.adPending || [];
       const head = `<section class="panel" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 style="margin:0">Payments to check</h3><button class="btn sm ghost" data-act="adPayRefresh">Refresh</button></div>`;
-      if (!L.length) return head + `<p class="hint">No payments waiting. Owners' GCash and Maya payments appear here.</p></section>`;
+      if (!L.length) return head + `<p class="hint">No payments waiting. Owners' GCash and BPI payments appear here.</p></section>`;
       return `${head}
-    <p class="hint">Find each reference number and amount in Kahera's GCash or Maya (see Paid with) before approving.</p>
+    <p class="hint">Find each reference number and amount in Kahera's GCash or BPI (see Paid with) before approving.</p>
     <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Store</th><th class="hide-m">Owner email</th><th>Amount</th><th>Paid with</th><th>Reference number</th><th class="hide-m">Sent</th><th class="r"></th></tr></thead><tbody>
     ${L.map(
       (p) => `<tr><td><b>${h(p.storeName)}</b><span class="sm mono">${h(p.storeCode)}</span></td>
       <td class="hide-m">${h(p.ownerEmail || "—")}</td>
       <td class="num nw"><b>${M(p.amt)}</b><span class="sm">${H[p.plan] ? H[p.plan].name : h(p.plan)}</span></td>
-      <td><span class="kwal kwal-${p.method === "maya" ? "maya" : "gcash"}">${kPayName[p.method] || h(p.method)}</span></td>
+      <td><span class="kwal kwal-${["maya", "bpi"].includes(p.method) ? p.method : "gcash"}">${kPayName[p.method] || h(p.method)}</span></td>
       <td class="mono nw">${h(p.ref)}</td>
       <td class="hide-m num nw">${$(p.ts)}</td>
       <td class="r"><button class="btn sm primary" data-act="adPay" data-id="${p.id}">Check</button></td></tr>`,
@@ -3267,7 +3268,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
   <div class="summary">
     <div class="rline"><span>Owner email</span><span>${h(p.ownerEmail || "—")}</span></div>
     <div class="rline"><span>Plan</span><b>${pl ? pl.name : h(p.plan)}</b></div>
-    <div class="rline"><span>Paid with</span><span class="kwal kwal-${p.method === "maya" ? "maya" : "gcash"}">${kPayName[p.method] || h(p.method)}</span></div>
+    <div class="rline"><span>Paid with</span><span class="kwal kwal-${["maya", "bpi"].includes(p.method) ? p.method : "gcash"}">${kPayName[p.method] || h(p.method)}</span></div>
     <div class="rline"><span>Reference number</span><b class="mono">${h(p.ref)}</b></div>
     <div class="rline"><span>Sent</span><b>${$(p.ts)}</b></div>
     <div class="rline"><span>Plan ends now</span><b>${p.expires ? $(p.expires) : "—"}</b></div>
@@ -3280,9 +3281,138 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
   <div class="field" style="margin-top:18px"><label for="rej-note">Or reject it. Reason the owner will see</label><input class="input" id="rej-note" maxlength="200" placeholder="e.g. No payment with this reference number"></div>
   <button class="btn block danger" style="margin-top:10px" data-act="adPayNo" data-id="${p.id}" id="payno">Reject payment</button>`);
     }
+    // Date with time, e.g. "Dec 13, 2026, 3:40 PM".
+    function kAgWhen(ts) {
+      return new Date(ts).toLocaleString("en-PH", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+    }
+    // An agent's store: plan (Monthly / Yearly / Free trial) and where it stands.
+    function kAgPlan(x) {
+      const st = { plan: H[x.plan] ? x.plan : "trial", expires: x.expires || 0 },
+        k = ea(st);
+      return `${Pt(st)}${x.expires && k !== "expired" ? `<span class="sm">${k === "trial" ? "Trial ends" : "Paid until"} ${$(x.expires)}</span>` : x.expires ? `<span class="sm">Ended ${$(x.expires)}</span>` : ""}`;
+    }
+    function kAgStoreList(L) {
+      return L.length
+        ? `<div class="list">${L.map(
+            (x) =>
+              `<div class="li" style="align-items:flex-start"><div><b>${h(x.name)}</b><div class="sm"><span class="mono">${h(x.code)}</span>${x.city ? " \xB7 " + h(x.city) : ""} \xB7 ${x.paidCount ? `${x.paidCount} payment${x.paidCount > 1 ? "s" : ""}` : "not paid yet"}</div><div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${kAgPlan(x)}</div></div><div class="r" style="text-align:right"><b class="num">${M(x.earned)}</b>${x.earned > 0 ? `<span class="sm" style="display:block">${x.owed > 0 ? `${M(x.owed)} not paid out yet` : "all paid out"}</span>` : ""}</div></div>`,
+          ).join("")}</div>`
+        : `<p class="hint">No stores yet.</p>`;
+    }
+    function kAgSummary(a) {
+      const paying = a.stores.filter((x) => x.paidCount > 0).length;
+      return `<div class="summary" style="margin-top:16px">
+    <div class="rline"><span>Stores</span><b>${a.stores.length} <span class="sm" style="display:inline">(${paying} paying)</span></b></div>
+    <div class="rline"><span>Earned in all</span><b class="num">${M(a.earned)}</b></div>
+    <div class="rline"><span>Paid out</span><b class="num">${M(a.paidOut || 0)}</b></div>
+    <div class="rline rtotal"><span>Owed now</span><span>${M(a.owed)}</span></div>
+  </div>`;
+    }
+    // Admin: withdrawal requests from agents, oldest first, with the send-by time.
+    function kAdWithdrawals(L) {
+      const W = L.filter((a) => a.withdrawal).sort((x, y) => x.withdrawal.ts - y.withdrawal.ts);
+      if (!W.length) return "";
+      return `<div class="kag-callout" style="margin-top:12px"><b>Withdrawal requests (${W.length})</b>
+    <div class="list" style="margin-top:8px">${W.map((a) => {
+      const due = a.withdrawal.ts + 48 * 36e5,
+        late = Date.now() > due;
+      return `<div class="li"><div><b>${h(a.name)}</b> <span class="sm mono" style="display:inline">${h(a.code)}</span><div class="sm">Asked ${kAgWhen(a.withdrawal.ts)} \xB7 <span style="color:${late ? "var(--sili)" : "inherit"}">${late ? "Late: was due" : "Send by"} ${kAgWhen(due)}</span> \xB7 GCash ${h(a.payout || a.phone || "\u2014")}</div></div><div style="display:flex;gap:10px;align-items:center"><b class="num">${M(a.owed)}</b><button class="btn sm primary" data-act="adAgentPay" data-id="${a.id}">Pay</button></div></div>`;
+    }).join("")}</div></div>`;
+    }
+    // Agent's own card on "Your stores": balance and Withdraw.
+    function kAgentCard() {
+      const g = s.agentMe;
+      if (!g) return "";
+      const w = g.withdrawal;
+      return `<section class="summary" style="margin:0 0 18px">
+    <p class="eyebrow" style="margin:0 0 6px">Kahera agent \xB7 <span class="mono">${h(g.code)}</span></p>
+    <div class="rline"><span>Your stores</span><b>${g.stores.length} <span class="sm" style="display:inline">(${g.stores.filter((x) => x.paidCount > 0).length} paying)</span></b></div>
+    <div class="rline"><span>Earned in all</span><b class="num">${M(g.earned)}</b></div>
+    <div class="rline rtotal"><span>Ready to withdraw</span><span>${M(g.owed)}</span></div>
+    ${
+      w
+        ? `<p class="kag-callout" style="margin:12px 0 0">You asked for ${M(w.amt)} on ${kAgWhen(w.ts)}. Kahera sends it to your GCash ${h(g.payout || "")} within 24 to 48 hours, by ${kAgWhen(w.ts + 48 * 36e5)}.</p>`
+        : g.owed > 0
+          ? `<button class="btn primary block" style="margin-top:12px" data-act="agWithdraw">Withdraw ${M(g.owed)} to GCash</button>`
+          : `<p class="hint" style="margin:10px 0 0">You can withdraw once a store you signed up pays for a plan.</p>`
+    }
+    <p class="err" id="agerr"></p>
+    <div class="kag-tiles">
+      <button class="kag-tile" data-act="agDetails"><span class="kag-tile-i">${c("store", 18)}</span><span class="kag-tile-t"><b>My stores</b><small>${g.stores.length} store${g.stores.length === 1 ? "" : "s"} \xB7 ${g.payouts.length ? `last payout ${M(g.payouts[0].amt)}` : "no payouts yet"}</small></span>${c("chev", 16)}</button>
+      <a class="kag-tile" href="/agent-guide.html" target="_blank" rel="noopener"><span class="kag-tile-i">${c("help", 18)}</span><span class="kag-tile-t"><b>Agent guide</b><small>4 short lessons \xB7 English & Tagalog</small></span>${c("chev", 16)}</a>
+    </div>
+  </section>`;
+    }
+    function kAgentModal() {
+      const g = s.agentMe;
+      if (!g) return;
+      const link = `https://kahera.co/?ref=${g.code}&src=agent`;
+      sa(`<h3>Your agent earnings</h3><p class="sub">Agent code <b class="mono">${h(g.code)}</b></p>
+  <div class="field"><label for="agm-link">Your sign-up link (stores that join with it are yours)</label><input class="input mono" id="agm-link" value="${h(link)}" readonly></div>
+  ${kAgSummary(g)}
+  <p class="hint" style="margin-top:10px">\u20b1100 when a store first pays Monthly (\u20b1996 if Yearly), then 20% of each payment through the store's 2nd year, then 10% from its 3rd year on.</p>
+  <h4 style="margin:18px 0 8px">Stores (${g.stores.length})</h4>${kAgStoreList(g.stores)}
+  <h4 style="margin:18px 0 8px">Payouts</h4>${
+    g.payouts.length
+      ? `<div class="list">${g.payouts.map((p) => `<div class="li"><div><b class="num">${M(p.amt)}</b><div class="sm">${$(p.ts)}${p.ref ? ` \xB7 ref <span class="mono">${h(p.ref)}</span>` : ""}</div></div></div>`).join("")}</div>`
+      : `<p class="hint">No payouts yet.</p>`
+  }`);
+    }
+    // Admin: sales agents, their stores and what Kahera owes them.
+    function kAdAgents() {
+      const L = s.adAgents || [],
+        owed = L.reduce((t, a) => t + a.owed, 0);
+      const head = `<section class="panel" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0">Sales agents</h3><div style="display:flex;gap:8px"><button class="btn sm ghost" data-act="adPayRefresh">Refresh</button><button class="btn sm primary" data-act="adAgent" data-id="">Add agent</button></div></div>
+    <p class="hint">Per store: \u20b1100 first sale (\u20b1996 if Yearly), then 20% through the store's 2nd year, then 10% from its 3rd year on. Agents ask for their money from their Kahera page; send it by GCash within 24 to 48 hours.</p>`;
+      if (!L.length) return head + `<p class="hint">No agents yet. Add one to get their AG- code.</p></section>`;
+      return `${head}
+    ${kAdWithdrawals(L)}
+    ${owed > 0 ? `<p style="margin:8px 0 0"><b>Owed to agents now: ${M(owed)}</b></p>` : ""}
+    <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Agent</th><th>Stores</th><th class="r">Owed now</th><th class="r hide-m">Earned in all</th><th class="r"></th></tr></thead><tbody>
+    ${L.map((a) => {
+      const paying = a.stores.filter((x) => x.paidCount > 0).length;
+      return `<tr style="${a.active ? "" : "opacity:.55"}"><td><b>${h(a.name)}</b><span class="sm mono">${h(a.code)}${a.active ? "" : " \xB7 inactive"}</span></td>
+      <td class="num">${a.stores.length}<span class="sm">${paying} paying</span></td>
+      <td class="r num"><b>${M(a.owed)}</b>${a.withdrawal ? '<span class="sm" style="color:var(--warn)">Asked to withdraw</span>' : ""}</td>
+      <td class="r num hide-m">${M(a.earned)}</td>
+      <td class="r nw">${a.owed > 0 ? `<button class="btn sm primary" data-act="adAgentPay" data-id="${a.id}">Pay</button> ` : ""}<button class="btn sm" data-act="adAgent" data-id="${a.id}">Open</button></td></tr>`;
+    }).join("")}</tbody></table></div></section>`;
+    }
+    function kAdAgentModal(id) {
+      const a = (s.adAgents || []).find((x) => x.id === id) || { id: "", name: "", phone: "", payout: "", note: "", active: !0, stores: [] },
+        link = a.code ? `https://kahera.co/?ref=${a.code}&src=agent` : "";
+      sa(`<h3>${a.id ? h(a.name) : "Add agent"}</h3>${a.code ? `<p class="sub">Agent code <b class="mono">${h(a.code)}</b></p>` : `<p class="sub">Kahera makes their AG- code when you save.</p>`}
+  ${link ? `<div class="field"><label for="ag-link">Their sign-up link (put it in their flyer QR)</label><input class="input mono" id="ag-link" value="${h(link)}" readonly></div>` : ""}
+  ${link ? `<div class="field"><label for="ag-guide">Agent guide to send them</label><input class="input mono" id="ag-guide" value="https://kahera.co/agent-guide.html" readonly></div>` : ""}
+  <div class="stack" data-enter="adAgentSave">
+    <div class="field"><label for="ag-name">Name</label><input class="input" id="ag-name" value="${h(a.name)}" maxlength="120" data-autofocus></div>
+    <div class="field"><label for="ag-email">Email <span class="hint">(they sign in with it to see earnings and withdraw)</span></label><input class="input" id="ag-email" type="email" inputmode="email" autocomplete="off" value="${h(a.email || "")}" placeholder="maria@gmail.com"></div>
+    <div class="row2"><div class="field"><label for="ag-phone">Mobile number</label><input class="input" id="ag-phone" inputmode="tel" value="${h(a.phone)}" placeholder="0917 123 4567"></div>
+    <div class="field"><label for="ag-pay">GCash number for commissions</label><input class="input" id="ag-pay" inputmode="tel" value="${h(a.payout)}" placeholder="0917 123 4567"></div></div>
+    <div class="field"><label for="ag-note">Note <span class="hint">(optional)</span></label><input class="input" id="ag-note" value="${h(a.note)}" maxlength="300" placeholder="e.g. Covers Marikina"></div>
+    ${a.id ? `<label class="li" style="cursor:pointer"><span>Active (new stores can use the code and commissions are earned)</span><input type="checkbox" id="ag-active" ${a.active ? "checked" : ""}></label>` : ""}
+    <p class="err" id="err"></p>
+    <button class="btn primary lg block" data-act="adAgentSave" data-id="${a.id}" id="agsave">${a.id ? "Save changes" : "Add agent"}</button>
+  </div>
+  ${a.id ? `${kAgSummary(a)}<h4 style="margin:18px 0 8px">Stores (${a.stores.length})</h4>${kAgStoreList(a.stores)}${a.lastPayout ? `<p class="hint" style="margin-top:10px">Last paid ${M(a.lastPayout.amt)} on ${$(a.lastPayout.ts)}${a.lastPayout.ref ? ` (ref ${h(a.lastPayout.ref)})` : ""}.</p>` : ""}` : ""}`);
+    }
+    function kAdAgentPayModal(id) {
+      const a = (s.adAgents || []).find((x) => x.id === id);
+      if (!a) return;
+      sa(`<h3>Pay ${h(a.name)}</h3><p class="sub mono">${h(a.code)}</p>
+  ${a.withdrawal ? `<p class="kag-callout" style="margin:0 0 12px">Asked to withdraw ${M(a.withdrawal.amt)} on ${kAgWhen(a.withdrawal.ts)}. Send by <b>${kAgWhen(a.withdrawal.ts + 48 * 36e5)}</b>.</p>` : ""}
+  <div class="summary">
+    <div class="rline"><span>GCash number</span><b class="num">${h(a.payout || a.phone || "\u2014")}</b></div>
+    <div class="rline rtotal"><span>Amount owed</span><span>${M(a.owed)}</span></div>
+  </div>
+  <p class="notice" style="margin-top:14px">Send ${M(a.owed)} by GCash first, then enter the reference number and mark it as paid.</p>
+  <div class="field" style="margin-top:12px"><label for="agp-ref">GCash reference number <span class="hint">(optional)</span></label><input class="input mono" id="agp-ref" inputmode="numeric" maxlength="30" data-autofocus></div>
+  <p class="err" id="err"></p>
+  <button class="btn primary lg block" style="margin-top:14px" data-act="adAgentPaid" data-id="${a.id}" id="agpaid">Mark ${M(a.owed)} as paid</button>`);
+    }
     async function kAdReload() {
-      const [st, pend] = await Promise.all([cloud.admin.stores(), cloud.admin.pending()]);
-      ((s.adStores = st), (s.adPending = pend));
+      const [st, pend, ag] = await Promise.all([cloud.admin.stores(), cloud.admin.pending(), cloud.admin.agents()]);
+      ((s.adStores = st), (s.adPending = pend), (s.adAgents = ag));
     }
     function XA(a, A, t) {
       const e = H[A];
@@ -3321,6 +3451,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       <div class="kpi"><span>Ending within 7 days</span><b style="${e ? "color:#b07400" : ""}">${e}</b></div>
     </div>
     ${kAdPending()}
+    ${kAdAgents()}
     <div class="toolbar">
       <div class="searchbar">${c("search")}<input id="adq" type="search" placeholder="Search store, owner, code or city" value="${h(s.adQ)}" aria-label="Search stores"></div>
       <div class="seg">${[
@@ -3415,7 +3546,9 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     <div class="rline"><span>Registered</span><span>${$(A.createdAt)}</span></div>
     <div class="rline"><span>Plan ends</span><span>${$(A.expires)}</span></div>
     <div class="rline"><span>Total paid</span><b>${M(e)}</b></div>
+    <div class="rline"><span>Came from</span><span>${A.referral && A.referral.code ? `${A.referral.kind === "agent" ? "Agent" : "Store"} ${h(A.referral.name)} <span class="mono">${h(A.referral.code)}</span>` : "\u2014"}${A.referral && A.referral.source ? ` <span class="sm">(${h(A.referral.source)})</span>` : ""}</span></div>
   </div>
+  <div class="field" style="margin:-4px 0 14px"><label for="ad-ref">Agent or referral code</label><div style="display:flex;gap:8px"><input class="input mono" id="ad-ref" value="${h((A.referral && A.referral.code) || "")}" placeholder="AG-XXXX or KH-XXXX" autocapitalize="characters" style="flex:1"><button class="btn" data-act="adSetRef" data-id="${A.id}">Save code</button></div><p class="hint" style="margin:4px 0 0">If the owner forgot to enter it. Can't change after a commission or free month was given.</p><p class="err" id="referr"></p></div>
   <div class="stack" style="gap:10px">
     <button class="btn primary block" data-act="adminPay" data-id="${A.id}">Record payment and extend</button>
     <button class="btn block ${t ? "" : "danger"}" data-act="adminSuspend" data-id="${A.id}">${t ? "Turn store back on" : "Pause store"}</button>
@@ -3437,7 +3570,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
           `<option value="${a.id}" ${a.id === "monthly" ? "selected" : ""}>${a.name}${a.price ? " \u2014 " + V(a.price) : ""}</option>`,
       )
       .join("")}</select></div>
-    <div class="field"><label for="n-method">Paid through</label><select class="select" id="n-method"><option value="cash">Cash</option><option value="gcash">GCash</option><option value="maya">Maya</option><option value="bank">Bank transfer</option></select><span class="hint">Ignored for free trials.</span></div></div>
+    <div class="field"><label for="n-method">Paid through</label><select class="select" id="n-method"><option value="cash">Cash</option><option value="gcash">GCash</option><option value="bpi">BPI</option><option value="bank">Bank transfer</option></select><span class="hint">Ignored for free trials.</span></div></div>
     <p class="err" id="nerr"></p>
     <button class="btn primary lg block" data-act="adminCreate">Add store</button>
   </div>`);
@@ -3633,7 +3766,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
             for (let B = 0; B < Math.min(Q, 6); B++)
               K.payments.push({
                 amt: p.price,
-                method: ["gcash", "maya", "card", "gcash"][B % 4],
+                method: ["gcash", "bpi", "card", "gcash"][B % 4],
                 ref: "REF" + (1e7 + Math.floor(o() * 89999999)),
                 ts: g + B * p.days * 864e5,
                 plan: d,
@@ -3929,16 +4062,16 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       ((legacy.importedTo = target), J(), (kLegacy = kLegacy.filter((x) => x.id !== lid)), (s.tab = "products"), D());
       N(list.length ? `Copied ${list.length} ${list.length === 1 ? "product" : "products"}. They will sync to your account.` : "These products are already in your store.");
     }
-    // ---------------------------------------------------------------- GCash / Maya at the counter
+    // ---------------------------------------------------------------- GCash / BPI at the counter (Maya kept only to show older sales)
     // The customer pays the store's own wallet (scan the store's QR). Kahera
     // only records how the sale was paid; no money passes through Kahera.
-    const kPayName = { cash: "Cash", gcash: "GCash", maya: "Maya", utang: "Utang" },
+    const kPayName = { cash: "Cash", gcash: "GCash", maya: "Maya", bpi: "BPI", utang: "Utang" },
       kPayM = () => (kPayName[s.payM] ? s.payM : "cash"),
       kQrOf = (mth, st = z()) => (st && s.qr[st.id] && s.qr[st.id][mth] && s.qr[st.id][mth].d) || null,
       kQrEdit = (st) => !!st && (!st.cloud || st.role === "owner" || st.role === "manager");
     function kPaySeg() {
       const cur = kPayM();
-      return `<div class="seg kpay" role="radiogroup" aria-label="Payment">${["cash", "gcash", "maya", "utang"]
+      return `<div class="seg kpay" role="radiogroup" aria-label="Payment">${["cash", "gcash", "bpi", "utang"]
         .map((p) => `<button type="button" role="radio" aria-checked="${p === cur}" class="${p === cur ? "on" : ""}" data-act="payM" data-v="${p}">${kPayName[p]}</button>`)
         .join("")}</div>`;
     }
@@ -3950,7 +4083,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       return `<div class="tot"><span>Total</span><b>${M(a)}</b></div>
     ${kPaySeg()}
     ${q ? `<button class="btn block" data-act="showQr">${c("image", 16)}Show ${n} QR</button>` : kQrEdit(z()) ? `<p class="hint" style="margin:0">Add your ${n} QR in Settings to show it here.</p>` : ""}
-    <div class="field"><label for="pay-ref">${n} reference no. <span class="hint">(optional)</span></label><input class="input num" id="pay-ref" inputmode="numeric" autocomplete="off" maxlength="40" value="${h(s.payRef)}" placeholder="From the customer's receipt"></div>
+    <div class="field"><label for="pay-ref">${n} reference no. <span class="hint">(optional)</span></label><input class="input num" id="pay-ref" inputmode="${p === "bpi" ? "text" : "numeric"}" autocomplete="off" maxlength="40" value="${h(s.payRef)}" placeholder="From the customer's receipt"></div>
     <button class="btn primary lg block charge" data-act="checkout"><span>Paid with ${n}</span><span class="num">${M(a)}</span></button>`;
     }
     function kShowQr() {
@@ -3967,15 +4100,15 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       const keys = Object.keys(by);
       return !keys.length || (keys.length === 1 && keys[0] === "cash")
         ? ""
-        : `<p class="hint kpaysplit"><span>Today by payment:</span> ${["cash", "gcash", "maya", "utang"]
+        : `<p class="hint kpaysplit"><span>Today by payment:</span> ${["cash", "gcash", "bpi", "maya", "utang"]
             .filter((k) => by[k])
             .map((k) => `<span>${kPayName[k]}</span> <b class="num">${M(by[k])}</b>`)
             .join(" \xB7 ")}</p>`;
     }
     function kQrPanel(a) {
       const edit = kQrEdit(a);
-      return `<section class="panel"><h3>GCash and Maya</h3><p class="hint" style="margin:-4px 0 14px">Add your store's QR codes. At the counter, tap Show QR so the customer can scan and pay you directly.</p>
-    <div class="kqrs">${["gcash", "maya"]
+      return `<section class="panel"><h3>GCash and BPI</h3><p class="hint" style="margin:-4px 0 14px">Add your store's QR codes. At the counter, tap Show QR so the customer can scan and pay you directly.</p>
+    <div class="kqrs">${["gcash", "bpi"]
       .map((p) => {
         const q = kQrOf(p, a),
           n = kPayName[p],
@@ -4037,7 +4170,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       try {
         const names = (await cloud.payQr.list(st.id)).map((o) => o.name);
         let changed = !1;
-        for (const p of ["gcash", "maya"]) {
+        for (const p of ["gcash", "bpi"]) {
           const newest = names.filter((x) => x.startsWith(`qr-${p}-`)).sort().pop();
           if (!newest) {
             cache[p] && (delete cache[p], (changed = !0));
@@ -4090,7 +4223,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     }
     // ---------------------------------------------------------------- Utang (customer credit) and expenses
     const kExpCatsLocal = ["Rent", "Electricity", "Water", "Transport", "Supplies", "Wages", "Others"],
-      kFrom = { cash_drawer: "Cash drawer", owner_pocket: "Owner's pocket", gcash: "GCash", maya: "Maya" },
+      kFrom = { cash_drawer: "Cash drawer", owner_pocket: "Owner's pocket", gcash: "GCash", bpi: "BPI", maya: "Maya" },
       kMgr = (st = z()) => !!st && (!st.cloud || st.role === "owner" || st.role === "manager");
     function kEnsure(d) {
       if (!d) return d;
@@ -4214,7 +4347,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       sa(`<h3>Record payment</h3><p class="sub">${h(cu.name)} \xB7 <span>owes</span> <span class="num">${M(cu.bal)}</span></p>
   <div class="stack" data-enter="custPaySave">
     <div class="field"><label for="cp-amt">Amount paid</label><div class="prefix"><span>₱</span><input class="input num" id="cp-amt" inputmode="decimal" value="${cu.bal.toFixed(2)}" data-autofocus></div></div>
-    <div class="seg kpay" role="radiogroup" aria-label="Paid with">${["cash", "gcash", "maya"].map((p) => `<button type="button" role="radio" aria-checked="${p === s.cpM}" class="${p === s.cpM ? "on" : ""}" data-act="cpM" data-v="${p}" data-id="${id}">${kPayName[p]}</button>`).join("")}</div>
+    <div class="seg kpay" role="radiogroup" aria-label="Paid with">${["cash", "gcash", "bpi"].map((p) => `<button type="button" role="radio" aria-checked="${p === s.cpM}" class="${p === s.cpM ? "on" : ""}" data-act="cpM" data-v="${p}" data-id="${id}">${kPayName[p]}</button>`).join("")}</div>
     ${s.cpM !== "cash" ? `<div class="field"><label for="cp-ref">Reference no. <span class="hint">(optional)</span></label><input class="input num" id="cp-ref" inputmode="numeric" maxlength="40" autocomplete="off" value="${h(s.cpRef || "")}"></div>` : ""}
     <p class="err" id="cperr"></p>
     <button class="btn primary lg block" data-act="custPaySave" data-id="${id}">Save payment</button>
@@ -4422,7 +4555,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       .join("")}
     <div class="rline rtotal"><span>Should be in the drawer</span><span class="num" id="drexp">${M(d.expected)}</span></div>
   </div>
-  <p class="hint" style="margin:10px 0 0">GCash, Maya and utang sales are not counted here; only cash.</p>
+  <p class="hint" style="margin:10px 0 0">GCash, BPI and utang sales are not counted here; only cash.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
     <button class="btn primary" data-act="drCloseView">Close drawer</button>
     ${mgr ? `<button class="btn" data-act="drMove" data-k="pay_in">${c("plus", 16)}Add cash</button><button class="btn" data-act="drMove" data-k="pay_out">${c("minus", 16)}Take out cash</button>` : ""}
@@ -4501,7 +4634,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       if (!sl) return;
       const q = {};
       sl.items.forEach((i) => (q[kLine(sl, i)] = kLeft(i)));
-      s.rf = { sid: id, q, restock: !0, method: sl.pay === "utang" ? "credit" : ["gcash", "maya"].includes(sl.pay) ? sl.pay : "cash", reason: kRfReasons[0] };
+      s.rf = { sid: id, q, restock: !0, method: sl.pay === "utang" ? "credit" : ["gcash", "bpi", "maya"].includes(sl.pay) ? sl.pay : "cash", reason: kRfReasons[0] };
       kRefundModal();
     }
     function kRefundModal() {
@@ -4510,7 +4643,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       const amt = kRfAmount(sl),
         cu = sl.cid && kCust(sl.cid),
         low = s.rf.method === "credit" && (!cu || cu.bal + 1e-9 < amt),
-        meths = [["cash", "Cash"], ["gcash", "GCash"], ["maya", "Maya"], ...(sl.cid ? [["credit", "Take off utang"]] : [])];
+        meths = [["cash", "Cash"], ["gcash", "GCash"], ["bpi", "BPI"], ...(sl.pay === "maya" ? [["maya", "Maya"]] : []), ...(sl.cid ? [["credit", "Take off utang"]] : [])];
       sa(`<h3>Refund or return</h3><p class="sub num">${$a(sl.ts)} \xB7 <span>Total</span> ${M(sl.total)}${sl.refunded ? ` \xB7 <span>already refunded</span> ${M(sl.refunded)}` : ""}</p>
   <div class="stack">
     <div class="list">${sl.items
@@ -4574,7 +4707,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
           },
           { ts, amount: amt },
         );
-      const how = { cash: "in cash", gcash: "by GCash", maya: "by Maya", credit: "off the utang" }[s.rf.method];
+      const how = { cash: "in cash", gcash: "by GCash", bpi: "by BPI", maya: "by Maya", credit: "off the utang" }[s.rf.method];
       (ta(z().id), aa(), D(), kPaintDrawer(), N(`Refunded ${M(amt)} ${how}.`));
     }
     async function kSyncBeforeSignOut() {
@@ -4631,7 +4764,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         J());
     }
     function kClearAuth() {
-      ((s.auth = null), (s.me = null), (s.invites = []), (s.isAdmin = !1), (s.team = null), (s.adStores = null), (s.adPending = null), kStripCloud());
+      ((s.auth = null), (s.me = null), (s.invites = []), (s.isAdmin = !1), (s.agentMe = null), (s.team = null), (s.adStores = null), (s.adPending = null), kStripCloud());
     }
     function kMergeStores(list) {
       const prev = {};
@@ -4651,15 +4784,17 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     }
     async function kLoadAccount(user) {
       s.auth = { id: user.id, email: user.email };
-      const [prof, mine, inv, adm] = await Promise.all([
+      const [prof, mine, inv, adm, agt] = await Promise.all([
         cloud.profile.get(user.id).catch(() => null),
         cloud.stores.mine(),
         cloud.members.myInvitations().catch(() => []),
         cloud.profile.isPlatformAdmin(user.id).catch(() => !1),
+        cloud.agent.mine().catch(() => null),
       ]);
       ((s.me = prof || { full_name: (user.user_metadata && user.user_metadata.full_name) || "" }),
         (s.invites = inv || []),
         (s.isAdmin = adm),
+        (s.agentMe = agt),
         kMergeStores(mine));
       await kFindLegacy();
     }
@@ -4676,7 +4811,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       // through the normal page and lands on the admin home (it has My stores).
       if (s.isAdmin) return qa();
       const mine = s.platform.stores.filter((x) => x.cloud);
-      if (mine.length === 1 && !s.invites.length && !(kLegacy.length && mine[0].role === "owner")) return Ba(mine[0].id);
+      if (mine.length === 1 && !s.invites.length && !s.agentMe && !(kLegacy.length && mine[0].role === "owner")) return Ba(mine[0].id);
       ((s.view = "stores"), aa(), D(), window.scrollTo(0, 0));
     }
     // The session ended without the user signing out (expired, revoked on
@@ -4737,7 +4872,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         owned = mine.filter((x) => x.role === "owner").length,
         inv = s.invites || [];
       return `<div class="authwrap"><div class="aura" aria-hidden="true"></div>${kTop('<button class="btn ghost" data-act="signout">Sign out</button>')}
-  <div class="authcard"><h1>Your stores</h1><p class="sub">Signed in as <b>${h(s.auth.email)}</b></p>
+  <div class="authcard"><h1>${s.agentMe ? (mine.length ? "Your agent page and stores" : `Hi, ${h(s.agentMe.name.split(" ")[0])}`) : "Your stores"}</h1><p class="sub">${s.agentMe && !mine.length ? "Your Kahera agent page. " : ""}Signed in as <b>${h(s.auth.email)}</b></p>
   ${
     inv.length
       ? `<p class="eyebrow" style="margin:0 0 6px">Invitations</p><div class="list" style="margin-bottom:18px">${inv
@@ -4748,6 +4883,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
           .join("")}</div>`
       : ""
   }
+  ${kAgentCard()}
   ${
     mine.length
       ? `<div class="list">${mine
@@ -4756,10 +4892,12 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
               `<button class="li" style="width:100%;text-align:left" data-act="openStore" data-id="${x.id}"><div class="pcell">${Ya(x, "sm")}<div><b>${h(x.name)}</b><span class="sm"><span class="mono">${x.code}</span> \xB7 ${KR[x.role]}</span></div></div>${eA(x)}</button>`,
           )
           .join("")}</div>`
-      : `<p class="notice" style="margin-top:0">You don't have a store yet. Register one, or ask a store owner to invite this email.</p>`
+      : s.agentMe
+        ? ""
+        : `<p class="notice" style="margin-top:0">You don't have a store yet. Register one, or ask a store owner to invite this email.</p>`
   }
   ${kLegacyView(mine.filter((x) => x.role === "owner"))}
-  <div class="actions">${s.isAdmin ? `<button class="btn ghost" data-act="adminHome" style="border:1px solid var(--line-2)">${c("shield", 18)}Platform admin</button>` : "<span></span>"}${owned < 5 ? `<button class="btn primary" data-act="startReg">${c("plus", 18)}Add a store</button>` : ""}</div>
+  <div class="actions">${s.isAdmin ? `<button class="btn ghost" data-act="adminHome" style="border:1px solid var(--line-2)">${c("shield", 18)}Platform admin</button>` : "<span></span>"}${owned < 5 && !(s.agentMe && !mine.length) ? `<button class="btn primary" data-act="startReg">${c("plus", 18)}Add a store</button>` : ""}</div>
   </div></div>`;
     }
     function kResetView() {
@@ -4830,6 +4968,29 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       </div>`
           : `<div style="margin-top:12px"><button class="btn ghost" data-act="leaveStore">Leave this store</button></div>`
       }`;
+    }
+    // Owner referral card: the store code is the referral code.
+    function kRefBody(a) {
+      const r = s.refs && s.refs[a.id];
+      if (!r) return (setTimeout(() => kLoadRefs(a.id), 0), '<p class="hint"><span class="spinner"></span>Loading…</p>');
+      const link = `https://kahera.co/?ref=${encodeURIComponent(a.code)}`;
+      return `<p class="hint" style="margin-top:0">When a store signs up with your code and pays for a plan, you both get 30 days free.</p>
+      <div class="codebox" style="margin:12px 0"><div class="label">Your referral code</div><div class="code">${h(a.code)}</div></div>
+      <div class="field"><label for="ref-link">Or send this link</label><input class="input mono" id="ref-link" value="${h(link)}" readonly></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" data-act="refCopy">Copy link</button>${navigator.share ? '<button class="btn sm ghost" data-act="refShare">Share</button>' : ""}</div>
+      ${r.error ? `<p class="err">${h(r.error)}</p>` : `<div class="summary" style="margin-top:12px"><div class="rline"><span>Stores that joined with your code</span><b class="num">${r.joined}</b></div><div class="rline"><span>Free months you've earned</span><b class="num">${r.rewarded}</b></div></div>`}`;
+    }
+    async function kLoadRefs(id) {
+      s.refs = s.refs || {};
+      try {
+        const r = await cloud.stores.referrals(id);
+        s.refs[id] = { joined: Number(r.joined) || 0, rewarded: Number(r.rewarded) || 0 };
+      } catch (e) {
+        s.refs[id] = { error: e.message };
+      }
+      const p = m("#ref-body"),
+        a = z();
+      p && a && a.id === id && (p.innerHTML = kRefBody(a));
     }
     async function kLoadTeam(id) {
       const a = z();
@@ -4906,6 +5067,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
             : ""
         }
       </section>
+      ${own && a.cloud ? `<section class="panel"><h3>Share Kahera, get a free month</h3><div id="ref-body">${kRefBody(a)}</div></section>` : ""}
       <section class="panel"><h3>People</h3><div id="team-body">${kTeamBody(a)}</div></section>
       <section class="panel"><h3>Your account</h3><div class="stack" data-enter="saveProfile">
         <div class="field"><label for="acc-name">Your name</label><input class="input" id="acc-name" value="${h((s.me && s.me.full_name) || "")}" autocomplete="name"></div>
@@ -4988,7 +5150,8 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
           (a.owner = f("f-owner")),
           (a.phone = f("f-phone").replace(/\D/g, "").replace(/^63/, "").replace(/^0/, "")),
           (a.brgy = f("f-brgy")),
-          (a.city = f("f-city")));
+          (a.city = f("f-city")),
+          (a.ref = f("f-ref")));
         if (!a.name) return kErr("err", "Enter your store name.");
         if (!a.owner) return kErr("err", "Enter the owner's name.");
         if (a.phone.length !== 10) return kErr("err", "Enter a 10-digit mobile number, like 917 123 4567.");
@@ -5002,7 +5165,10 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
             city: a.city,
             logo_style: a.avOff ? "initials" : "auto",
             logo_variant: (a.avGv || 0) % 1e3,
+            ref_code: a.ref || null,
+            source: cloud.savedReferral().src || null,
           });
+          cloud.clearReferral();
           if (a.av)
             try {
               const path = await cloud.stores.uploadLogo(st.id, a.av);
@@ -5653,6 +5819,54 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
             N(q && q.status === "pending" ? "Still being checked." : q && q.status === "failed" ? "Your payment wasn't approved. See Settings." : "Payment approved. Your plan is extended."));
         });
       },
+      adAgent: (a) => kAdAgentModal(a.dataset.id),
+      agDetails: () => kAgentModal(),
+      agWithdraw: (a) =>
+        kTry(a, "agerr", async () => {
+          (await cloud.agent.withdraw(), (s.agentMe = await cloud.agent.mine()), D(), N("Request sent. Kahera will send it to your GCash within 24 to 48 hours."));
+        }),
+      adAgentPay: (a) => kAdAgentPayModal(a.dataset.id),
+      adAgentSave: (a) => {
+        const id = (a && a.dataset && a.dataset.id) || (m("#agsave") && m("#agsave").dataset.id) || "",
+          name = f("ag-name");
+        if (!name) return kErr("err", "Enter the agent's name.");
+        const act = m("#ag-active");
+        return kTry(m("#agsave"), "err", async () => {
+          const r = await cloud.admin.saveAgent({ id, name, phone: f("ag-phone"), email: f("ag-email"), payout: f("ag-pay"), note: f("ag-note"), active: act ? act.checked : null });
+          (await kAdReload(), D(), kAdAgentModal(r.id), N(id ? "Agent saved." : `Agent added. Their code is ${r.code}.`));
+        });
+      },
+      adAgentPaid: (a) => {
+        const ag = (s.adAgents || []).find((x) => x.id === a.dataset.id);
+        if (!ag) return;
+        return kTry(m("#agpaid"), "err", async () => {
+          (await cloud.admin.payAgent(ag.id, f("agp-ref")), await kAdReload(), aa(), D(), N(`${ag.name} marked as paid.`));
+        });
+      },
+      adSetRef: (a) =>
+        kTry(a, "referr", async () => {
+          (await cloud.admin.setReferral(a.dataset.id, f("ad-ref")), await kAdReload(), aa(), D(), N("Code saved."));
+        }),
+      refCopy: async () => {
+        const i = m("#ref-link");
+        if (!i) return;
+        try {
+          (await navigator.clipboard.writeText(i.value), N("Link copied."));
+        } catch {
+          (i.select(), N("Select the link and copy it."));
+        }
+      },
+      refShare: async () => {
+        const a = z();
+        if (!a || !navigator.share) return;
+        try {
+          await navigator.share({
+            title: "Kahera",
+            text: `Gamitin ang Kahera sa tindahan mo. Ilagay ang code ko na ${a.code} sa pag-sign up para pareho tayong may libreng isang buwan.`,
+            url: `https://kahera.co/?ref=${encodeURIComponent(a.code)}`,
+          });
+        } catch {}
+      },
       adPay: (a) => kAdPayModal(a.dataset.id),
       adPayRefresh: async (a) => {
         await kTry(a, null, async () => (await kAdReload(), D()));
@@ -5700,7 +5914,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
             ref = kRefClean(f("pay-ref"));
           if (!kRefOk(ref, w))
             return void (m("#err").textContent =
-              w === "maya" ? "Enter the reference number from your Maya receipt." : "Enter the reference number from your GCash receipt (13 digits).");
+              w === "bpi" ? "Enter the reference number from your BPI receipt." : "Enter the reference number from your GCash receipt (13 digits).");
           return kTry(m("#paybtn"), "err", async () => {
             (await cloud.billing.submit(st.id, s.renewPlan || "monthly", ref, w), await kRefreshStores(), aa(), D(), N("Payment sent for checking."));
           });
@@ -6001,6 +6215,24 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         "Still being checked.": "Sinusuri pa.",
         "Your payment wasn't approved. See Settings.": "Hindi naaprubahan ang bayad mo. Tingnan sa Settings.",
         "Payment approved. Your plan is extended.": "Naaprubahan ang bayad. Napahaba na ang plan mo.",
+        "Agent or referral code": "Code ng agent o referral",
+        "(optional)": "(hindi kailangan)",
+        "From the Kahera agent who visited you, or the store code of a friend who uses Kahera.":
+          "Mula sa Kahera agent na bumisita sa iyo, o ang store code ng kaibigang gumagamit ng Kahera.",
+        "That agent or referral code doesn't exist. Check it, or leave the box empty.":
+          "Walang ganyang code ng agent o referral. Tingnan ulit, o iwanang blangko.",
+        "You can't use the code of your own store.": "Hindi mo puwedeng gamitin ang code ng sarili mong tindahan.",
+        "Share Kahera, get a free month": "I-share ang Kahera, makakuha ng libreng isang buwan",
+        "Your referral code": "Ang referral code mo",
+        "When a store signs up with your code and pays for a plan, you both get 30 days free.":
+          "Kapag may tindahang nag-sign up gamit ang code mo at nagbayad ng plan, pareho kayong may 30 araw na libre.",
+        "Or send this link": "O ipadala ang link na ito",
+        "Copy link": "Kopyahin ang link",
+        Share: "I-share",
+        "Link copied.": "Nakopya ang link.",
+        "Select the link and copy it.": "Piliin ang link at kopyahin.",
+        "Stores that joined with your code": "Mga tindahang sumali gamit ang code mo",
+        "Free months you've earned": "Mga libreng buwan na nakuha mo",
         "Pick Monthly or Yearly.": "Pumili ng Buwanan o Taunan.",
         "Your last payment is still being checked. Wait for it before sending another.": "Sinusuri pa ang huling bayad mo. Hintayin ito bago magpadala ulit.",
         "That reference number was already used. Check your GCash receipt.": "Nagamit na ang reference number na iyan. Tingnan ang GCash receipt mo.",
@@ -6214,7 +6446,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         "Starting cash": "Panimulang pera",
         "counted": "nabilang",
         "Should be in the drawer": "Dapat nasa kaha",
-        "GCash, Maya and utang sales are not counted here; only cash.": "Hindi kasama rito ang GCash, Maya at utang; cash lang.",
+        "GCash, BPI and utang sales are not counted here; only cash.": "Hindi kasama rito ang GCash, BPI at utang; cash lang.",
         "Close drawer": "Isara ang kaha",
         "Add cash": "Magdagdag ng pera",
         "Take out cash": "Kumuha ng pera",
@@ -6303,7 +6535,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         "e.g. Pays every 15th": "hal. Nagbabayad tuwing a-15",
         "Utang": "Utang",
         "Today by payment:": "Ngayon, ayon sa bayad:",
-        "GCash and Maya": "GCash at Maya",
+        "GCash and BPI": "GCash at BPI",
         "Add your store's QR codes. At the counter, tap Show QR so the customer can scan and pay you directly.": "Idagdag ang mga QR code ng tindahan mo. Sa tindahan, pindutin ang Show QR para ma-scan ng customer at diretsong makabayad sa iyo.",
         "No QR yet": "Wala pang QR",
         "Tap to enlarge": "Pindutin para lumaki",
@@ -6317,15 +6549,12 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         "Check your receipt and send it again. Contact Kahera if you think this is a mistake.":
           "Tingnan ang receipt mo at ipadala ulit. Kontakin ang Kahera kung sa tingin mo ay mali ito.",
         "Enter the reference number from your receipt.": "Ilagay ang reference number mula sa receipt mo.",
-        "Enter the reference number from your Maya receipt.": "Ilagay ang reference number mula sa Maya receipt mo.",
-        "Reference number from your Maya receipt": "Reference number mula sa Maya receipt mo",
-        "Send the amount with Maya": "Ipadala ang halaga sa Maya",
-        "Pay with Maya": "Magbayad sa Maya",
-        "Maya number": "Maya number",
+        "Enter the reference number from your BPI receipt.": "Ilagay ang reference number mula sa BPI receipt mo.",
+        "Reference number from your BPI receipt": "Reference number mula sa BPI receipt mo",
         "That reference number was already used. Check your receipt.": "Nagamit na ang reference number na iyan. Tingnan ang receipt mo.",
-        "No payments waiting. Owners' GCash and Maya payments appear here.": "Walang naghihintay na bayad. Lalabas dito ang mga GCash at Maya na bayad ng may-ari.",
-        "Find each reference number and amount in Kahera's GCash or Maya (see Paid with) before approving.":
-          "Hanapin ang bawat reference number at halaga sa GCash o Maya ng Kahera (tingnan ang Binayaran gamit ang) bago aprubahan.",
+        "No payments waiting. Owners' GCash and BPI payments appear here.": "Walang naghihintay na bayad. Lalabas dito ang mga GCash at BPI na bayad ng may-ari.",
+        "Find each reference number and amount in Kahera's GCash or BPI (see Paid with) before approving.":
+          "Hanapin ang bawat reference number at halaga sa GCash o BPI ng Kahera (tingnan ang Binayaran gamit ang) bago aprubahan.",
         "e.g. No payment with this reference number": "hal. Walang bayad sa reference number na ito",
         "Upload": "Mag-upload",
         "Replace": "Palitan",
@@ -6369,7 +6598,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         "Store details and plan.": "Detalye ng tindahan at plan.",
         "Demo store": "Demo na tindahan",
         "This store lives only on this device and is for trying Kahera. Register to sign in with your email, invite your staff and set up receipts.": "Nasa device na ito lang ang tindahang ito, pang-subok ng Kahera. Magrehistro para makapag-sign in gamit ang email, makapag-imbita ng tauhan at maayos ang resibo.",
-        "Online payment with GCash, Maya and card opens soon. Your store keeps working until your plan ends.": "Malapit nang magbukas ang bayad gamit ang GCash, Maya at card. Gagana ang tindahan mo hanggang matapos ang plan.",
+        "Online payment with GCash, BPI and card opens soon. Your store keeps working until your plan ends.": "Malapit nang magbukas ang bayad gamit ang GCash, BPI at card. Gagana ang tindahan mo hanggang matapos ang plan.",
         "You're signed in as": "Naka-sign in ka bilang",
         ", which is not a Kahera admin account.": ", na hindi Kahera admin account.",
         "Owner email": "Email ng may-ari",
@@ -6590,6 +6819,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
           "Ginawa mula sa pangalan at kategorya. Puwede kang kumuha ng totoong litrato anumang oras.",
         Manage: "Pamahalaan",
         Maya: "Maya",
+        BPI: "BPI",
         Mobile: "Mobile",
         "Mobile number": "Mobile number",
         Month: "Buwan",
@@ -6641,7 +6871,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         "Pay for your plan": "Bayaran ang plano mo",
         "Pay once a year": "Isang bayad kada taon",
         "Pay with your GCash number": "Magbayad gamit ang GCash number mo",
-        "Pay with your Maya wallet": "Magbayad gamit ang Maya wallet mo",
+        "Pay with BPI or any bank app": "Magbayad gamit ang BPI o anumang bank app",
         Paying: "Nagbabayad",
         "Paying stores": "Nagbabayad na tindahan",
         Payment: "Bayad",
@@ -7101,6 +7331,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         [/^Refunded (₱[\d,.]+) in cash\.$/, "Na-refund ang $1 bilang cash."],
         [/^Refunded (₱[\d,.]+) by GCash\.$/, "Na-refund ang $1 sa GCash."],
         [/^Refunded (₱[\d,.]+) by Maya\.$/, "Na-refund ang $1 sa Maya."],
+        [/^Refunded (₱[\d,.]+) by BPI\.$/, "Na-refund ang $1 sa BPI."],
         [/^Refunded (₱[\d,.]+) off the utang\.$/, "Ibinawas ang $1 sa utang."],
         [/^(.+) only owes (₱[\d,.]+)\.$/, "$2 lang ang utang ni $1."],
         [/^(\d+(?:\.\d+)?) returned$/, "$1 ibinalik"],
@@ -7130,16 +7361,17 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         [/^Customer added: (.+)$/, "Naidagdag ang customer: $1"],
         [/^Customer removed: (.+)$/, "Naalis ang customer: $1"],
         [/^Expense saved: (₱[\d,.]+)\.$/, "Na-save ang gastos: $1."],
-        [/^Paid with (GCash|Maya)$/, "Bayad sa $1"],
-        [/^(GCash|Maya) reference no\.$/, "Reference no. ng $1"],
-        [/^Show (GCash|Maya) QR$/, "Ipakita ang $1 QR"],
-        [/^Add your (GCash|Maya) QR in Settings to show it here\.$/, "Idagdag ang $1 QR mo sa Settings para maipakita rito."],
-        [/^Scan to pay with (GCash|Maya)$/, "I-scan para magbayad sa $1"],
-        [/^(GCash|Maya) QR saved\.$/, "Na-save ang $1 QR."],
-        [/^Scan with (GCash|Maya), or send to the number$/, "I-scan gamit ang $1, o ipadala sa numero"],
-        [/^Open Kahera's (GCash|Maya) and find this reference number and amount before approving\.$/, "Buksan ang $1 ng Kahera at hanapin ang reference number at halagang ito bago aprubahan."],
-        [/^Customers scan this to pay you with (GCash|Maya)\.$/, "Ito ang isa-scan ng customer para magbayad sa iyo gamit ang $1."],
-        [/^(GCash|Maya) QR removed\.$/, "Naalis ang $1 QR."],
+        [/^Paid with (GCash|BPI|Maya)$/, "Bayad sa $1"],
+        [/^(GCash|BPI|Maya) reference no\.$/, "Reference no. ng $1"],
+        [/^Show (GCash|BPI|Maya) QR$/, "Ipakita ang $1 QR"],
+        [/^Add your (GCash|BPI|Maya) QR in Settings to show it here\.$/, "Idagdag ang $1 QR mo sa Settings para maipakita rito."],
+        [/^Scan to pay with (GCash|BPI|Maya)$/, "I-scan para magbayad sa $1"],
+        [/^(GCash|BPI|Maya) QR saved\.$/, "Na-save ang $1 QR."],
+        [/^Scan with (GCash|BPI|Maya), or send to the number$/, "I-scan gamit ang $1, o ipadala sa numero"],
+        [/^Scan with (BPI) or any bank app$/, "I-scan gamit ang $1 o kahit anong bank app"],
+        [/^Open Kahera's (GCash|Maya|BPI) and find this reference number and amount before approving\.$/, "Buksan ang $1 ng Kahera at hanapin ang reference number at halagang ito bago aprubahan."],
+        [/^Customers scan this to pay you with (GCash|BPI|Maya)\.$/, "Ito ang isa-scan ng customer para magbayad sa iyo gamit ang $1."],
+        [/^(GCash|BPI|Maya) QR removed\.$/, "Naalis ang $1 QR."],
         [/^has (\d+) products? saved on this phone from before accounts\.$/, "ay may $1 produktong naka-save sa phone na ito mula bago pa ang mga account."],
         [/^Copy into (.+)$/, "Kopyahin sa $1"],
         [/^Copied (\d+) products?\. They will sync to your account\.$/, "Nakopya ang $1 produkto. Isi-sync ito sa account mo."],

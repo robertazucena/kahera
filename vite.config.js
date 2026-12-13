@@ -7,7 +7,7 @@ export default defineConfig({
     target: 'es2020',
     sourcemap: true,
     // The app, plus the public step-by-step guide (guide.html).
-    rollupOptions: { input: { main: 'index.html', guide: 'guide.html' } },
+    rollupOptions: { input: { main: 'index.html', guide: 'guide.html', agentGuide: 'agent-guide.html' } },
   },
   server: { port: 5173, strictPort: true },
   plugins: [

@@ -13,13 +13,15 @@
 
 export const TOPICS = [
   { id: 'start', icon: 'store', en: ['Build your store', 'Set up your store and add your paninda.'], tl: ['Itayo ang tindahan', 'I-set up ang tindahan at idagdag ang paninda.'] },
-  { id: 'sell', icon: 'sell', en: ['Selling', 'Cash, sukli, GCash and Maya at the counter.'], tl: ['Pagbebenta', 'Cash, sukli, GCash at Maya sa tindahan.'] },
+  { id: 'sell', icon: 'sell', en: ['Selling', 'Cash, sukli, GCash and BPI at the counter.'], tl: ['Pagbebenta', 'Cash, sukli, GCash at BPI sa tindahan.'] },
   { id: 'utang', icon: 'users', en: ['Utang & customers', 'Sell on credit and keep track of who owes what.'], tl: ['Utang at suki', 'Magpautang at alamin kung sino ang may utang.'] },
   { id: 'money', icon: 'wallet', en: ['Money tracking', 'Cash drawer, restock, expenses, refunds and your Dashboard.'], tl: ['Pera ng tindahan', 'Kaha, restock, gastos, refund at Dashboard.'] },
   { id: 'settings', icon: 'gear', en: ['Staff & settings', 'Cashiers, store details, your plan and working offline.'], tl: ['Tauhan at settings', 'Kahera, detalye ng tindahan, plan at offline.'] },
+  { id: 'agent', icon: 'users', en: ['For Kahera agents', 'Sign up stores, track them and withdraw what you earn.'], tl: ['Para sa mga Kahera agent', 'Mag-sign up ng tindahan, bantayan sila at i-withdraw ang kinita mo.'] },
 ];
 
 const OWN = ['owner'];
+const AGENT = ['agent']; // Agent lessons: on the public guide page only, never in a store's Help tab.
 const MGR = ['owner', 'manager'];
 
 export const GUIDES = [
@@ -85,7 +87,7 @@ export const GUIDES = [
       { tab: 'settings', sel: ['nav:settings'], art: 'settings', hl: 'tab', en: ['Open Settings', 'Your store details, plan and people are here.'], tl: ['Buksan ang Settings', 'Nandito ang detalye ng tindahan, plan at mga tao.'] },
       { tab: 'settings', sel: ['#e-name', '#avwrap'], art: 'settings', hl: 'details', en: ['Store details', 'Change the store name, photo, owner, mobile number and address, then tap Save details.'], tl: ['Detalye ng tindahan', 'Palitan ang pangalan, litrato, may-ari, mobile number at address, tapos pindutin ang Save details.'] },
       { tab: 'settings', sel: ['.panel:has(#e-rhead)', '#e-rhead'], cloud: true, art: 'settings', hl: 'receipts', en: ['Receipts and products', 'Write a receipt header and footer, pick the paper size, and choose what shows (address, mobile, TIN, cashier). Set the default unit and low-stock warning for new products.'], tl: ['Resibo at paninda', 'Isulat ang header at footer ng resibo, piliin ang laki ng papel, at kung ano ang lalabas (address, mobile, TIN, kahera). Itakda ang default na unit at babala sa paubos para sa bagong paninda.'] },
-      { tab: 'settings', sel: ['.panel:has([data-act="showQr"])', '.panel:has(.kqr)'], art: 'settings', hl: 'qr', en: ['GCash and Maya QR', 'Upload your store\'s GCash and Maya QR codes so customers can scan and pay you at the counter.'], tl: ['GCash at Maya QR', 'I-upload ang GCash at Maya QR ng tindahan para ma-scan at makabayad sa iyo ang mamimili.'] },
+      { tab: 'settings', sel: ['.panel:has([data-act="showQr"])', '.panel:has(.kqr)'], art: 'settings', hl: 'qr', en: ['GCash and BPI QR', 'Upload your store\'s GCash and BPI QR codes so customers can scan and pay you at the counter.'], tl: ['GCash at BPI QR', 'I-upload ang GCash at BPI QR ng tindahan para ma-scan at makabayad sa iyo ang mamimili.'] },
     ],
   },
 
@@ -109,13 +111,13 @@ export const GUIDES = [
     id: 'gcash',
     topic: 'sell',
     mins: 2,
-    en: ['Take GCash or Maya', 'Show your QR and keep the reference number.'],
-    tl: ['Tumanggap ng GCash o Maya', 'Ipakita ang QR at itala ang reference number.'],
+    en: ['Take GCash or BPI', 'Show your QR and keep the reference number.'],
+    tl: ['Tumanggap ng GCash o BPI', 'Ipakita ang QR at itala ang reference number.'],
     steps: [
-      { tab: 'sell', sel: ['.kpay', '#cart', '#cartbar'], art: 'qr', hl: 'method', en: ['Pick GCash or Maya', 'After adding items, pick GCash or Maya above the total.'], tl: ['Piliin ang GCash o Maya', 'Pagkatapos maglagay ng paninda, piliin ang GCash o Maya sa itaas ng total.'] },
-      { art: 'qr', hl: 'qr', en: ['Show QR', 'Tap Show QR and let the customer scan it. Add your QR first in Settings → GCash and Maya.'], tl: ['Ipakita ang QR', 'Pindutin ang Show QR at ipa-scan sa mamimili. Idagdag muna ang QR mo sa Settings → GCash and Maya.'] },
+      { tab: 'sell', sel: ['.kpay', '#cart', '#cartbar'], art: 'qr', hl: 'method', en: ['Pick GCash or BPI', 'After adding items, pick GCash or BPI above the total.'], tl: ['Piliin ang GCash o BPI', 'Pagkatapos maglagay ng paninda, piliin ang GCash o BPI sa itaas ng total.'] },
+      { art: 'qr', hl: 'qr', en: ['Show QR', 'Tap Show QR and let the customer scan it. Add your QR first in Settings → GCash and BPI.'], tl: ['Ipakita ang QR', 'Pindutin ang Show QR at ipa-scan sa mamimili. Idagdag muna ang QR mo sa Settings → GCash and BPI.'] },
       { art: 'qr', hl: 'ref', en: ['Type the reference number', 'Check the payment arrived on your phone, then type the reference number. It is saved on the receipt.'], tl: ['Ilagay ang reference number', 'Siguraduhing pumasok ang bayad sa phone mo, tapos ilagay ang reference number. Naka-save ito sa resibo.'] },
-      { art: 'qr', hl: 'charge', en: ['Charge', 'Tap Charge to finish. GCash and Maya sales are not counted in the cash drawer.'], tl: ['Charge', 'Pindutin ang Charge para matapos. Hindi kasama sa kaha ang benta sa GCash at Maya.'] },
+      { art: 'qr', hl: 'charge', en: ['Charge', 'Tap Charge to finish. GCash and BPI sales are not counted in the cash drawer.'], tl: ['Charge', 'Pindutin ang Charge para matapos. Hindi kasama sa kaha ang benta sa GCash at BPI.'] },
     ],
   },
 
@@ -142,7 +144,7 @@ export const GUIDES = [
     steps: [
       { tab: 'utang', sel: ['nav:utang'], art: 'utang', hl: 'tab', en: ['Open Utang', 'Everyone who owes the store is listed here.'], tl: ['Buksan ang Utang', 'Nandito ang lahat ng may utang sa tindahan.'] },
       { tab: 'utang', sel: ['#cu-q'], art: 'utang', hl: 'q', en: ['Find the customer', 'Search their name and tap it.'], tl: ['Hanapin ang suki', 'Hanapin ang pangalan at pindutin.'] },
-      { art: 'customer', hl: 'pay', en: ['Record payment', 'Tap Record payment, type the amount, and pick cash, GCash or Maya. Part payments are fine.'], tl: ['Record payment', 'Pindutin ang Record payment, ilagay ang halaga, at piliin kung cash, GCash o Maya. Puwede ang hulugan.'] },
+      { art: 'customer', hl: 'pay', en: ['Record payment', 'Tap Record payment, type the amount, and pick cash, GCash or BPI. Part payments are fine.'], tl: ['Record payment', 'Pindutin ang Record payment, ilagay ang halaga, at piliin kung cash, GCash o BPI. Puwede ang hulugan.'] },
       { art: 'customer', hl: 'hist', en: ['See their history', 'Every utang and payment is listed with the date, so there is no argument about what was paid.'], tl: ['Tingnan ang kasaysayan', 'Nakalista ang bawat utang at bayad kasama ang petsa, kaya walang pagtatalo.'] },
     ],
   },
@@ -268,6 +270,68 @@ export const GUIDES = [
       { sel: ['#ksync', '.langbtn'], art: 'sync', hl: 'synced', en: ['It syncs by itself', 'When you are back online, sales are sent to your account. Wait for the check mark before you sign out or clear the browser.'], tl: ['Kusang magsi-sync', 'Pagbalik ng internet, ipapadala ang mga benta sa account mo. Hintayin ang check bago mag-sign out o mag-clear ng browser.'] },
     ],
   },
+  // ------------------------------------------------------------------ For Kahera agents
+  {
+    id: 'agent-earn',
+    topic: 'agent',
+    mins: 2,
+    noTour: true,
+    who: AGENT,
+    en: ['How agents earn', 'Your code, and what you get from every store you sign up.'],
+    tl: ['Paano kumikita ang agent', 'Ang code mo, at ang kikitain mo sa bawat tindahang ma-sign up mo.'],
+    steps: [
+      { art: 'aglink', hl: 'code', en: ['Your agent code', 'Kahera gives you a code like AG-7KQ2 and your own sign-up link. Every store that registers with it is yours.'], tl: ['Ang agent code mo', 'Bibigyan ka ng Kahera ng code tulad ng AG-7KQ2 at sarili mong sign-up link. Lahat ng tindahang mag-register gamit ito ay sa iyo.'] },
+      { art: 'agearn', hl: 'first', en: ['First payment: ₱100 or ₱996', 'When a store you signed up pays for the first time, you get ₱100 if it picked Monthly, or ₱996 if it picked Yearly.'], tl: ['Unang bayad: ₱100 o ₱996', 'Kapag unang nagbayad ang tindahang na-sign up mo, ₱100 ang sa iyo kung Monthly, o ₱996 kung Yearly.'] },
+      { art: 'agearn', hl: 'rate20', en: ['Through year 2: 20%', 'Every payment after that, until the store has paid for 2 years, gives you 20%: ₱49.80 a month, or ₱498 for a Yearly renewal.'], tl: ['Hanggang ika-2 taon: 20%', 'Bawat bayad pagkatapos noon, hanggang 2 taon nang bayad ang tindahan, 20% ang sa iyo: ₱49.80 kada buwan, o ₱498 sa Yearly renewal.'] },
+      { art: 'agearn', hl: 'rate10', en: ['Year 3 onward: 10%', 'From the store\'s 3rd year, you keep getting 10% for as long as it pays: ₱24.90 a month, or ₱249 a year.'], tl: ['Mula ika-3 taon: 10%', 'Mula sa ika-3 taon ng tindahan, 10% pa rin ang sa iyo habang nagbabayad sila: ₱24.90 kada buwan, o ₱249 kada taon.'] },
+      { art: 'agearn', hl: 'trial', en: ['Free trials earn later', 'Stores start with a free 14-day trial. You earn when they pay for a plan, so help them get started during the trial.'], tl: ['Kikita pagkatapos ng trial', 'Nagsisimula ang tindahan sa libreng 14-araw na trial. Kikita ka kapag nagbayad na sila ng plan, kaya tulungan silang magsimula habang naka-trial.'] },
+    ],
+  },
+  {
+    id: 'agent-signup',
+    topic: 'agent',
+    mins: 2,
+    noTour: true,
+    who: AGENT,
+    en: ['Sign up a store', 'Help a sari-sari store register with your code.'],
+    tl: ['Mag-sign up ng tindahan', 'Tulungan ang sari-sari store na mag-register gamit ang code mo.'],
+    steps: [
+      { art: 'aglink', hl: 'link', en: ['Share your link', 'Let the owner scan the QR on your flyer, or send your link by Messenger or text. It opens Kahera with your code already saved.'], tl: ['Ibahagi ang link mo', 'Ipa-scan sa may-ari ang QR sa flyer mo, o i-send ang link mo sa Messenger o text. Bubukas ang Kahera na naka-save na ang code mo.'] },
+      { art: 'agsignup', hl: 'account', en: ['They create an account', 'The owner taps Register your store, types their email and a password, then the 6-digit code sent to their email.'], tl: ['Gagawa sila ng account', 'Pipindutin ng may-ari ang Register your store, ilalagay ang email at password, tapos ang 6-digit code na ipinadala sa email nila.'] },
+      { art: 'agsignup', hl: 'code', en: ['Check your code is there', 'On Store details, the Agent or referral code box shows your code. No link? Type your code there yourself.'], tl: ['Tingnan kung nandoon ang code mo', 'Sa Store details, makikita ang code mo sa Agent or referral code. Walang link? I-type mo mismo ang code mo roon.'] },
+      { art: 'agsignup', hl: 'done', en: ['Store created', 'Their store is ready and the free trial starts. The store now shows on your page. Forgot the code? Ask Kahera to add it before the store\'s first payment.'], tl: ['Gawa na ang tindahan', 'Handa na ang tindahan nila at magsisimula ang libreng trial. Makikita na ito sa page mo. Nakalimutan ang code? Ipadagdag sa Kahera bago ang unang bayad ng tindahan.'] },
+    ],
+  },
+  {
+    id: 'agent-track',
+    topic: 'agent',
+    mins: 1,
+    noTour: true,
+    who: AGENT,
+    en: ['See your stores', 'Which stores are yours, their plan, and what each one earned you.'],
+    tl: ['Tingnan ang mga tindahan mo', 'Alin ang mga tindahan mo, ang plan nila, at magkano ang kinita mo sa bawat isa.'],
+    steps: [
+      { art: 'agcard', hl: 'card', en: ['Sign in with your email', 'Sign in to Kahera with the email you gave Kahera. Your agent card shows your stores, what you earned, and what is ready to withdraw.'], tl: ['Mag-sign in gamit ang email mo', 'Mag-sign in sa Kahera gamit ang email na ibinigay mo sa Kahera. Makikita sa agent card mo ang mga tindahan mo, ang kinita mo, at ang puwede nang i-withdraw.'] },
+      { art: 'agstores', hl: 'plan', en: ['Monthly, Yearly or Free trial', 'Tap See my stores and payouts. Each store shows its plan and until when it is paid, or how many trial days are left.'], tl: ['Monthly, Yearly o Free trial', 'Pindutin ang See my stores and payouts. Makikita sa bawat tindahan ang plan nito at hanggang kailan bayad, o ilang araw pa ang trial.'] },
+      { art: 'agstores', hl: 'trial', en: ['Follow up on trials', 'A store on a trial has not paid yet. Visit before the trial ends and help them pick a plan.'], tl: ['Balikan ang naka-trial', 'Hindi pa nagbabayad ang tindahang naka-trial. Bisitahin sila bago matapos ang trial at tulungang pumili ng plan.'] },
+      { art: 'agstores', hl: 'earned', en: ['What each store earned you', 'On the right: how much you earned from each store, and how much of it is not paid out yet.'], tl: ['Kinita mo sa bawat tindahan', 'Sa kanan: magkano ang kinita mo sa bawat tindahan, at magkano pa ang hindi naibibigay.'] },
+    ],
+  },
+  {
+    id: 'agent-withdraw',
+    topic: 'agent',
+    mins: 1,
+    noTour: true,
+    who: AGENT,
+    en: ['Withdraw your earnings', 'Ask for your money any time; it reaches your GCash in 24 to 48 hours.'],
+    tl: ['I-withdraw ang kinita mo', 'Hingin ang pera mo kahit kailan; darating ito sa GCash mo sa loob ng 24 hanggang 48 oras.'],
+    steps: [
+      { art: 'agcard', hl: 'withdraw', en: ['Tap Withdraw', 'When you have money ready, tap Withdraw to GCash. You can ask any time; there is no minimum.'], tl: ['Pindutin ang Withdraw', 'Kapag may puwede nang i-withdraw, pindutin ang Withdraw to GCash. Puwede kahit kailan; walang minimum.'] },
+      { art: 'agcard', hl: 'sent', en: ['Kahera sends it', 'Kahera sends it to your GCash within 24 to 48 hours, often sooner. Your card shows the deadline. One request at a time.'], tl: ['Ipapadala ng Kahera', 'Ipapadala ng Kahera sa GCash mo sa loob ng 24 hanggang 48 oras, madalas mas maaga. Makikita sa card mo ang deadline. Isang request lang bawat pagkakataon.'] },
+      { art: 'agstores', hl: 'payouts', en: ['Check your payouts', 'Every payout shows under Payouts with its GCash reference number, so you can match it with your GCash history.'], tl: ['Tingnan ang mga payout', 'Makikita ang bawat payout sa Payouts kasama ang GCash reference number, para maitugma mo sa GCash history mo.'] },
+      { art: 'agcard', hl: 'card', en: ['Changed your GCash number?', 'Tell Kahera your new GCash number before you withdraw, so the money goes to the right account.'], tl: ['Nagpalit ng GCash number?', 'Sabihin sa Kahera ang bago mong GCash number bago mag-withdraw, para mapunta ang pera sa tamang account.'] },
+    ],
+  },
 ];
 
 export const FAQ = [
@@ -277,6 +341,15 @@ export const FAQ = [
   { en: ['Why can\'t my cashier see costs or the Dashboard?', 'To protect your tubo. Cashiers only sell. Make them a Manager in Settings → People if they need more.'], tl: ['Bakit hindi makita ng kahera ang puhunan o Dashboard?', 'Para protektado ang tubo mo. Pagbebenta lang ang kahera. Gawin silang Manager sa Settings → People kung kailangan.'] },
   { en: ['Do I need to buy a printer?', 'No. Kahera works without a printer. Every sale is saved, and you can open any of them from Dashboard → Recent sales.'], tl: ['Kailangan ko bang bumili ng printer?', 'Hindi. Gumagana ang Kahera kahit walang printer. Naka-save ang bawat benta at mabubuksan sa Dashboard → Recent sales.'] },
   { en: ['How do I try Kahera before registering?', 'Open Kahera and tap the demo store. It is saved only on that phone, so register when you are ready to use it for real.'], tl: ['Paano subukan bago mag-register?', 'Buksan ang Kahera at pindutin ang demo store. Sa phone lang na iyon naka-save, kaya mag-register kapag gagamitin na talaga.'] },
+];
+
+// Questions on the agent guide (agent-guide.html).
+export const AGENT_FAQ = [
+  { en: ['Do I earn from a store that is still on its free trial?', 'Not yet. You earn when the store pays for its first plan: ₱100 for Monthly or ₱996 for Yearly. Visit before the trial ends and help them choose.'], tl: ['Kikita ba ako sa tindahang naka-free trial pa?', 'Hindi pa. Kikita ka kapag nagbayad na ang tindahan ng unang plan: ₱100 sa Monthly o ₱996 sa Yearly. Bisitahin sila bago matapos ang trial at tulungang pumili.'] },
+  { en: ['What if the owner forgot to put my code?', 'Tell Kahera the store code (KH-…) before the store\'s first payment, and Kahera adds your code to it. After the first payment it can no longer be changed.'], tl: ['Paano kung nakalimutan ng may-ari ang code ko?', 'Sabihin sa Kahera ang store code (KH-…) bago ang unang bayad ng tindahan, at idadagdag ng Kahera ang code mo. Pagkatapos ng unang bayad, hindi na ito mababago.'] },
+  { en: ['When can I withdraw, and is there a minimum?', 'Any time you have money ready, with no minimum. Kahera sends it to your GCash within 24 to 48 hours. You can have one request open at a time.'], tl: ['Kailan ako puwedeng mag-withdraw, at may minimum ba?', 'Kahit kailan basta may puwede nang i-withdraw, walang minimum. Ipapadala ng Kahera sa GCash mo sa loob ng 24 hanggang 48 oras. Isang request lang bawat pagkakataon.'] },
+  { en: ['How do stores pay Kahera?', 'Owners pay in the app with GCash or BPI by scanning Kahera\'s QR. Kahera checks the payment, and your commission appears once it is approved.'], tl: ['Paano nagbabayad ang tindahan sa Kahera?', 'Nagbabayad ang may-ari sa app gamit ang GCash o BPI sa pag-scan ng QR ng Kahera. Susuriin ito ng Kahera, at lalabas ang komisyon mo kapag na-approve na.'] },
+  { en: ['Can I also use Kahera for my own store?', 'Yes. Sign in with the same email and register a store. Your agent card and your store show on the same page.'], tl: ['Puwede ko rin bang gamitin ang Kahera sa sarili kong tindahan?', 'Oo. Mag-sign in gamit ang parehong email at mag-register ng tindahan. Makikita sa iisang page ang agent card at ang tindahan mo.'] },
 ];
 
 export const pick = (lang, x) => (x && (x[lang] || x.en)) || ['', ''];

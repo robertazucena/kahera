@@ -1,4 +1,4 @@
-// Plan payment by GCash or Maya (Kahera's QR codes in the pay window), in a real browser against staging: the owner sends a
+// Plan payment by GCash or BPI (Kahera's QR codes in the pay window), in a real browser against staging: the owner sends a
 // reference number, a Kahera admin rejects it with a reason, the owner sees the
 // reason and sends again, the admin approves and the plan is extended. Also the
 // pay window in Tagalog on a 375px phone.
@@ -48,8 +48,8 @@ const owner = { email: `e2eb-${run}@example.com`, password: `Billing${run}9x` };
 const boss = { email: `e2ea-${run}@example.com`, password: `Admin${run}9x` };
 // Unique 13-digit GCash-style reference numbers for this run.
 const ref1 = String(Date.now()).slice(-13).padStart(13, '7');
-// Maya receipts use letters and digits.
-const ref2 = ('MY7' + Date.now().toString(36).toUpperCase()).slice(0, 12);
+// BPI/InstaPay receipts may use letters and digits.
+const ref2 = ('BP7' + Date.now().toString(36).toUpperCase()).slice(0, 12);
 let storeId, browser;
 const users = [];
 try {
@@ -109,12 +109,13 @@ try {
   check(await O.p.locator('#modal .kqrc-big.kqrc-gcash img').count() === 1, 'tapping the QR opens it full size');
   await O.p.locator('#modal [data-act="billBack"]').click();
   check(await O.p.locator('#pay-ref').count() === 1, 'Back to payment returns to the pay window');
-  await O.p.locator('#modal [data-act="billWallet"][data-v="maya"]').click();
+  check(await O.p.locator('#modal [data-act="billWallet"][data-v="maya"]').count() === 0, 'Maya is no longer offered');
+  await O.p.locator('#modal [data-act="billWallet"][data-v="bpi"]').click();
   const mm = await O.p.locator('#modal').innerText();
-  check(await O.p.locator('#modal .kbillqr.kqrc-maya img[src="/billing/maya-qr.png"]').count() === 1 && mm.includes('Maya number') && mm.includes('Maya receipt'), 'switching to Maya shows the Maya QR, number and receipt label');
+  check(await O.p.locator('#modal .kbillqr.kqrc-bpi img[src="/billing/bpi-qr.png"]').count() === 1 && mm.includes('any bank app') && !mm.includes('BPI number') && mm.includes('BPI receipt'), 'switching to BPI shows the BPI QR and receipt label, no number');
   await O.p.fill('#pay-ref', 'ABCDEFGH');
   await O.p.locator('#paybtn').click();
-  check((await O.p.locator('#err').innerText()).includes('Maya receipt'), 'a Maya reference without digits is refused');
+  check((await O.p.locator('#err').innerText()).includes('BPI receipt'), 'a BPI reference without digits is refused');
   await O.p.locator('#modal [data-act="billWallet"][data-v="gcash"]').click();
   await O.p.fill('#pay-ref', '');
   check(m1.includes('₱249.00'), 'monthly amount ₱249.00');
@@ -154,25 +155,25 @@ try {
   check(s4.includes("Your last payment wasn't approved") && s4.includes('No GCash payment with this reference number'), 'reason shown in Settings');
   await O.p.locator('main [data-act="renew"]').click();
   check((await O.p.locator('#modal').innerText()).includes('No GCash payment'), 'reason shown in the pay window too');
-  await O.p.locator('#modal [data-act="billWallet"][data-v="maya"]').click();
+  await O.p.locator('#modal [data-act="billWallet"][data-v="bpi"]').click();
   await O.p.fill('#pay-ref', ref2.toLowerCase().replace(/(.{4})/g, '$1 '));
   await O.p.locator('#paybtn').click();
-  check(await toast(O.p, 'Payment sent for checking.'), 'second payment sent, this time by Maya');
+  check(await toast(O.p, 'Payment sent for checking.'), 'second payment sent, this time by BPI');
 
   console.log('\n5. Admin approves');
-  await B.p.locator('[data-act="adPayRefresh"]').click();
+  await B.p.locator('[data-act="adPayRefresh"]').first().click();
   await waitFor(async () => (await B.p.locator('.admin-main').innerText()).includes(ref2), 20000);
-  check(await B.p.locator('.admin-main tr:has-text("' + ref2 + '") .kwal-maya').count() === 1, 'admin list marks it Paid with Maya');
+  check(await B.p.locator('.admin-main tr:has-text("' + ref2 + '") .kwal-bpi').count() === 1, 'admin list marks it Paid with BPI');
   await B.p.locator(`[data-act="adPay"]`).first().click();
-  check((await B.p.locator('#modal').innerText()).includes("Open Kahera's Maya"), 'check window says to open Maya');
-  await B.p.screenshot({ path: OUT + 'billing-admin-maya.png' });
+  check((await B.p.locator('#modal').innerText()).includes("Open Kahera's BPI"), 'check window says to open BPI');
+  await B.p.screenshot({ path: OUT + 'billing-admin-bpi.png' });
   await B.p.locator('#payok').click();
   check(await toast(B.p, 'extended to'), 'toast: extended');
   const after = await sub();
   const days = Math.round((Date.parse(after.current_period_end) - trialEnd) / 864e5);
   check(after.plan_id === 'monthly' && days === 30, `plan monthly, extended 30 days from the trial end (${days})`);
   const pays = (await admin.from('payment_transactions').select('status, provider_payment_id, method').eq('store_id', storeId)).data;
-  check(pays.some((x) => x.provider_payment_id === ref1 && x.method === 'gcash') && pays.some((x) => x.provider_payment_id === ref2 && x.method === 'maya'), 'payments recorded as GCash and Maya');
+  check(pays.some((x) => x.provider_payment_id === ref1 && x.method === 'gcash') && pays.some((x) => x.provider_payment_id === ref2 && x.method === 'bpi'), 'payments recorded as GCash and BPI');
   check(pays.length === 2 && pays.some((x) => x.status === 'failed' && x.provider_payment_id === ref1) && pays.some((x) => x.status === 'paid' && x.provider_payment_id === ref2), 'one rejected, one paid');
 
   console.log('\n6. Owner sees the plan extended');
@@ -193,9 +194,9 @@ try {
   const over = await T.p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check(over <= 1, `no sideways scroll on a 375px phone (${over}px)`);
   await T.p.screenshot({ path: OUT + 'billing-phone.png' });
-  await T.p.locator('#modal [data-act="billWallet"][data-v="maya"]').click();
+  await T.p.locator('#modal [data-act="billWallet"][data-v="bpi"]').click();
   await T.p.locator('#modal .kbillqr img').scrollIntoViewIfNeeded();
-  await T.p.screenshot({ path: OUT + 'billing-phone-maya.png' });
+  await T.p.screenshot({ path: OUT + 'billing-phone-bpi.png' });
   await B.p.screenshot({ path: OUT + 'billing-admin.png', fullPage: true });
 } catch (e) {
   failures++;

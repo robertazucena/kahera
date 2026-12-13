@@ -54,6 +54,12 @@ const MESSAGES = {
   reference_used: 'That reference number was already used. Check your receipt.',
   reason_required: 'Say why the payment is rejected. The owner will see it.',
   already_reviewed: 'This payment was already checked.',
+  bad_ref_code: 'That agent or referral code doesn\'t exist. Check it, or leave the box empty.',
+  own_ref_code: 'You can\'t use the code of your own store.',
+  agent_name_required: 'Enter the agent\'s name.',
+  nothing_owed: 'This agent has nothing to be paid yet.',
+  already_earned: 'A commission or free month was already given for this store, so its code can\'t change.',
+  store_not_found: 'Store not found.',
 };
 
 export class CloudError extends Error {
@@ -230,6 +236,7 @@ export function toAppStore(x, extra = {}) {
         }
       : null,
     role: x.role || null,
+    referral: x.referral ? { code: x.referral.code || '', name: x.referral.name || '', kind: x.referral.kind || '', source: x.referral.source || '' } : null,
     settings: set,
     avOff: set.logo_style === 'initials',
     avGv: set.logo_variant || 0,
@@ -244,6 +251,8 @@ export const stores = {
     return (await rpc('my_stores')).map((x) => toAppStore(x));
   },
   create: (p) => rpc('create_store', { p }),
+  /** The store's referral code (its store code) and how many stores joined with it. Owners only. */
+  referrals: (storeId) => rpc('my_referrals', { p_store_id: storeId }),
   /** Owner-editable profile columns (the DB grants exactly these). */
   async updateProfile(storeId, s) {
     const phone = String(s.phone || '').replace(/\D/g, '').replace(/^63/, '').replace(/^0/, '');
@@ -326,7 +335,7 @@ export const admin = {
     rpc('admin_record_manual_payment', {
       p_store_id: storeId, p_plan_id: plan, p_method: method, p_reference: reference || null,
     }),
-  /** GCash payments owners sent for checking, oldest first. */
+  /** GCash/BPI payments owners sent for checking, oldest first. */
   async pending() {
     return (await rpc('admin_pending_payments')).map((p) => ({
       id: p.id,
@@ -344,23 +353,127 @@ export const admin = {
   },
   review: (paymentId, approve, note) =>
     rpc('admin_review_manual_payment', { p_payment_id: paymentId, p_approve: approve, p_note: note || null }),
+  /** Sales agents with their stores and commissions (amounts in pesos). */
+  async agents() {
+    return (await rpc('admin_agents')).map((a) => ({
+      id: a.id,
+      code: a.code,
+      name: a.name,
+      phone: a.phone || '',
+      payout: a.payout_number || '',
+      note: a.note || '',
+      active: a.active,
+      earned: Number(a.earned_centavos) / 100,
+      owed: Number(a.owed_centavos) / 100,
+      lastPayout: a.last_payout
+        ? { amt: Number(a.last_payout.amount_centavos) / 100, ref: a.last_payout.reference || '', ts: Date.parse(a.last_payout.paid_at) }
+        : null,
+      stores: (a.stores || []).map(agentStoreFields),
+      email: a.email || '',
+      paidOut: Number(a.paid_out_centavos || 0) / 100,
+      withdrawal: agentWithdrawal(a.withdrawal),
+    }));
+  },
+  /** Create (no id) or update an agent. */
+  saveAgent: (a) =>
+    rpc('admin_save_agent', {
+      p: { id: a.id || null, name: a.name, phone: a.phone || null, email: a.email || null, payout_number: a.payout || null, note: a.note || null, active: a.active ?? null },
+    }),
+  /** Marks everything the agent is owed as paid (one GCash transfer). */
+  payAgent: (agentId, reference) => rpc('admin_pay_agent', { p_agent_id: agentId, p_reference: reference || null }),
+  /** Set or fix a store's agent/referral code ('' removes it). */
+  setReferral: (storeId, code) => rpc('admin_set_store_referral', { p_store_id: storeId, p_code: code || '' }),
 };
 
-// ---------------------------------------------------------------- plan billing (manual GCash until PayMongo)
+// ---------------------------------------------------------------- sales agents (their own page)
+
+/** One of an agent's stores (amounts in pesos), as admin_agents and my_agent return it. */
+function agentStoreFields(x) {
+  return {
+    id: x.id,
+    name: x.name,
+    code: x.code,
+    city: x.city || '',
+    createdAt: Date.parse(x.created_at),
+    paidCount: Number(x.paid_count),
+    earned: Number(x.earned_centavos) / 100,
+    owed: Number(x.owed_centavos || 0) / 100,
+    plan: x.plan_id,
+    status: x.status || '',
+    expires: x.current_period_end ? Date.parse(x.current_period_end) : null,
+  };
+}
+const agentWithdrawal = (w) => (w ? { id: w.id, amt: Number(w.amount_centavos) / 100, ts: Date.parse(w.requested_at) } : null);
+
+export const agent = {
+  /** The signed-in user's agent record (null if they are not an agent). */
+  async mine() {
+    const a = await rpc('my_agent');
+    if (!a) return null;
+    return {
+      id: a.id,
+      code: a.code,
+      name: a.name,
+      payout: a.payout_number || '',
+      active: a.active,
+      earned: Number(a.earned_centavos) / 100,
+      owed: Number(a.owed_centavos) / 100,
+      paidOut: Number(a.paid_out_centavos) / 100,
+      withdrawal: agentWithdrawal(a.withdrawal),
+      payouts: (a.payouts || []).map((p) => ({ amt: Number(p.amount_centavos) / 100, ref: p.reference || '', ts: Date.parse(p.paid_at) })),
+      stores: (a.stores || []).map(agentStoreFields),
+    };
+  },
+  /** Ask Kahera to send everything owed now. */
+  withdraw: () => rpc('agent_request_withdrawal'),
+};
+
+// ---------------------------------------------------------------- referral links (kahera.co/?ref=AG-XXXX&src=flyer)
+
+const REF_KEY = 'kahera:ref';
+/** Keeps ?ref= and ?src= from the link the visitor came in on, for sign-up later (30 days). */
+export function captureReferral() {
+  try {
+    const q = new URLSearchParams(location.search);
+    const ref = (q.get('ref') || '').trim().slice(0, 20);
+    const src = (q.get('src') || '').trim().slice(0, 40);
+    if (ref || src) {
+      const old = savedReferral();
+      localStorage.setItem(REF_KEY, JSON.stringify({ ref: ref || old.ref, src: src || old.src, ts: Date.now() }));
+    }
+  } catch {}
+}
+/** { ref, src } saved from a link, or empty strings. */
+export function savedReferral() {
+  try {
+    const v = JSON.parse(localStorage.getItem(REF_KEY) || 'null');
+    if (v && Date.now() - v.ts < 30 * 864e5) return { ref: v.ref || '', src: v.src || '' };
+  } catch {}
+  return { ref: '', src: '' };
+}
+export function clearReferral() {
+  try {
+    localStorage.removeItem(REF_KEY);
+  } catch {}
+}
+captureReferral();
+
+// ---------------------------------------------------------------- plan billing (GCash or BPI, checked by hand until PayMongo)
 
 // Where owners send plan payments (the user's own wallets). qr: an image in
 // public/billing/ (served at /billing/...), or null until one is added. A wallet
 // with placeholder: true is not offered to owners.
 export const BILLING_GCASH = { name: 'Robert Jr Azucena', number: '0960 880 1181', placeholder: false, qr: '/billing/gcash-qr.png' };
-export const BILLING_MAYA = { name: 'Robert Jr Azucena', number: '0960 880 1181', placeholder: false, qr: '/billing/maya-qr.png' };
-export const BILLING_WALLETS = { gcash: BILLING_GCASH, maya: BILLING_MAYA };
+// BPI: Kahera's BPI InstaPay QR (any bank or e-wallet app can scan it). No account number shown.
+export const BILLING_BPI = { name: 'Robert Jr Azucena', number: null, placeholder: false, qr: '/billing/bpi-qr.png' };
+export const BILLING_WALLETS = { gcash: BILLING_GCASH, bpi: BILLING_BPI };
 
 export const billing = {
   submit: (storeId, plan, reference, method = 'gcash') =>
     rpc('submit_manual_payment', { p_store_id: storeId, p_plan_id: plan, p_reference: reference, p_method: method }),
 };
 
-// ---------------------------------------------------------------- GCash / Maya QR (store-photos/<store>/qr-<method>-<time>.jpg)
+// ---------------------------------------------------------------- GCash / BPI QR (store-photos/<store>/qr-<method>-<time>.jpg)
 
 export const payQr = {
   async list(storeId) {

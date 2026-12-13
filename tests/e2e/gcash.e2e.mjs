@@ -1,4 +1,4 @@
-// GCash / Maya at the counter, in a real browser against staging: upload the
+// GCash / BPI at the counter, in a real browser against staging: upload the
 // store's QR, sell with GCash + reference no., see it on the dashboard and on a
 // second phone, in English and Tagalog. Throwaway account + store, deleted at the end.
 //
@@ -84,14 +84,14 @@ try {
   await A.p.locator('[data-act="sample"]:visible').first().click();
   await synced(A.p);
   await A.p.locator('.side .nav [data-act="tab"][data-t="settings"]').click();
-  check(await A.p.locator('text=GCash and Maya').count() > 0, 'Settings has a "GCash and Maya" section');
+  check(await A.p.locator('text=GCash and BPI').count() > 0, 'Settings has a "GCash and BPI" section');
   await A.p.locator('input[data-qr="gcash"]').setInputFiles({ name: 'gcash.png', mimeType: 'image/png', buffer: await qrPng(A.p) });
   const up = await waitFor(() => A.p.locator('.kqr img[alt="GCash QR"]').count(), 20000);
   check(!!up, 'GCash QR shows in Settings');
   const { data: files } = await api.storage.from('store-photos').list(storeId, { search: 'qr-' });
   check((files || []).some((f) => f.name.startsWith('qr-gcash-')), 'QR uploaded to the store\'s storage folder');
-  const [bg, bm] = [await A.p.locator('.kqrc-gcash').boundingBox(), await A.p.locator('.kqrc-maya').boundingBox()];
-  check(bg && bm && Math.abs(bg.y - bm.y) < 2 && bm.x > bg.x, 'GCash and Maya cards sit side by side');
+  const [bg, bm] = [await A.p.locator('.kqrc-gcash').boundingBox(), await A.p.locator('.kqrc-bpi').boundingBox()];
+  check(bg && bm && Math.abs(bg.y - bm.y) < 2 && bm.x > bg.x, 'GCash and BPI cards sit side by side');
   await A.p.locator('.panel:has(.kqrs)').screenshot({ path: OUT + 'qr-settings.png' });
   await A.p.locator('[data-act="qrView"][data-m="gcash"]').click();
   check(await A.p.locator('#modal .kqrc-gcash img[alt="GCash QR"]').count() === 1, 'tapping the GCash QR opens it full size');
@@ -99,7 +99,7 @@ try {
   await A.p.screenshot({ path: OUT + 'qr-enlarged.png' });
   await A.p.locator('#modal .btn.primary[data-act="closeModal"]').click();
   await A.p.setViewportSize({ width: 390, height: 844 });
-  const [pg, pm] = [await A.p.locator('.kqrc-gcash').boundingBox(), await A.p.locator('.kqrc-maya').boundingBox()];
+  const [pg, pm] = [await A.p.locator('.kqrc-gcash').boundingBox(), await A.p.locator('.kqrc-bpi').boundingBox()];
   check(pg && pm && Math.abs(pg.y - pm.y) < 2, 'still side by side on a phone-sized screen');
   await A.p.locator('.panel:has(.kqrs)').screenshot({ path: OUT + 'qr-settings-phone.png' });
   await A.p.setViewportSize({ width: 1280, height: 900 });
@@ -179,5 +179,5 @@ try {
     console.log('  ✔ test store and account deleted');
   } catch (e) { failures++; console.log('  ✖ cleanup:', e.message); }
 }
-console.log(failures ? `\n✖ ${failures} problem(s)` : '\n✔ GCash/Maya browser test passed');
+console.log(failures ? `\n✖ ${failures} problem(s)` : '\n✔ GCash/BPI browser test passed');
 process.exit(failures ? 1 : 0);

@@ -105,3 +105,14 @@ test('admin-recorded payments do not show as a request', async () => {
   assert.equal(mine.payment_request, null);
   assert.equal(mine.payments.length, 1);
 });
+
+test('plan payments: GCash or BPI; Maya is no longer offered', async () => {
+  const C = await setupStore(db, { name: 'Store C' });
+  await rejects(db.rpc(C.owner, 'submit_manual_payment', C.store.id, 'monthly', 'MAYA123456', 'maya'), /bad_method/);
+  await rejects(db.rpc(C.owner, 'submit_manual_payment', C.store.id, 'monthly', 'ABCDEFGH', 'bpi'), /bad_reference/);
+  const tx = await db.rpc(C.owner, 'submit_manual_payment', C.store.id, 'monthly', ' bpi-2024 1234 56 ', 'bpi');
+  assert.equal(tx.method, 'bpi');
+  assert.equal(tx.provider_payment_id, 'BPI2024123456');
+  const [p] = (await db.rpc(admin, 'admin_pending_payments')).filter((x) => x.id === tx.id);
+  assert.equal(p.method, 'bpi');
+});

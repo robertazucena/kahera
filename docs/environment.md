@@ -95,10 +95,13 @@ supabase secrets set --project-ref <ref> PAYMONGO_SECRET_KEY=... PAYMONGO_WEBHOO
 - [ ] Migrations pushed to staging; sign up, create a store and record a sale through the API on staging.
 - [ ] Run the two-connection sync test against staging (see Known limitations in database.md).
 - [ ] Nightly backup running for production (see Backups below). Free. Supabase Pro (about US$25/month; check supabase.com/pricing) adds its own 7 days of daily backups and stops the free plan's pausing after a week without activity. It's an owner decision for when paying stores arrive. Point-in-time recovery is a separate, more expensive add-on that Kahera doesn't need.
-- [ ] Production auth emails use a custom SMTP sender (Supabase's built-in sender is rate-limited).
+- [x] Production auth emails use a custom SMTP sender (Supabase's built-in sender is rate-limited).
   Staging (2026-12-12): Gmail SMTP (smtp.gmail.com:587, a Google app password named "Kahera Supabase",
   sender name Kahera) and the three code templates from `supabase/templates/` pasted into Auth > Emails > Templates.
-  Production: same settings and templates. Move to Resend once Kahera has its own domain.
+  Production (2026-12-13): Resend, sending from no-reply@kahera.co (Resend account tobyazucena@gmail.com,
+  domain kahera.co verified, region Tokyo; DNS records rsend/send CNAMEs, resend._domainkey and _dmarc TXT in Cloudflare).
+  SMTP smtp.resend.com:465, username `resend`, password = a sending-only Resend API key. Same templates.
+  Resend's free plan allows 100 emails a day and 3,000 a month; its paid plan starts at about US$20/month if stores outgrow that.
 
 ## Backups
 

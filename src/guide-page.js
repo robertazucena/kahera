@@ -1,7 +1,14 @@
 // Public, shareable Kahera guide (guide.html). Same content as the in-app
 // Help tab; each step lights up part of a drawn phone screen.
 import './guide-page.css';
-import { TOPICS, GUIDES, FAQ, pick } from './guide-content.js';
+import { TOPICS as ALL_TOPICS, GUIDES as ALL_GUIDES, FAQ as OWNER_FAQ, AGENT_FAQ, pick } from './guide-content.js';
+
+// Two pages share this code: guide.html (owners and staff) and agent-guide.html
+// (Kahera's sales agents). Each shows only its own lessons and questions.
+const AGENT_PAGE = document.body.dataset.audience === 'agent';
+const TOPICS = ALL_TOPICS.filter((tp) => (tp.id === 'agent') === AGENT_PAGE);
+const GUIDES = ALL_GUIDES.filter((g) => (g.topic === 'agent') === AGENT_PAGE);
+const FAQ = AGENT_PAGE ? AGENT_FAQ : OWNER_FAQ;
 import { doneSet, markDone, HAND } from './guide.js';
 import { startUpdates } from './update-bar.js';
 
@@ -40,7 +47,7 @@ const P = {
   mail: '<path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/>',
 };
 const ico = (n, s = 18) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
-const TOPIC_ICO = { start: 'store', sell: 'sell', utang: 'users', money: 'wallet', settings: 'gear' };
+const TOPIC_ICO = { start: 'store', sell: 'sell', utang: 'users', money: 'wallet', settings: 'gear', agent: 'users' };
 
 // ---------------------------------------------------------------- Phone mock screens
 // Each returns inner HTML; data-hl marks the parts a step can light up.
@@ -49,7 +56,7 @@ const tile = (n, p, c) => `<div class="m-tile"><i style="background:${c}"></i><b
 const row = (a, b, extra = '') => `<div class="m-row ${extra}"><span>${a}</span><span>${b}</span></div>`;
 const btn = (t, hl, cls = '') => `<div class="m-btn ${cls}" ${hl ? `data-hl="${hl}"` : ''}>${t}</div>`;
 const field = (lbl, val, hl) => `<div class="m-field" ${hl ? `data-hl="${hl}"` : ''}><small>${lbl}</small><div>${val}</div></div>`;
-const seg = (on, hl = 'method') => `<div class="m-seg" data-hl="${hl}">${['Cash', 'GCash', 'Maya', 'Utang'].map((x) => `<span class="${x === on ? 'on' : ''}">${x}</span>`).join('')}</div>`;
+const seg = (on, hl = 'method') => `<div class="m-seg" data-hl="${hl}">${['Cash', 'GCash', 'BPI', 'Utang'].map((x) => `<span class="${x === on ? 'on' : ''}">${x}</span>`).join('')}</div>`;
 
 const ART = {
   nav: () => `<div class="m-title"><b>Sell</b></div>
@@ -128,7 +135,7 @@ const ART = {
     <div class="m-sukli" data-hl="close"><span>Exact</span><b>${ico('check', 14)}</b></div>`,
   settings: () => `<div class="m-title" data-hl="tab"><b>Settings</b></div>
     <div class="m-sec" data-hl="details"><div class="m-sh"><b>Store details</b></div>${field('Store name', 'Tindahan ni Aling Nena')}${field('Mobile number', '0917 555 0123')}</div>
-    <div class="m-sec" data-hl="qr"><div class="m-sh"><b>GCash and Maya</b></div><div class="m-2"><div class="m-qr sm">${ico('qr', 22)}</div><div class="m-qr sm">${ico('qr', 22)}</div></div></div>
+    <div class="m-sec" data-hl="qr"><div class="m-sh"><b>GCash and BPI</b></div><div class="m-2"><div class="m-qr sm">${ico('qr', 22)}</div><div class="m-qr sm">${ico('qr', 22)}</div></div></div>
     <div class="m-sec" data-hl="receipts"><div class="m-sh"><b>Receipts and products</b></div>${field('Receipt footer', 'Salamat po! Balik po kayo.')}</div>`,
   team: () => `<div class="m-title"><b>People</b></div>
     ${field('Invite by email', 'ana@email.com', 'email')}
@@ -146,6 +153,27 @@ const ART = {
     <div class="m-code" data-hl="code"><span>4</span><span>8</span><span>1</span><span>0</span><span>2</span><span>6</span></div>
     ${field('Store name', 'Tindahan ni Aling Nena', 'store')}
     <div class="m-sukli" data-hl="done"><span>${T('Add to Home screen', 'Idagdag sa Home screen')}</span><b>${ico('plus', 14)}</b></div>`,
+  // Agent screens (the agent's page after signing in, and the sign-up they help with).
+  aglink: () => `<div class="m-title"><b>Kahera agent</b><small>Maria Santos</small></div>
+    <div class="m-big" data-hl="code"><small>${T('Your agent code', 'Ang agent code mo')}</small><b>AG-7KQ2</b></div>
+    <div class="m-sec" data-hl="link"><div class="m-sh"><b>${T('Your sign-up link', 'Ang sign-up link mo')}</b></div><div class="m-2"><div class="m-qr sm">${ico('qr', 22)}</div><div class="m-field"><small>Link</small><div>kahera.co/?ref=AG-7KQ2</div></div></div></div>`,
+  agearn: () => `<div class="m-title"><b>${T('What you earn per store', 'Kita mo kada tindahan')}</b></div>
+    <div class="m-sec" data-hl="first"><div class="m-sh"><b>${T('First payment', 'Unang bayad')}</b></div>${row('Monthly', peso(100))}${row('Yearly', peso(996))}</div>
+    <div class="m-sec" data-hl="rate20"><div class="m-sh"><b>${T('Through year 2 · 20%', 'Hanggang ika-2 taon · 20%')}</b></div>${row('Monthly', peso('49.80') + T('/mo', '/buwan'))}${row('Yearly', peso(498))}</div>
+    <div class="m-sec" data-hl="rate10"><div class="m-sh"><b>${T('Year 3 on · 10%', 'Mula ika-3 taon · 10%')}</b></div>${row('Monthly', peso('24.90') + T('/mo', '/buwan'))}${row('Yearly', peso(249))}</div>
+    <div class="m-warn" data-hl="trial">${T('Free trial: ₱0 until they pay', 'Free trial: ₱0 hangga\'t hindi nagbabayad')}</div>`,
+  agsignup: () => `<ol class="m-steps"><li data-hl="account">Account</li><li data-hl="account">Verify email</li><li data-hl="code">Store details</li><li data-hl="done">Done</li></ol>
+    ${field('Email', 'rosa@email.com', 'account')}
+    ${field('Store name', 'Tindahan ni Aling Rosa', 'code')}
+    ${field('Agent or referral code', 'AG-7KQ2', 'code')}
+    <div class="m-sukli" data-hl="done"><span>${T('Your store is ready', 'Handa na ang tindahan mo')}</span><b>${ico('check', 14)}</b></div>`,
+  agcard: () => `<div class="m-title"><b>${T('Your stores', 'Mga tindahan mo')}</b><small>maria@email.com</small></div>
+    <div class="m-sec" data-hl="card"><div class="m-sh"><b>Kahera agent · AG-7KQ2</b></div>${row(T('Your stores', 'Mga tindahan mo'), '4 (3 paying)')}${row(T('Earned in all', 'Kabuuang kita'), peso('1,196'))}<div class="m-total"><span>${T('Ready to withdraw', 'Puwedeng i-withdraw')}</span><b>${peso('1,096')}</b></div></div>
+    ${btn(T('Withdraw ₱1,096 to GCash', 'I-withdraw ang ₱1,096 sa GCash'), 'withdraw', 'pri')}
+    <div class="m-warn" data-hl="sent">${T('Sent by Dec 15, 11:50 PM', 'Ipapadala bago Dec 15, 11:50 PM')}</div>`,
+  agstores: () => `<div class="m-title"><b>${T('Your stores', 'Mga tindahan mo')}</b><small>4</small></div>
+    <div class="m-list"><div class="m-li"><b>Ate Liza</b><small data-hl="trial">Free trial · 14 days left</small></div><div class="m-li"><b>Kuya Jun</b><small data-hl="plan">Yearly · until Dec 2027</small><small data-hl="earned">${peso(996)}</small></div><div class="m-li"><b>Lola Cora</b><small data-hl="plan">Monthly · until Jan 26</small><small data-hl="earned">${peso(100)}</small></div></div>
+    <div class="m-sec" data-hl="payouts"><div class="m-sh"><b>Payouts</b></div>${row(peso('1,096') + ' · Dec 14', 'ref 9005…567')}</div>`,
   sync: () => `<div class="m-title"><b>Sell</b><span class="m-pill warn" data-hl="offline">${ico('off', 11)}Offline</span></div>
     <div class="m-tiles">${tile('Pancit Canton', 18, '#F3C75B')}${tile('Coke Mismo', 20, '#E06B5A')}</div>
     <div class="m-sec" data-hl="offline">${row('Saved on this phone', '3 sales')}</div>
@@ -157,14 +185,15 @@ const NAV = [['sell', 'Sell', 'Benta', 'sell'], ['products', 'Products', 'Panind
 const MORE_TABS = { restock: ['Restock', 'Restock', 'box'], expenses: ['Expenses', 'Gastos', 'wallet'], settings: ['Settings', 'Settings', 'gear'] };
 const ART_TAB = { nav: 'sell', sell: 'sell', pay: 'sell', qr: 'sell', utpick: 'sell', drawer: 'sell', sync: 'sell', products: 'products', form: 'products', utang: 'utang', customer: 'utang', dashboard: 'reports', sale: 'reports', restock: 'restock', expenses: 'expenses', settings: 'settings', team: 'settings', plan: 'settings' };
 const EYEBROW = { products: ['Inventory', 'Imbentaryo'], utang: ['Customers', 'Mamimili'], reports: ['Performance', 'Takbo ng negosyo'], restock: ['Restocking', 'Pagre-restock'], expenses: ['Money out', 'Labas na pera'], settings: ['Account', 'Account'] };
+const AGENT_ART = new Set(['aglink', 'agearn', 'agsignup', 'agcard', 'agstores']);
 function phone(art, hl) {
   const nav = art === 'nav';
   const hlA = (k) => (nav ? `data-hl="${k}"` : '');
-  if (art === 'register') {
+  if (art === 'register' || AGENT_ART.has(art)) {
     // Registration happens on the public pages: Kahera's public header, no tab bar.
     return `<div class="phone" data-on="${hl}" aria-hidden="true"><div class="ph-notch"></div>
     <div class="ph-top ph-pub"><span class="ph-pub-l">${ico('menu', 16)}<i class="ph-logo"></i></span><span class="ph-pub-r">${ico('user', 16)}</span></div>
-    <div class="ph-body">${ART.register()}</div>
+    <div class="ph-body">${ART[art]()}</div>
     <div class="m-hand"><i></i>${HAND}</div>
   </div>`;
   }
@@ -206,7 +235,7 @@ function render() {
   const sb = document.querySelector('.gp-search');
   sb && !sb.closest('.gp-top') && $('.gp-top').insertBefore(sb, $('#gsbtn'));
   document.documentElement.lang = L === 'tl' ? 'fil' : 'en';
-  document.title = T('Kahera Guide: how to use Kahera', 'Gabay sa Kahera: paano gamitin ang Kahera');
+  document.title = AGENT_PAGE ? T('Kahera agent guide', 'Gabay para sa Kahera agent') : T('Kahera Guide: how to use Kahera', 'Gabay sa Kahera: paano gamitin ang Kahera');
   $('#lang').innerHTML = `<span class="${L === 'tl' ? 'on' : ''}">TL</span><span class="${L === 'en' ? 'on' : ''}">EN</span>`;
   $('#lang').setAttribute('aria-label', T('Lumipat sa Tagalog', 'Switch to English'));
   $('#open').innerHTML = `${T('Register store', 'Mag-rehistro')}${ico('arw', 16)}`;
@@ -222,10 +251,15 @@ function render() {
   $('#tocbtn').innerHTML = `${ico('list', 18)}<span>${T('Contents', 'Nilalaman')}</span>`;
   $('#sitemenu').innerHTML = ico('menu', 20);
   $('#sitemenu').setAttribute('aria-label', T('Menu', 'Menu'));
-  $('#gpback').innerHTML = state.gid ? `${ico('back', 16)}${T('All lessons', 'Lahat ng aralin')}` : `<b>${T('Guide', 'Gabay')}</b>`;
+  $('#gpback').innerHTML = state.gid ? `${ico('back', 16)}${T('All lessons', 'Lahat ng aralin')}` : `<b>${AGENT_PAGE ? T('Agent guide', 'Gabay ng agent') : T('Guide', 'Gabay')}</b>`;
+  $('#open').hidden = AGENT_PAGE;
   $('#gpback').classList.toggle('is-title', !state.gid);
   $('.gp-sheet-card').innerHTML = siteSheet();
-  $('#main').innerHTML = `<div class="gp-layout"><aside class="toc" id="toc" aria-label="${T('Table of contents', 'Talaan ng nilalaman')}">${toc()}</aside><div class="toc-scrim" data-toc="close"></div><div class="gp-content">${state.gid ? lesson() : home()}</div></div>`;
+  // The agent guide is 4 lessons: no table of contents, the lessons get the full width.
+  $('#main').innerHTML = AGENT_PAGE
+    ? `<div class="gp-layout gp-solo"><div class="gp-content">${state.gid ? lesson() : home()}</div></div>`
+    : `<div class="gp-layout"><aside class="toc" id="toc" aria-label="${T('Table of contents', 'Talaan ng nilalaman')}">${toc()}</aside><div class="toc-scrim" data-toc="close"></div><div class="gp-content">${state.gid ? lesson() : home()}</div></div>`;
+  $('#tocbtn').hidden = AGENT_PAGE;
   if (state.gid) paintStep(false);
   else {
     const cp = document.querySelector('.cta .phone');
@@ -241,7 +275,7 @@ function placeSearch() {
   if (!slot) return;
   const sb = document.querySelector('.gp-search');
   slot.replaceWith(sb);
-  $('#gs').placeholder = T('Search the guide: utang, sukli, GCash…', 'Hanapin sa gabay: utang, sukli, GCash…');
+  $('#gs').placeholder = AGENT_PAGE ? T('Search: withdraw, code, Yearly…', 'Hanapin: withdraw, code, Yearly…') : T('Search the guide: utang, sukli, GCash…', 'Hanapin sa gabay: utang, sukli, GCash…');
 }
 
 
@@ -306,12 +340,17 @@ function home() {
   const done = doneSet();
   const n = GUIDES.filter((g) => done.has(g.id)).length;
   return `<section class="hero">
-    <p class="eyebrow">${T('Kahera Guide', 'Gabay sa Kahera')}</p>
+    ${AGENT_PAGE ? `<p class="eyebrow">${T('Kahera agent guide', 'Gabay para sa Kahera agent')}</p>
+    <h1>${T('Sign up stores. Earn on every payment.', 'Mag-sign up ng tindahan. Kumita sa bawat bayad.')}</h1>
+    <p class="lede">${T('Four short lessons for Kahera agents: how you earn, signing up a store, tracking your stores, and getting paid to your GCash.', 'Apat na maiikling aralin para sa Kahera agent: paano ka kikita, pag-sign up ng tindahan, pagbabantay sa mga tindahan mo, at pagtanggap ng bayad sa GCash.')}</p>
+    <div class="hero-a">
+      <button class="btn primary lg" data-go="agent-earn">${ico('play', 18)}${T('Start: how agents earn', 'Simulan: paano kumikita ang agent')}</button>
+      <a class="btn ghost lg" style="color:var(--ink)" href="/#signin">${ico('user', 18)}${T('Open my agent page', 'Buksan ang agent page ko')}</a>` : `<p class="eyebrow">${T('Kahera Guide', 'Gabay sa Kahera')}</p>
     <h1>${T('Learn your store system in a few minutes.', 'Matutunan ang Kahera sa ilang minuto lang.')}</h1>
     <p class="lede">${T('Short, step-by-step lessons for owners and cashiers of sari-sari stores. Tap a lesson and follow along on the phone.', 'Maiikling aralin para sa may-ari at kahera ng sari-sari store. Pumili ng aralin at sundan sa phone.')}</p>
     <div class="hero-a">
-      <button class="btn primary lg" data-go="tour">${ico('play', 18)}${T('Start with the quick tour', 'Magsimula sa mabilis na tour')}</button>
-      <button class="hero-search" data-focus-search>${ico('search', 18)}<span>${T('Search the guide: utang, sukli, GCash…', 'Hanapin sa gabay: utang, sukli, GCash…')}</span><kbd>/</kbd></button>
+      <button class="btn primary lg" data-go="tour">${ico('play', 18)}${T('Start with the quick tour', 'Magsimula sa mabilis na tour')}</button>`}
+      ${AGENT_PAGE ? '' : `<button class="hero-search" data-focus-search>${ico('search', 18)}<span>${T('Search the guide: utang, sukli, GCash…', 'Hanapin sa gabay: utang, sukli, GCash…')}</span><kbd>/</kbd></button>`}
     </div>
   </section>
   <nav class="topics" aria-label="${T('Topics', 'Mga paksa')}">${TOPICS.map((tp) => `<a href="#t-${tp.id}">${ico(TOPIC_ICO[tp.id], 16)}${esc(pick(L, tp)[0])}</a>`).join('')}<a href="#faq">${ico('help', 16)}${T('Questions', 'Mga tanong')}</a></nav>
@@ -327,11 +366,11 @@ function home() {
         return `<a class="gcard ${done.has(g.id) ? 'done' : ''}" href="#${g.id}" data-text="${esc(text)}">
           <span class="ck">${ico('check', 13)}</span>
           <b>${esc(t)}</b><span class="d">${esc(d)}</span>
-          <span class="meta"><span>${g.steps.length} ${T('steps', 'hakbang')} · ${g.mins} min</span>${g.who && !g.who.includes('cashier') ? `<span class="tag">${g.who.length === 1 ? T('Owner', 'May-ari') : T('Owner & manager', 'May-ari at manager')}</span>` : ''}</span>
+          <span class="meta"><span>${g.steps.length} ${T('steps', 'hakbang')} · ${g.mins} min</span>${!AGENT_PAGE && g.who && !g.who.includes('cashier') ? `<span class="tag">${g.who[0] === 'agent' ? T('Agent', 'Agent') : g.who.length === 1 ? T('Owner', 'May-ari') : T('Owner & manager', 'May-ari at manager')}</span>` : ''}</span>
         </a>`;
       }).join('')}</div></section>`;
   }).join('')}
-  <section class="topic" id="faq"><div class="topic-h"><span class="tico">${ico('help', 20)}</span><div><h2>${T('Common questions', 'Mga madalas itanong')}</h2><p>${T('Quick answers to what store owners ask us most.', 'Mabilis na sagot sa madalas itanong ng mga may-ari.')}</p></div></div>
+  <section class="topic" id="faq"><div class="topic-h"><span class="tico">${ico('help', 20)}</span><div><h2>${T('Common questions', 'Mga madalas itanong')}</h2><p>${AGENT_PAGE ? T('Quick answers to what agents ask us most.', 'Mabilis na sagot sa madalas itanong ng mga agent.') : T('Quick answers to what store owners ask us most.', 'Mabilis na sagot sa madalas itanong ng mga may-ari.')}</p></div></div>
     <div class="gfaq">${FAQ.map((f, i) => { const [q, a] = pick(L, f); return `<div class="qa" data-text="${esc((q + ' ' + a).toLowerCase())}"><h3><button class="qa-q" id="qq-${i}" aria-expanded="false" aria-controls="qa-${i}"><span>${esc(q)}</span><span class="qa-i" aria-hidden="true"></span></button></h3><div class="qa-a" id="qa-${i}" role="region" aria-labelledby="qq-${i}"><div><p>${esc(a)}</p></div></div></div>`; }).join('')}</div></section>
   ${cta()}`;
 }
@@ -340,10 +379,12 @@ function cta() {
   const card = (cls, icon, b, sm) => `<div class="cta-card ${cls}"><span class="cc-i">${ico(icon, 16)}</span><span><b>${b}</b><small>${sm}</small></span></div>`;
   return `<section class="cta">
     <div class="cta-copy">
-      <p class="cta-eb">${T('Free to try', 'Libreng subukan')}</p>
+      ${AGENT_PAGE ? `<p class="cta-eb">${T('Before your next visit', 'Bago ang susunod mong bisita')}</p>
+      <h2>${T('Practise your pitch on the demo store.', 'Mag-practice gamit ang demo store.')}</h2>
+      <p>${T('Show owners a real sale, sukli and utang on your own phone. The demo store already has paninda, and nothing you do there touches a real store.', 'Ipakita sa may-ari ang totoong benta, sukli at utang sa sarili mong phone. May paninda na ang demo store, at walang epekto sa totoong tindahan ang gagawin mo roon.')}</p>` : `<p class="cta-eb">${T('Free to try', 'Libreng subukan')}</p>
       <h2>${T('Run your tindahan the easy way.', 'Patakbuhin ang tindahan nang madali.')}</h2>
-      <p>${T('Play with the demo store first. It already has paninda, sales and utang, and nothing you do there touches a real store.', 'Subukan muna ang demo store. May paninda, benta at utang na ito, at walang epekto sa totoong tindahan ang gagawin mo roon.')}</p>
-      <div class="cta-a"><a class="cta-btn" href="/">${T('Try the demo store', 'Subukan ang demo store')}${ico('chev', 18)}</a><a class="cta-link" href="/">${T('Register your store', 'I-register ang tindahan')}</a></div>
+      <p>${T('Play with the demo store first. It already has paninda, sales and utang, and nothing you do there touches a real store.', 'Subukan muna ang demo store. May paninda, benta at utang na ito, at walang epekto sa totoong tindahan ang gagawin mo roon.')}</p>`}
+      <div class="cta-a"><a class="cta-btn" href="/">${T('Try the demo store', 'Subukan ang demo store')}${ico('chev', 18)}</a>${AGENT_PAGE ? `<a class="cta-link" href="/#signin">${T('Open my agent page', 'Buksan ang agent page ko')}</a>` : `<a class="cta-link" href="/">${T('Register your store', 'I-register ang tindahan')}</a>`}</div>
       <ul class="cta-pts">${[T('Free trial', 'Libreng trial'), T('Works without internet', 'Gumagana kahit walang internet'), T('Tagalog and English', 'Tagalog at English')].map((x) => `<li>${ico('check', 14)}${x}</li>`).join('')}</ul>
     </div>
     <div class="cta-art" aria-hidden="true">
