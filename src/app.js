@@ -875,7 +875,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
           o = t.querySelector(".hero4-in");
         o &&
           ((o.style.translate = `0 ${(a * 0.32).toFixed(1)}px`),
-          (o.style.opacity = Math.max(0, 1 - a / 560).toFixed(3)),
+          (o.style.opacity = Math.max(0, 1 - a / 380).toFixed(3)),
           (o.style.scale = (1 - e * 0.04).toFixed(4)));
         const i = t.querySelector(".hglow");
         (i && (i.style.translate = `${(P.mx * -18).toFixed(1)}px ${(a * 0.45 + P.my * -14).toFixed(1)}px`),
@@ -887,13 +887,15 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
                 : 0.38 + (g % 2) * 0.1;
             p.style.translate = `${(P.mx * 26 * r).toFixed(1)}px ${(-a * 0.55 * r + P.my * 22 * r).toFixed(1)}px`;
           }));
-        const n = t.querySelector(".glasscard");
+        const n = t.querySelector(".sc-desk");
         n &&
-          (n.style.transform = `perspective(1400px) rotateX(${(24 * (1 - e) + P.my * -3).toFixed(2)}deg) rotateY(${(P.mx * 4).toFixed(2)}deg) scale(${(0.93 + 0.07 * e).toFixed(4)})`);
-        const l = t.querySelector(".peek.l"),
-          d = t.querySelector(".peek.r");
-        (l && (l.style.translate = `${(-40 * e + P.mx * 14).toFixed(1)}px ${(-a * 0.22 + P.my * 10).toFixed(1)}px`),
-          d && (d.style.translate = `${(40 * e + P.mx * 14).toFixed(1)}px ${(-a * 0.3 + P.my * 10).toFixed(1)}px`));
+          (n.style.transform = `perspective(1600px) rotateX(${(18 * (1 - e) + P.my * -2).toFixed(2)}deg) rotateY(${(P.mx * 3).toFixed(2)}deg) scale(${(0.94 + 0.06 * e).toFixed(4)})`);
+        const ph = t.querySelector(".sc-phone");
+        ph && (ph.style.translate = `${(P.mx * 10).toFixed(1)}px ${(-a * 0.12 + P.my * 8).toFixed(1)}px`);
+        const l = t.querySelector(".sc-chip.l"),
+          d = t.querySelector(".sc-chip.r");
+        (l && (l.style.translate = `${(-30 * e + P.mx * 16).toFixed(1)}px ${(-a * 0.2 + P.my * 12).toFixed(1)}px`),
+          d && (d.style.translate = `${(30 * e + P.mx * 16).toFixed(1)}px ${(-a * 0.26 + P.my * 12).toFixed(1)}px`));
       }
       (document.querySelectorAll("[data-par]").forEach((e) => {
         const o = e.getBoundingClientRect();
@@ -1400,34 +1402,30 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
   ${kPubNav()}
   <section class="hero4"><div class="hglow" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="floaters" aria-hidden="true">
-      ${Pa("5%", "4%", 88, "#EE6E6A", "#FFD9C2", "bl1")}${Pa("86%", "46%", 92, "#4C6FE6", "#D3DEFF", "bl2")}
-      <span class="fchip ok" style="left:77%;top:2%">${c("check", 12)}Sale recorded</span>
-      <span class="avt" style="left:87%;top:10%;--h:#FFD9C7"><img src="${ca.AN}" alt=""></span>
+      ${Pa("4%", "1%", 72, "#EE6E6A", "#FFD9C2", "bl1")}${Pa("88%", "36%", 76, "#4C6FE6", "#D3DEFF", "bl2")}
+      <span class="fchip ok" style="left:80%;top:6%">${c("check", 12)}Sale recorded</span>
       <span class="fchip vi" style="left:2%;top:32%">${c("c_staples", 12)}Paninda added</span>
-      <span class="avt" style="left:5%;top:20%;--h:#DCE3FF"><img src="${ca.MJ}" alt=""></span>
-      <span class="avt" style="left:10%;top:58%;--h:#FFE3EC"><img src="${ca.RS}" alt=""></span>
-      <span class="fchip pk" style="left:3%;top:70%">${c("bell", 12)}Low stock alert</span>
-      <span class="avt" style="left:84%;top:70%;--h:#DDF3E6"><img src="${ca.LB}" alt=""></span>
-      <span class="fchip gr" style="left:79%;top:82%">${c("bag", 12)}Restock saved</span>
+      <span class="fchip pk" style="left:5%;top:60%">${c("bell", 12)}Low stock alert</span>
+      <span class="fchip gr" style="left:83%;top:64%">${c("bag", 12)}Restock saved</span>
     </div>
     <div class="wrap hero4-in">
       <span class="eyebrow">Para sa tindahan</span>
       <h1>Your next sale is<br>already counted.</h1>
       <p class="lede">Kahera keeps track of every sale, every sukli and every restock, so your sari-sari store runs itself while you serve your suki.</p>
       <div class="hero-actions"><button class="btn white lg" data-act="startReg">${c("hook", 17)}Register your store</button><button class="btn outlineb lg" data-act="demo">Try a demo</button></div>
+      <ul class="hero-trust"><li>${c("check", 14)}14 days free</li><li>${c("check", 14)}Works without internet</li><li>${c("check", 14)}Any phone or tablet</li></ul>
     </div>
-    <div class="stage" aria-hidden="true">
-      <div class="peek l"><span class="t">8:12 AM</span><span class="b">\u20B11,390<small>today</small></span></div>
-      <div class="glasscard">
-        <div class="gc-in">
-          <div class="gc-h">${Ka(26)}<b>Kahera</b><span class="st">Counting sukli\u2026<i class="spin"></i></span></div>
-          <div class="opt"><span class="rd"></span><div><b>Pancit Canton \xD72</b><small>Noodles</small></div><span class="pr">\u20B136.00</span></div>
-          <div class="opt on"><span class="rd"></span><div><b>Kopiko Brown \xD73</b><small>Coffee</small></div><span class="tagb">Best seller</span><span class="pr">\u20B130.00</span></div>
-          <div class="opt"><span class="rd"></span><div><b>Eggs \xD74</b><small>Staples</small></div><span class="pr">\u20B136.00</span></div>
-          <div class="gc-f"><span>Sukli</span><b>\u20B178.00</b><span class="btn primary">Charge \u20B1122.00</span></div>
-        </div>
+    <div class="showcase" aria-hidden="true">
+      <div class="sc-desk"><div class="sc-bar"><i></i><i></i><i></i><span class="sc-url">${c("shield", 11)}kahera.co</span></div>
+        <img class="th-l" src="/shots/desk-${s.lang}-light.webp" width="1280" height="800" alt="" fetchpriority="high">
+        <img class="th-d" src="/shots/desk-${s.lang}-dark.webp" width="1280" height="800" alt="" loading="lazy">
       </div>
-      <div class="peek r"><span class="ic">${c("c_household", 16)}</span><span class="t">Tide 66g</span><span class="warnp">3 left</span></div>
+      <div class="sc-phone"><div class="sc-notch"></div>
+        <img class="th-l" src="/shots/phone-${s.lang}-light.webp" width="390" height="844" alt="">
+        <img class="th-d" src="/shots/phone-${s.lang}-dark.webp" width="390" height="844" alt="" loading="lazy">
+      </div>
+      <div class="sc-chip l"><span class="ic ok">${c("check", 14)}</span><div><small>Sukli</small><b>\u20B178.00</b></div></div>
+      <div class="sc-chip r"><span class="ic warn">${c("c_household", 14)}</span><div><small>Tide 66g</small><b>3 left</b></div></div>
     </div>
   </section>
   <section class="why" id="why"><div class="wrap">${nA()}</div></section>
@@ -6814,6 +6812,9 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         "You've made": "Kumita ka na ng",
         "Your cost": "Puhunan mo",
         "Your next sale is": "Ang susunod mong benta,",
+        "14 days free": "Libre ng 14 na araw",
+        "Works without internet": "Gumagana kahit walang internet",
+        "Any phone or tablet": "Kahit anong phone o tablet",
         "Your own photo is shown on the Sell screen.": "Litrato mo mismo ang makikita sa Benta.",
         "Your own store code and PIN": "Sariling store code at PIN",
         "Your plan": "Plano mo",
