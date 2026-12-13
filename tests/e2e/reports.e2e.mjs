@@ -73,6 +73,10 @@ try {
   const P = { A: crypto.randomUUID(), B: crypto.randomUUID(), C: crypto.randomUUID(), D: crypto.randomUUID() };
   const item = (k, qty) => ({ A: { product_id: P.A, name: 'Kape 3in1', qty, unit_price_centavos: 1200 }, B: { product_id: P.B, name: 'Sardinas', qty, unit_price_centavos: 2500 }, C: { product_id: P.C, name: 'Yelo', qty, unit_price_centavos: 500 } })[k];
   const daysAgo = (d) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(9, 0, 0, 0); return x.getTime(); };
+  // "Today" events sit up to an hour before now; just after midnight that would be
+  // yesterday, so squeeze them into the minutes since midnight instead.
+  const mid = new Date().setHours(0, 0, 0, 0);
+  const ago = (m) => Math.max(Date.now() - m * 60000, mid + (60 - m) * 1000);
   const now = Date.now(), cust = crypto.randomUUID(), cat = crypto.randomUUID(), sale1 = crypto.randomUUID(), openTxn = txn();
   await push([
     op('product.create', { id: P.A, name: 'Kape 3in1', unit_code: 'pc', price_centavos: 1200, cost_centavos: 900 }),
@@ -86,14 +90,14 @@ try {
     // 4 earlier days: 2 Kape + 1 Sardinas, cash (₱49, profit ₱11 each day)
     ...[2, 3, 4, 5].map((d) => op('sale.record', { client_txn_id: txn(), id: crypto.randomUUID(), occurred_at: iso(daysAgo(d)), items: [item('A', 2), item('B', 1)], cash_tendered_centavos: 4900 })),
     // today
-    op('cash_session.open', { client_txn_id: openTxn, opening_float_centavos: 50000, occurred_at: iso(now - 60 * 60000) }),
-    op('sale.record', { client_txn_id: txn(), id: sale1, occurred_at: iso(now - 50 * 60000), items: [item('A', 3), item('C', 2)], cash_tendered_centavos: 5000 }),
-    op('sale.record', { client_txn_id: txn(), id: crypto.randomUUID(), occurred_at: iso(now - 45 * 60000), items: [item('B', 1)], payments: [{ method: 'gcash', amount_centavos: 2500, reference: 'G123' }] }),
-    op('sale.record', { client_txn_id: txn(), id: crypto.randomUUID(), occurred_at: iso(now - 40 * 60000), items: [item('B', 2)], customer_id: cust, payments: [{ method: 'credit', amount_centavos: 5000 }] }),
-    op('credit_payment.record', { client_txn_id: txn(), customer_id: cust, amount_centavos: 3000, method: 'cash', occurred_at: iso(now - 30 * 60000) }),
-    op('expense.record', { client_txn_id: txn(), category_id: cat, amount_centavos: 2000, paid_from: 'cash_drawer', occurred_at: iso(now - 25 * 60000) }),
-    op('refund.record', { client_txn_id: txn(), sale_id: sale1, reason: 'Other', method: 'cash', restock: true, items: [{ line_no: 2, qty: 1 }], occurred_at: iso(now - 20 * 60000) }),
-    op('cash_session.close', { session_txn_id: openTxn, counted_cash_centavos: 55000, occurred_at: iso(now - 10 * 60000) }),
+    op('cash_session.open', { client_txn_id: openTxn, opening_float_centavos: 50000, occurred_at: iso(ago(60)) }),
+    op('sale.record', { client_txn_id: txn(), id: sale1, occurred_at: iso(ago(50)), items: [item('A', 3), item('C', 2)], cash_tendered_centavos: 5000 }),
+    op('sale.record', { client_txn_id: txn(), id: crypto.randomUUID(), occurred_at: iso(ago(45)), items: [item('B', 1)], payments: [{ method: 'gcash', amount_centavos: 2500, reference: 'G123' }] }),
+    op('sale.record', { client_txn_id: txn(), id: crypto.randomUUID(), occurred_at: iso(ago(40)), items: [item('B', 2)], customer_id: cust, payments: [{ method: 'credit', amount_centavos: 5000 }] }),
+    op('credit_payment.record', { client_txn_id: txn(), customer_id: cust, amount_centavos: 3000, method: 'cash', occurred_at: iso(ago(30)) }),
+    op('expense.record', { client_txn_id: txn(), category_id: cat, amount_centavos: 2000, paid_from: 'cash_drawer', occurred_at: iso(ago(25)) }),
+    op('refund.record', { client_txn_id: txn(), sale_id: sale1, reason: 'Other', method: 'cash', restock: true, items: [{ line_no: 2, qty: 1 }], occurred_at: iso(ago(20)) }),
+    op('cash_session.close', { session_txn_id: openTxn, counted_cash_centavos: 55000, occurred_at: iso(ago(10)) }),
   ]);
   const peso = (n) => '₱' + n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

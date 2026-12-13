@@ -102,7 +102,7 @@ try {
 
   console.log('\n1. Cashier');
   check(await synced(), 'synced');
-  check(JSON.stringify(await tabs()) === JSON.stringify(['sell', 'products', 'utang', 'settings']), `tabs: ${await tabs()}`);
+  check(JSON.stringify(await tabs()) === JSON.stringify(['sell', 'products', 'utang', 'settings', 'help']), `tabs: ${await tabs()}`);
   const rows1 = await stored();
   check(rows1.some((x) => x.t === 'products') && rows1.some((x) => x.t === 'sale_items'), 'products and sales are on the phone');
   check(costIn(rows1).length === 0, `no costs stored on the phone (${[...new Set(costIn(rows1))]})`);
