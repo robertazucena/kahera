@@ -145,6 +145,7 @@ try {
   if (!(await O.locator('.shell').count())) await O.locator(`text=Agent Store ${run}`).first().click();
   await O.waitForSelector('.shell', { timeout: 30000 });
   await O.locator('.side .nav [data-act="tab"][data-t="settings"]').click();
+  await O.locator('[data-act="setSec"][data-k="share"]').click();
   const card = O.locator('#ref-body');
   await waitFor(async () => (await card.innerText()).includes('joined'), 15000);
   const txt = (await card.innerText()).replace(/\s+/g, ' ');

@@ -93,7 +93,9 @@ check((await text(o)).includes('Tindahan ni Nena'), 'store opens');
 
 // ---- 2. Settings: details, receipt settings, invite a cashier
 log('owner settings');
+const setSec = async (p, k) => { if (await p.locator('.kset-back').count()) await p.locator('.kset-back').click(); await p.locator(`[data-act="setSec"][data-k="${k}"]`).click(); }; // Settings is a menu of pages
 await o.locator('.side .nav [data-act="tab"][data-t="settings"]').click();
+await setSec(o, 'store');
 await o.waitForSelector('#e-tin');
 await o.fill('#e-tin', '123-45');
 await act(o, 'saveDetails');
@@ -104,10 +106,12 @@ await o.fill('#e-province', 'Metro Manila');
 await o.fill('#e-postal', '1800');
 await act(o, 'saveDetails');
 await o.waitForFunction(() => document.querySelector('#toast')?.textContent.includes('saved'));
+await setSec(o, 'receipts');
 await o.fill('#e-rfoot', 'Salamat po!');
 await o.locator('[data-k="receipt_show_tin"]').click();
 await act(o, 'saveStoreSettings');
 await o.waitForFunction(() => document.querySelector('#toast')?.textContent === 'Settings saved.');
+await setSec(o, 'people');
 await o.waitForSelector('#inv-email');
 await o.fill('#inv-email', cashierEmail);
 await act(o, 'invite');
@@ -143,11 +147,13 @@ await shot(k, '04-invitation');
 await act(k, 'invAccept');
 await k.waitForSelector('.shell');
 const tabs = await k.locator('.side .nav [data-act="tab"]').evaluateAll((b) => b.map((x) => x.dataset.t));
-check(JSON.stringify(tabs) === '["sell","products","settings"]', `cashier tabs: ${tabs}`);
+check(JSON.stringify(tabs) === '["sell","products","utang","settings","help"]', `cashier tabs: ${tabs}`);
 await k.locator('.side .nav [data-act="tab"][data-t="settings"]').click();
+check((await k.locator('[data-act="setSec"][data-k="receipts"]').count()) === 0, 'cashier has no receipt settings');
+await setSec(k, 'people');
 await k.waitForSelector('#team-body');
+await setSec(k, 'store');
 check(await k.locator('#e-name').isDisabled(), 'cashier cannot edit store details');
-check((await k.locator('[data-act="saveStoreSettings"]').count()) === 0, 'cashier has no receipt settings');
 await shot(k, '05-settings-cashier');
 // Server-side: the cashier's token cannot change the store, even bypassing the UI.
 const sk = createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
@@ -160,6 +166,7 @@ check(inv.error && /forbidden/.test(inv.error.message), 'cashier cannot invite (
 // Owner sees the cashier as a member and promotes them.
 await o.reload();
 await o.locator('.side .nav [data-act="tab"][data-t="settings"]').click();
+await setSec(o, 'people');
 await o.waitForSelector('[data-member]');
 await o.selectOption('[data-member]', 'manager');
 await o.waitForFunction(() => document.querySelector('#toast')?.textContent === 'Role updated.');
@@ -256,6 +263,7 @@ await k2.evaluate(() => { localStorage.setItem('suki:lang', 'tl'); });
 await k2.reload();
 await k2.waitForSelector('.shell');
 await k2.locator('.side .nav [data-act="tab"][data-t="settings"]').click();
+await setSec(k2, 'people');
 await k2.waitForSelector('#team-body');
 await k2.waitForTimeout(400);
 await shot(k2, '08-settings-manager-tl');

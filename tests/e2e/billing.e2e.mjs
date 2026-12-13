@@ -94,7 +94,8 @@ try {
   };
   // Waits for a toast containing the text (an older toast may still be showing).
   const toast = (p, text) => waitFor(async () => ((await p.locator('#toast.show').innerText()).includes(text) ? text : null), 15000, 100);
-  const settings = async (p) => { await p.locator('.side .nav [data-act="tab"][data-t="settings"]').click(); return p.locator('main').innerText(); };
+  const setSec = async (p, k) => { if (await p.locator('.kset-back').count()) await p.locator('.kset-back').click(); await p.locator(`[data-act="setSec"][data-k="${k}"]`).click(); }; // Settings is a menu of pages
+  const settings = async (p) => { await p.locator('.side .nav [data-act="tab"][data-t="settings"]').click(); await setSec(p, 'plan'); return p.locator('main').innerText(); };
 
   const O = await open(owner);
 
@@ -187,6 +188,7 @@ try {
   await T.p.setViewportSize({ width: 375, height: 760 });
   await T.p.locator('.bottomnav [data-act="tabMore"]').click();
   await T.p.locator('#modal [data-act="tab"][data-t="settings"]').click();
+  await setSec(T.p, 'plan');
   await T.p.locator('main [data-act="renew"]').click();
   const t7 = await T.p.locator('#modal').innerText();
   const tlMiss = ['Bayaran ang plano mo', 'I-scan gamit ang GCash', 'Ipasuri ang bayad'].filter((x) => !t7.includes(x));

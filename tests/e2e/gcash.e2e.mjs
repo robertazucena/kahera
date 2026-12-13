@@ -81,9 +81,11 @@ try {
 
   console.log('\n1. Upload the GCash QR in Settings');
   const A = await phone();
+  const setSec = async (p, k) => { if (await p.locator('.kset-back').count()) await p.locator('.kset-back').click(); await p.locator(`[data-act="setSec"][data-k="${k}"]`).click(); }; // Settings is a menu of pages
   await A.p.locator('[data-act="sample"]:visible').first().click();
   await synced(A.p);
   await A.p.locator('.side .nav [data-act="tab"][data-t="settings"]').click();
+  await setSec(A.p, 'pay');
   check(await A.p.locator('text=GCash and BPI').count() > 0, 'Settings has a "GCash and BPI" section');
   await A.p.locator('input[data-qr="gcash"]').setInputFiles({ name: 'gcash.png', mimeType: 'image/png', buffer: await qrPng(A.p) });
   const up = await waitFor(() => A.p.locator('.kqr img[alt="GCash QR"]').count(), 20000);
@@ -154,6 +156,7 @@ try {
 
   console.log('\n6. Remove the QR');
   await A.p.locator('.side .nav [data-act="tab"][data-t="settings"]').click();
+  await setSec(A.p, 'pay');
   await A.p.locator('[data-act="qrRemove"][data-m="gcash"]').click();
   await waitFor(async () => (await A.p.locator('.kqr img[alt="GCash QR"]').count()) === 0, 10000);
   const { data: left } = await api.storage.from('store-photos').list(storeId, { search: 'qr-' });

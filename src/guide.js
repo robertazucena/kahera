@@ -5,6 +5,7 @@
 // data-notl because it brings its own Tagalog.
 import './guide.css';
 import { TOPICS, FAQ, guidesFor, pick } from './guide-content.js';
+import { ico as aico, TOPIC_ICO, phone, lightUp } from './guide-art.js';
 
 const DONE_KEY = 'kahera:guides:done';
 const WELCOME_KEY = 'kahera:guide:welcomed';
@@ -32,54 +33,142 @@ const ICO = {
 const ico = (n, s = 18) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]}</svg>`;
 
 // ---------------------------------------------------------------- Help tab
+// Looks and reads like the public guide page (guide.html): the same lesson
+// cards, the same lesson view with the drawn phone, and the same questions
+// list. On top of that, each lesson can "Show me in the app".
 let ctxNow = { role: 'owner', cloud: false };
+const hl = { gid: null, i: 0 }; // the lesson open in Help, if any
+
+const ROLE_TAG = (g) => (g.who && !g.who.includes('cashier') ? `<span class="tag">${g.who.length === 1 ? T('Owner', 'May-ari') : T('Owner & manager', 'May-ari at manager')}</span>` : '');
+const canTour = (g) => !g.acct && !g.noTour && g.steps.some((s) => s.tab || s.sel);
+// The demo store has no account, but its Help still lists the account-only
+// lessons (staff, plan, referrals) so people see what they get by registering.
+// Those are marked "acct": readable, with no "Show me in the app".
+function helpGuides(ctx = ctxNow) {
+  if (ctx.cloud) return guidesFor(ctx);
+  const here = new Set(guidesFor(ctx).map((g) => g.id));
+  return guidesFor({ ...ctx, cloud: true }).map((g) => (here.has(g.id) ? g : { ...g, acct: true }));
+}
+const ACCT_TAG = () => `<span class="tag acct">${T('Registered stores', 'Para sa naka-register')}</span>`;
 
 export function helpView(ctx) {
   ctxNow = ctx;
-  const L = lang(), done = doneSet(), gs = guidesFor(ctx);
-  const total = gs.length, nDone = gs.filter((g) => done.has(g.id)).length;
-  const card = (g) => {
-    const [t, d] = pick(L, g);
-    const canTour = !g.noTour && g.steps.some((s) => s.tab || s.sel);
-    return `<details class="kgd" data-gid="${g.id}" data-text="${esc((t + ' ' + d + ' ' + g.steps.map((s) => pick(L, s).join(' ')).join(' ')).toLowerCase())}">
-  <summary><span class="kgd-ck ${done.has(g.id) ? 'on' : ''}">${ico('check', 14)}</span><span class="kgd-t"><b>${esc(t)}</b><small>${esc(d)}</small></span><span class="kgd-m num">${g.mins} min</span>${ico('chev', 16)}</summary>
-  <ol class="kgd-steps">${g.steps.map((s) => { const [st, sb] = pick(L, s); return `<li><b>${esc(st)}</b><span>${esc(sb)}</span></li>`; }).join('')}</ol>
-  <div class="kgd-a">${canTour ? `<button class="btn primary" data-gact="tour" data-id="${g.id}">${ico('play', 16)}${T('Show me in the app', 'Ipakita sa app')}</button>` : ''}<button class="btn ghost" data-gact="done" data-id="${g.id}">${done.has(g.id) ? T('Done', 'Tapos na') : T('Mark as done', 'Tapos ko na')}</button></div>
-</details>`;
-  };
+  const gs = helpGuides(ctx);
+  if (hl.gid && !gs.some((g) => g.id === hl.gid)) hl.gid = null;
+  hl.gid && queueMicrotask(paintHelpStep); // the app puts the markup in place first
+  return `<div class="khelp" data-notl>${hl.gid ? helpLesson(gs) : helpHome(gs)}</div>`;
+}
+
+function helpHome(gs) {
+  const L = lang(), done = doneSet();
+  const nDone = gs.filter((g) => done.has(g.id)).length;
   const topics = TOPICS.map((tp) => {
     const list = gs.filter((g) => g.topic === tp.id);
     if (!list.length) return '';
     const [tt, td] = pick(L, tp);
-    return `<section class="panel kgtopic"><h3>${esc(tt)}</h3><p class="hint">${esc(td)}</p><div class="kgd-list">${list.map(card).join('')}</div></section>`;
+    return `<section class="topic" id="kt-${tp.id}"><div class="topic-h"><span class="tico">${aico(TOPIC_ICO[tp.id], 20)}</span><div><h2>${esc(tt)}</h2><p>${esc(td)}</p></div></div>
+      <div class="gcards">${list.map((g) => {
+        const [t, d] = pick(L, g);
+        const text = (t + ' ' + d + ' ' + g.steps.map((s) => pick(L, s).join(' ')).join(' ')).toLowerCase();
+        return `<button class="gcard ${done.has(g.id) ? 'done' : ''}" data-gact="open" data-id="${g.id}" data-text="${esc(text)}">
+          <span class="ck">${aico('check', 13)}</span>
+          <b>${esc(t)}</b><span class="d">${esc(d)}</span>
+          <span class="meta"><span>${g.steps.length} ${T('steps', 'hakbang')} · ${g.mins} min</span>${g.acct ? ACCT_TAG() : ROLE_TAG(g)}</span>
+        </button>`;
+      }).join('')}</div></section>`;
   }).join('');
-  const faq = FAQ.map((f) => { const [q, a] = pick(L, f); return `<details class="kgd kfaq" data-text="${esc((q + ' ' + a).toLowerCase())}"><summary><span class="kgd-t"><b>${esc(q)}</b></span>${ico('chev', 16)}</summary><p>${esc(a)}</p></details>`; }).join('');
-  return `<div class="khelp" data-notl>
-  <section class="panel khero">
-    <div><p class="eyebrow">${T('New here?', 'Bago ka rito?')}</p><h3>${T('Take the 1-minute tour', 'Subukan ang 1-minutong tour')}</h3>
-    <p class="hint">${T('Kahera points at each button and tells you what it does.', 'Ituturo ng Kahera ang bawat button at kung para saan ito.')}</p></div>
-    <div class="khero-a"><button class="btn primary lg" data-gact="tour" data-id="tour">${ico('play', 18)}${T('Start the tour', 'Simulan ang tour')}</button>
-    <a class="btn ghost" href="/guide.html" target="_blank" rel="noopener">${ico('ext', 16)}${T('Full guide to share', 'Buong gabay na maibabahagi')}</a></div>
-    <div class="kprog" aria-label="${T('Guides done', 'Mga natapos na gabay')}"><span style="width:${total ? Math.round((nDone / total) * 100) : 0}%"></span></div>
-    <small class="hint num">${T(`${nDone} of ${total} guides done`, `${nDone} sa ${total} gabay ang tapos`)}</small>
+  const faq = FAQ.map((f, i) => { const [q, a] = pick(L, f); return `<div class="qa" data-text="${esc((q + ' ' + a).toLowerCase())}"><h3><button class="qa-q" id="kqq-${i}" aria-expanded="false" aria-controls="kqa-${i}"><span>${esc(q)}</span><span class="qa-i" aria-hidden="true"></span></button></h3><div class="qa-a" id="kqa-${i}" role="region" aria-labelledby="kqq-${i}"><div><p>${esc(a)}</p></div></div></div>`; }).join('');
+  return `<section class="khero">
+    <h2>${T('Learn Kahera in a few minutes.', 'Matutunan ang Kahera sa ilang minuto lang.')}</h2>
+    <p class="klede">${T('Short, step-by-step lessons. Tap a lesson to follow along on the phone, or let Kahera point at the real buttons.', 'Maiikling aralin. Pumili ng aralin at sundan sa phone, o hayaang ituro ng Kahera ang totoong mga button.')}</p>
+    <div class="khero-a">
+      <button class="btn primary lg" data-gact="tour" data-id="tour">${aico('play', 18)}${T('Take the 1-minute tour', 'Subukan ang 1-minutong tour')}</button>
+      <div class="searchbar khq">${aico('search', 18)}<input id="khq" type="search" placeholder="${T('Search the guide: utang, sukli, GCash…', 'Hanapin sa gabay: utang, sukli, GCash…')}" autocomplete="off" aria-label="${T('Search the guide', 'Hanapin sa gabay')}"></div>
+    </div>
+    <div class="prog"><div class="bar"><span style="width:${gs.length ? Math.round((nDone / gs.length) * 100) : 0}%"></span></div><small>${T(`${nDone} of ${gs.length} lessons done`, `${nDone} sa ${gs.length} aralin ang tapos`)}</small></div>
   </section>
-  <div class="searchbar khq">${ico('search', 20)}<input id="khq" type="search" placeholder="${T('Search the guides, e.g. utang, sukli, GCash', 'Hanapin sa gabay, hal. utang, sukli, GCash')}" autocomplete="off" aria-label="${T('Search the guides', 'Hanapin sa gabay')}"></div>
-  <p class="hint khq-none" hidden>${T('No guide matches that. Try another word.', 'Walang tugmang gabay. Subukan ang ibang salita.')}</p>
+  <p class="none khq-none" hidden>${T('No lesson matches that. Try another word.', 'Walang tugmang aralin. Subukan ang ibang salita.')}</p>
   ${topics}
-  <section class="panel kgtopic"><h3>${T('Common questions', 'Mga madalas itanong')}</h3><div class="kgd-list">${faq}</div></section>
-</div>`;
+  <section class="topic" id="kt-faq"><div class="topic-h"><span class="tico">${aico('help', 20)}</span><div><h2>${T('Common questions', 'Mga madalas itanong')}</h2><p>${T('Quick answers to what store owners ask us most.', 'Mabilis na sagot sa madalas itanong ng mga may-ari.')}</p></div></div>
+    <div class="gfaq">${faq}</div></section>
+  <p class="kshare"><a href="/guide.html" target="_blank" rel="noopener">${aico('ext', 16)}${T('Open the full guide to share', 'Buksan ang buong gabay na maibabahagi')}</a></p>`;
+}
+
+function helpLesson(gs) {
+  const L = lang(), g = gs.find((x) => x.id === hl.gid);
+  const [t, d] = pick(L, g);
+  const tp = TOPICS.find((x) => x.id === g.topic);
+  const nx = gs[gs.indexOf(g) + 1];
+  return `<div class="lesson">
+    <button class="backlink" data-gact="home">${aico('back', 16)}${T('All lessons', 'Lahat ng aralin')}</button>
+    <div class="l-grid">
+      <div class="l-phone">${phone(g.steps[0].art, g.steps[0].hl)}</div>
+      <div class="l-text">
+        <p class="keb">${esc(pick(L, tp)[0])} · ${g.mins} min</p>
+        <h2>${esc(t)}</h2><p class="klede">${esc(d)}</p>
+        ${g.acct ? `<p class="kacct">${T('This needs a registered store. The demo store has no account, so you can read the steps here and try it after you register.', 'Kailangan ito ng naka-register na tindahan. Walang account ang demo store, kaya basahin muna ang mga hakbang dito at subukan pagka-register.')}</p>` : ''}
+        ${canTour(g) ? `<button class="btn ghost kshow" data-gact="tour" data-id="${g.id}">${aico('play', 16)}${T('Show me in the app', 'Ipakita sa app')}</button>` : ''}
+        <ol class="l-steps">${g.steps.map((s, k) => { const [st, sb] = pick(L, s); return `<li data-k="${k}"><button class="l-step" data-gact="step" data-k="${k}" aria-expanded="false"><span class="n num">${k + 1}</span><span class="tt"><b>${esc(st)}</b><span>${esc(sb)}</span></span></button></li>`; }).join('')}</ol>
+        <div class="l-nav"><button class="btn ghost" data-gact="move" data-d="-1">${aico('back', 16)}${T('Back', 'Bumalik')}</button><span class="num l-count"></span><button class="btn primary" data-gact="move" data-d="1"></button></div>
+        <div class="l-end" hidden><div class="ring">${aico('check', 22)}</div><div><b>${T('Lesson done!', 'Tapos ang aralin!')}</b><span>${T('Try it now in Kahera, or keep learning.', 'Subukan na sa Kahera, o magpatuloy.')}</span></div>
+          ${nx ? `<button class="btn primary" data-gact="open" data-id="${nx.id}">${T('Next', 'Susunod')}: ${esc(pick(L, nx)[0])}${aico('chev', 16)}</button>` : `<button class="btn primary" data-gact="home">${T('Back to all lessons', 'Bumalik sa lahat ng aralin')}</button>`}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function paintHelpStep() {
+  const g = helpGuides().find((x) => x.id === hl.gid), root = document.querySelector('.khelp .lesson');
+  if (!g || !root) return;
+  const s = g.steps[hl.i], last = hl.i === g.steps.length - 1, ph = root.querySelector('.l-phone');
+  let cur = ph.querySelector('.phone');
+  if (!cur || cur.dataset.art !== String(s.art)) {
+    ph.innerHTML = phone(s.art, s.hl);
+    cur = ph.querySelector('.phone');
+    cur.dataset.art = String(s.art);
+  }
+  lightUp(cur, s.hl);
+  root.querySelectorAll('.l-steps li').forEach((li, k) => {
+    li.classList.toggle('on', k === hl.i);
+    li.classList.toggle('was', k < hl.i);
+    li.querySelector('button').setAttribute('aria-expanded', String(k === hl.i));
+  });
+  root.querySelector('.l-count').textContent = `${hl.i + 1} / ${g.steps.length}`;
+  root.querySelector('[data-d="-1"]').disabled = hl.i === 0;
+  root.querySelector('[data-d="1"]').innerHTML = last ? `${T('Finish', 'Tapusin')}${aico('check', 16)}` : `${T('Next', 'Susunod')}${aico('chev', 16)}`;
+}
+
+function helpMove(d) {
+  const g = helpGuides().find((x) => x.id === hl.gid), root = document.querySelector('.khelp .lesson');
+  if (!g || !root) return;
+  if (d > 0 && hl.i === g.steps.length - 1) {
+    markDone(g.id);
+    root.querySelector('.l-end').hidden = false;
+    root.querySelector('.l-nav').hidden = true;
+    root.querySelector('.l-end .btn')?.focus({ preventScroll: true });
+    return;
+  }
+  hl.i = Math.max(0, Math.min(g.steps.length - 1, hl.i + d));
+  paintHelpStep();
+}
+
+function openHelp(gid) {
+  hl.gid = gid;
+  hl.i = 0;
+  refreshHelp();
+  document.querySelector('.khelp')?.scrollIntoView({ block: 'start' });
+  scrollTo(0, 0);
 }
 
 function filterHelp(q) {
   q = q.trim().toLowerCase();
   let any = false;
-  document.querySelectorAll('.khelp .kgtopic').forEach((sec) => {
+  document.querySelectorAll('.khelp .topic').forEach((sec) => {
     let n = 0;
-    sec.querySelectorAll('.kgd').forEach((d) => {
+    sec.querySelectorAll('.gcard,.qa').forEach((d) => {
       const hit = !q || q.split(/\s+/).every((w) => d.dataset.text.includes(w));
       d.hidden = !hit;
       if (hit) n++;
-      if (q && hit && !d.classList.contains('kfaq')) d.open = q.length > 2 && n === 1;
     });
     sec.hidden = !n;
     any = any || n > 0;
@@ -90,8 +179,8 @@ function filterHelp(q) {
 
 // ---------------------------------------------------------------- Tour
 let tour = null;
-// Pointing hand; its fingertip is at (15, 6) inside the 36px box.
-export const HAND = `<svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V8.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.6-2.2L3.6 15.2a1.6 1.6 0 0 1 2.4-2.1L9 15z" fill="#fff" stroke="#0F1A17" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+export { HAND } from './guide-art.js';
+import { HAND } from './guide-art.js';
 
 const visible = (el) => {
   if (!el || !el.isConnected) return false;
@@ -120,6 +209,14 @@ function goTab(t) {
   if (cur) return;
   const b = document.querySelector(`[data-act="tab"][data-t="${t}"]`);
   b && b.click();
+}
+
+// Settings is a menu of pages: open the one a step talks about.
+function goSettings(sec) {
+  const open = document.querySelector('.kset-page');
+  if (open && open.dataset.sec === sec) return;
+  open && document.querySelector('.kset-back')?.click();
+  sec && document.querySelector(`[data-act="setSec"][data-k="${sec}"]`)?.click();
 }
 
 export function startTour(id, ctx = ctxNow) {
@@ -158,6 +255,7 @@ function showStep(i) {
   tour.i = i;
   const s = g.steps[i], L = lang(), [t, b] = pick(L, s), last = i === g.steps.length - 1;
   s.tab && goTab(s.tab);
+  s.sec != null && goSettings(s.sec);
   const tip = root.querySelector('.ktour-tip');
   tip.innerHTML = `<div class="ktour-h"><span class="num">${i + 1} / ${g.steps.length}</span><button class="iconbtn" data-gact="tourEnd" aria-label="${T('Close the guide', 'Isara ang gabay')}">${ico('x', 16)}</button></div>
   <h4>${esc(t)}</h4><p>${esc(b)}</p>
@@ -238,15 +336,15 @@ function endTour(finished) {
     toast(T('Nice! Find more guides in Help.', 'Ayos! May iba pang gabay sa Help.'));
   }
   if (fromHelp) {
+    if (g.id !== 'tour' || hl.gid) ((hl.gid = g.id), (hl.i = 0));
     document.querySelector('.khelp') ? refreshHelp() : goTab('help');
-    const d = document.querySelector(`.khelp [data-gid="${g.id}"]`);
-    d && ((d.open = true), d.scrollIntoView({ block: 'center' }));
   } else prevFocus && prevFocus.isConnected && prevFocus.focus?.({ preventScroll: true });
 }
 
 function refreshHelp() {
   const t = document.getElementById('tab');
-  t && document.querySelector('.khelp') && (t.innerHTML = helpView(ctxNow));
+  if (!t || !document.querySelector('.khelp')) return;
+  t.innerHTML = helpView(ctxNow);
 }
 function toast(msg) {
   const el = document.getElementById('toast');
@@ -294,12 +392,31 @@ document.addEventListener('click', (e) => {
   else if (a === 'tourNext') next(1);
   else if (a === 'tourBack') next(-1);
   else if (a === 'tourEnd') endTour(false);
-  else if (a === 'done') (markDone(b.dataset.id), refreshHelp());
+  else if (a === 'open') openHelp(b.dataset.id);
+  else if (a === 'home') ((hl.gid = null), refreshHelp(), scrollTo(0, 0));
+  else if (a === 'step') {
+    hl.i = +b.dataset.k;
+    const r = document.querySelector('.khelp .lesson');
+    r && ((r.querySelector('.l-end').hidden = true), (r.querySelector('.l-nav').hidden = false));
+    paintHelpStep();
+  } else if (a === 'move') helpMove(+b.dataset.d);
   else if (a === 'welcomeGo' || a === 'welcomeNo') {
     document.querySelector('.kwelcome')?.remove();
     a === 'welcomeGo' ? startTour('tour') : toast(T('Guides are in Help any time.', 'Nasa Help ang mga gabay kahit kailan.'));
   }
 });
+document.addEventListener('click', (e) => {
+  const qa = e.target.closest('.khelp .qa-q');
+  if (!qa) return;
+  const open = qa.getAttribute('aria-expanded') !== 'true';
+  qa.setAttribute('aria-expanded', String(open));
+  qa.closest('.qa').classList.toggle('open', open);
+});
 document.addEventListener('input', (e) => {
   if (e.target.id === 'khq') filterHelp(e.target.value);
+});
+document.addEventListener('keydown', (e) => {
+  if (!hl.gid || tour || !document.querySelector('.khelp .lesson') || e.target.matches('input,textarea,select')) return;
+  if (e.key === 'ArrowRight') helpMove(1);
+  else if (e.key === 'ArrowLeft') helpMove(-1);
 });

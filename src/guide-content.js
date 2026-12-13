@@ -3,6 +3,7 @@
 //
 // Each step can carry:
 //   tab   the store tab to open before the step (in-app tour)
+//   sec   on the settings tab: the Settings page to open ('' = the menu)
 //   sel   CSS selectors to spotlight in the app; the first visible one wins.
 //         "nav:<tab>" means that tab's button in the sidebar or bottom bar.
 //         No match: the step shows as a plain card in the middle.
@@ -84,10 +85,10 @@ export const GUIDES = [
     en: ['Set up your store details and receipts', 'Name, address, receipt text and your defaults.'],
     tl: ['Ayusin ang detalye at resibo', 'Pangalan, address, nakasulat sa resibo at mga default.'],
     steps: [
-      { tab: 'settings', sel: ['nav:settings'], art: 'settings', hl: 'tab', en: ['Open Settings', 'Your store details, plan and people are here.'], tl: ['Buksan ang Settings', 'Nandito ang detalye ng tindahan, plan at mga tao.'] },
-      { tab: 'settings', sel: ['#e-name', '#avwrap'], art: 'settings', hl: 'details', en: ['Store details', 'Change the store name, photo, owner, mobile number and address, then tap Save details.'], tl: ['Detalye ng tindahan', 'Palitan ang pangalan, litrato, may-ari, mobile number at address, tapos pindutin ang Save details.'] },
-      { tab: 'settings', sel: ['.panel:has(#e-rhead)', '#e-rhead'], cloud: true, art: 'settings', hl: 'receipts', en: ['Receipts and products', 'Write a receipt header and footer, pick the paper size, and choose what shows (address, mobile, TIN, cashier). Set the default unit and low-stock warning for new products.'], tl: ['Resibo at paninda', 'Isulat ang header at footer ng resibo, piliin ang laki ng papel, at kung ano ang lalabas (address, mobile, TIN, kahera). Itakda ang default na unit at babala sa paubos para sa bagong paninda.'] },
-      { tab: 'settings', sel: ['.panel:has([data-act="showQr"])', '.panel:has(.kqr)'], art: 'settings', hl: 'qr', en: ['GCash and BPI QR', 'Upload your store\'s GCash and BPI QR codes so customers can scan and pay you at the counter.'], tl: ['GCash at BPI QR', 'I-upload ang GCash at BPI QR ng tindahan para ma-scan at makabayad sa iyo ang mamimili.'] },
+      { tab: 'settings', sec: '', sel: ['nav:settings'], art: 'settings', hl: 'tab', en: ['Open Settings', 'Your store details, plan and people are here.'], tl: ['Buksan ang Settings', 'Nandito ang detalye ng tindahan, plan at mga tao.'] },
+      { tab: 'settings', sec: 'store', sel: ['#e-name', '#avwrap'], art: 'settings', hl: 'details', en: ['Store details', 'Change the store name, photo, owner, mobile number and address, then tap Save details.'], tl: ['Detalye ng tindahan', 'Palitan ang pangalan, litrato, may-ari, mobile number at address, tapos pindutin ang Save details.'] },
+      { tab: 'settings', sec: 'receipts', sel: ['.panel:has(#e-rhead)', '#e-rhead'], cloud: true, art: 'settings', hl: 'receipts', en: ['Receipts and products', 'Write a receipt header and footer, pick the paper size, and choose what shows (address, mobile, TIN, cashier). Set the default unit and low-stock warning for new products.'], tl: ['Resibo at paninda', 'Isulat ang header at footer ng resibo, piliin ang laki ng papel, at kung ano ang lalabas (address, mobile, TIN, kahera). Itakda ang default na unit at babala sa paubos para sa bagong paninda.'] },
+      { tab: 'settings', sec: 'pay', sel: ['.panel:has([data-act="showQr"])', '.panel:has(.kqr)'], art: 'settings', hl: 'qr', en: ['GCash and BPI QR', 'Upload your store\'s GCash and BPI QR codes so customers can scan and pay you at the counter.'], tl: ['GCash at BPI QR', 'I-upload ang GCash at BPI QR ng tindahan para ma-scan at makabayad sa iyo ang mamimili.'] },
     ],
   },
 
@@ -239,8 +240,8 @@ export const GUIDES = [
     en: ['Invite a cashier', 'Let your staff sell on their own phone.'],
     tl: ['Mag-imbita ng kahera', 'Hayaang magbenta ang tauhan sa sarili nilang phone.'],
     steps: [
-      { tab: 'settings', sel: ['#inv-email', '#team-body'], art: 'team', hl: 'email', en: ['Invite by email', 'In Settings → People, type your staff\'s email.'], tl: ['Imbitahin sa email', 'Sa Settings → People, ilagay ang email ng tauhan.'] },
-      { tab: 'settings', sel: ['#inv-role', '#team-body'], art: 'team', hl: 'role', en: ['Pick a role', 'Cashier: sells, sees products and utang, no costs or reports. Manager: also restock, expenses, Dashboard and refunds. Only you, the owner, handle people and the plan.'], tl: ['Pumili ng role', 'Cashier: nagbebenta, nakikita ang paninda at utang, pero hindi ang puhunan at reports. Manager: pati restock, gastos, Dashboard at refund. Ikaw lang na may-ari ang bahala sa tao at plan.'] },
+      { tab: 'settings', sec: 'people', sel: ['#inv-email', '#team-body'], art: 'team', hl: 'email', en: ['Invite by email', 'In Settings → People, type your staff\'s email.'], tl: ['Imbitahin sa email', 'Sa Settings → People, ilagay ang email ng tauhan.'] },
+      { tab: 'settings', sec: 'people', sel: ['#inv-role', '#team-body'], art: 'team', hl: 'role', en: ['Pick a role', 'Cashier: sells, sees products and utang, no costs or reports. Manager: also restock, expenses, Dashboard and refunds. Only you, the owner, handle people and the plan.'], tl: ['Pumili ng role', 'Cashier: nagbebenta, nakikita ang paninda at utang, pero hindi ang puhunan at reports. Manager: pati restock, gastos, Dashboard at refund. Ikaw lang na may-ari ang bahala sa tao at plan.'] },
       { art: 'team', hl: 'members', en: ['They accept', 'They sign up with that email and accept the invite. You can remove them any time; their past sales stay.'], tl: ['Tatanggapin nila', 'Magsa-sign up sila gamit ang email na iyon at tatanggapin ang imbitasyon. Puwede mo silang alisin kahit kailan; maiiwan ang dati nilang benta.'] },
     ],
   },
@@ -253,7 +254,7 @@ export const GUIDES = [
     en: ['Pay for your plan with GCash', 'Keep your store running after the trial.'],
     tl: ['Magbayad ng plan sa GCash', 'Para tuloy-tuloy ang tindahan pagkatapos ng trial.'],
     steps: [
-      { tab: 'settings', sel: ['[data-act="renew"]'], art: 'plan', hl: 'plan', en: ['Your plan', 'In Settings → Your plan, tap Upgrade or Renew and pick monthly or yearly.'], tl: ['Ang plan mo', 'Sa Settings → Your plan, pindutin ang Upgrade o Renew at pumili ng monthly o yearly.'] },
+      { tab: 'settings', sec: 'plan', sel: ['[data-act="renew"]'], art: 'plan', hl: 'plan', en: ['Your plan', 'In Settings → Your plan, tap Upgrade or Renew and pick monthly or yearly.'], tl: ['Ang plan mo', 'Sa Settings → Your plan, pindutin ang Upgrade o Renew at pumili ng monthly o yearly.'] },
       { art: 'plan', hl: 'pay', en: ['Send with GCash', 'Send the amount to the GCash number shown.'], tl: ['Ipadala sa GCash', 'Ipadala ang halaga sa GCash number na nakalagay.'] },
       { art: 'plan', hl: 'ref', en: ['Type the reference number', 'Copy the reference number from your GCash receipt and tap Send for checking.'], tl: ['Ilagay ang reference number', 'Kopyahin ang reference number mula sa GCash receipt at pindutin ang Send for checking.'] },
       { art: 'plan', hl: 'status', en: ['We check it', 'It shows Payment being checked until we confirm it. Then your plan is extended. Keep selling meanwhile.'], tl: ['Susuriin namin', 'Makikita ang Sinusuri ang bayad hanggang makumpirma namin. Tapos mapapahaba ang plan mo. Tuloy lang ang benta habang naghihintay.'] },

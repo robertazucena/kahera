@@ -74,6 +74,8 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         out: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
         plus: '<path d="M12 5v14M5 12h14"/>',
         minus: '<path d="M5 12h14"/>',
+        copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+        share: '<path d="M12 4v12M7 9l5-5 5 5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>',
         x: '<path d="M6 6l12 12M18 6 6 18"/>',
         search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
         store:
@@ -3112,8 +3114,41 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     function kAccountBtns() {
       return `${s.session.admin ? `<button class="btn ghost" data-act="backAdmin">${c("shield", 16)}Back to admin</button>` : ""}${s.auth ? `<button class="btn ghost" data-act="myStores">${c("store", 16)}My stores</button>` : ""}<button class="btn ghost" data-act="signout">${c("out", 16)}Sign out</button>`;
     }
+    // Settings opens as a short menu; each topic opens on its own page.
+    // The panels are the same ones as before, only shown one topic at a time.
+    const kSetTopic = { "Store details": "store", "GCash and BPI": "pay", "Receipts and products": "receipts", "Your plan": "plan", "Share Kahera, get a free month": "share", People: "people", "Your account": "account", Password: "account", "Demo store": "demo" };
     function Kt() {
-      return `${KtBody()}<section class="panel m-only" style="margin-top:18px"><h3>Session</h3><div class="m-acts">${kAccountBtns()}</div></section>`;
+      const a = z(),
+        tpl = document.createElement("template");
+      tpl.innerHTML = KtBody();
+      const by = {};
+      tpl.content.querySelectorAll("section.panel").forEach((p) => {
+        const k = kSetTopic[(p.querySelector("h3") || {}).textContent];
+        k && (by[k] = (by[k] || "") + p.outerHTML);
+      });
+      s.setSec && !by[s.setSec] && (s.setSec = null);
+      if (s.setSec)
+        return `<div class="kset-page" data-sec="${s.setSec}"><button class="kset-back" data-act="setSec" data-k="">${c("back", 18)}<span>Settings</span></button><div class="stack" style="gap:18px">${by[s.setSec]}</div></div>`;
+      const own = a.role === "owner",
+        row = (k, icon, title, sub) =>
+          by[k] ? `<button class="kset-row" data-act="setSec" data-k="${k}"><span class="kset-i">${c(icon, 20)}</span><span class="kset-t"><b>${title}</b><small>${sub}</small></span>${c("chev", 18)}</button>` : "",
+        group = (title, rows) => (rows.trim() ? `<section class="kset-group"><p class="kset-gh">${title}</p><div class="kset-list">${rows}</div></section>` : "");
+      return `<div class="kset">
+    ${group(
+      "Your store",
+      row("store", "store", "Store details", h([a.name, a.city].filter(Boolean).join(" \xB7 "))) +
+        row("pay", "wallet", "GCash and BPI", "QR codes customers scan at the counter") +
+        row("receipts", "receipt", "Receipts and products", "Receipt text, paper size and low-stock alerts"),
+    )}
+    ${group(
+      "Plan and people",
+      row("plan", "cal", "Your plan", `${H[a.plan] ? H[a.plan].name : h(a.plan)} \xB7 <span>until</span> ${$(a.expires)}`) +
+        row("people", "users", "People", own ? "Add cashiers and managers" : "Who works in this store") +
+        row("share", "spark", "Share Kahera, get a free month", "Invite other stores and earn free days"),
+    )}
+    ${group("You", row("account", "user", "Your account", h((s.auth && s.auth.email) || "") || "Your name and password") + row("demo", "help", "Demo store", "Saved on this phone only"))}
+    <section class="kset-group m-only"><div class="m-acts">${kAccountBtns()}</div></section>
+  </div>`;
     }
     function KtBody() {
       const a = z(),
@@ -4943,8 +4978,11 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
                 ? off
                   ? `<button class="btn sm" data-act="memberRestore" data-id="${x.user_id}">Add back</button>`
                   : `<div style="display:flex;gap:8px;align-items:center"><select class="select" style="min-height:36px;width:auto;padding:0 10px;font-size:14px" data-member="${x.user_id}" aria-label="Role">${opt("manager", x.role)}${opt("cashier", x.role)}</select><button class="btn sm ghost" data-act="memberRemove" data-id="${x.user_id}">Remove</button></div>`
-                : `<span class="sm">${KR[x.role]}</span>`;
-          return `<div class="li" style="${off ? "opacity:.55" : ""}"><div style="min-width:0"><b>${h(x.full_name || x.email)}${me ? ' <span class="sm">(you)</span>' : ""}</b><div class="sm" style="overflow-wrap:anywhere">${h(x.email)}${off ? " \xB7 <span>Removed</span>" : ""}</div></div>${ctl}</div>`;
+                : x.role === "owner"
+                  ? `<span class="kmem-badge">${c("store", 14)}${KR.owner}</span>`
+                  : `<span class="kmem-role">${KR[x.role]}</span>`;
+          const ini = (x.full_name || x.email || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+          return `<div class="li kmem ${x.role === "owner" ? "kmem-owner" : ""}" style="${off ? "opacity:.55" : ""}"><span class="kmem-av" aria-hidden="true">${h(ini)}</span><div style="min-width:0;flex:1"><b>${h(x.full_name || x.email)}${me ? ' <span class="sm">(you)</span>' : ""}</b><div class="sm" style="overflow-wrap:anywhere">${h(x.email)}${off ? " \xB7 <span>Removed</span>" : ""}</div></div>${ctl}</div>`;
         })
         .join("")}</div>
       ${
@@ -4954,7 +4992,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
                 ? `<p class="eyebrow" style="margin:16px 0 4px">Waiting to join</p><div class="list">${t.invites
                     .map(
                       (i) =>
-                        `<div class="li"><div style="min-width:0"><b style="overflow-wrap:anywhere">${h(i.email)}</b><div class="sm">${KR[i.role]} \xB7 <span>until</span> ${$(i.expires_at)}</div></div><button class="btn sm ghost" data-act="inviteRevoke" data-id="${i.id}">Cancel</button></div>`,
+                        `<div class="li kmem"><span class="kmem-av" aria-hidden="true">${h(i.email.slice(0, 2).toUpperCase())}</span><div style="min-width:0;flex:1"><b style="overflow-wrap:anywhere">${h(i.email)}</b><div class="sm"><span>until</span> ${$(i.expires_at)}</div></div><span class="kmem-role">${KR[i.role]}</span><button class="btn sm ghost" data-act="inviteRevoke" data-id="${i.id}">Cancel</button></div>`,
                     )
                     .join("")}</div>`
                 : ""
@@ -4964,7 +5002,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         <div class="field"><label for="inv-role">Role</label><select class="select" id="inv-role"><option value="cashier">Cashier</option><option value="manager">Manager</option></select></div></div>
         <span class="hint">They join by signing in to Kahera with this email. Invitations last 7 days. Cashiers can sell; managers can also manage products and restocks.</span>
         <p class="err" id="inverr"></p>
-        <div><button class="btn" data-act="invite">Send invitation</button></div>
+        <div><button class="btn primary lg block" data-act="invite">${c("plus", 18)}Send invitation</button></div>
       </div>`
           : `<div style="margin-top:12px"><button class="btn ghost" data-act="leaveStore">Leave this store</button></div>`
       }`;
@@ -4976,8 +5014,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       const link = `https://kahera.co/?ref=${encodeURIComponent(a.code)}`;
       return `<p class="hint" style="margin-top:0">When a store signs up with your code and pays for a plan, you both get 30 days free.</p>
       <div class="codebox" style="margin:12px 0"><div class="label">Your referral code</div><div class="code">${h(a.code)}</div></div>
-      <div class="field"><label for="ref-link">Or send this link</label><input class="input mono" id="ref-link" value="${h(link)}" readonly></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" data-act="refCopy">Copy link</button>${navigator.share ? '<button class="btn sm ghost" data-act="refShare">Share</button>' : ""}</div>
+      <div class="field"><label for="ref-link">Or send this link</label><div class="kref-row"><input class="input mono" id="ref-link" value="${h(link)}" readonly><button class="btn primary" data-act="refCopy" aria-label="Copy link">${c("copy", 18)}<span>Copy link</span></button>${navigator.share ? `<button class="btn" data-act="refShare" aria-label="Share">${c("share", 18)}<span>Share</span></button>` : ""}</div></div>
       ${r.error ? `<p class="err">${h(r.error)}</p>` : `<div class="summary" style="margin-top:12px"><div class="rline"><span>Stores that joined with your code</span><b class="num">${r.joined}</b></div><div class="rline"><span>Free months you've earned</span><b class="num">${r.rewarded}</b></div></div>`}`;
     }
     async function kLoadRefs(id) {
@@ -5080,7 +5117,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         <div class="field"><label for="pw-new2">Enter it again</label><input class="input" id="pw-new2" type="password" autocomplete="new-password"></div></div>
         <p class="err" id="pwerr"></p><div><button class="btn" data-act="changePassword">Change password</button></div>
         <p class="hint">Lost a phone? Sign out everywhere, then sign in again on the devices you still use.</p>
-        <div><button class="btn ghost" data-act="signoutAll">${c("out", 16)}Sign out of all devices</button></div>
+        <div><button class="btn danger" data-act="signoutAll">${c("out", 16)}Sign out of all devices</button></div>
       </div></section>
     </div>
   </div>`;
@@ -5552,8 +5589,11 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         (sA(null), (s.view = "landing"), (s.afterAuth = null), (s.authNote = ""), aa(), D(), window.scrollTo(0, 0));
       },
       backAdmin: () => qa(),
+      setSec: (a) => {
+        ((s.setSec = a.dataset.k || null), D(), window.scrollTo(0, 0));
+      },
       tab: (a) => {
-        (a.closest("#modal") && aa(), s.hist && (s.hist.open = !1), s.rep && (s.rep.open = !1), (s.tab = a.dataset.t), (s.cartOpen = !1), D(), window.scrollTo(0, 0));
+        (a.closest("#modal") && aa(), s.hist && (s.hist.open = !1), s.rep && (s.rep.open = !1), (s.setSec = null), (s.tab = a.dataset.t), (s.cartOpen = !1), D(), window.scrollTo(0, 0));
       },
       tabMore: () => kMoreModal(),
       supAdd: () => kSupEditModal(null),
@@ -6186,6 +6226,18 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         }
       }));
     const gA = {
+        // Settings menu
+        "Your store": "Ang tindahan mo",
+        "Plan and people": "Plan at mga tao",
+        You: "Ikaw",
+        "QR codes customers scan at the counter": "Mga QR na ini-scan ng suki sa tindahan",
+        "Receipt text, paper size and low-stock alerts": "Sulat sa resibo, laki ng papel at babala sa stock",
+        "Add cashiers and managers": "Magdagdag ng kahera at manager",
+        "Who works in this store": "Sino ang nagtatrabaho rito",
+        "Invite other stores and earn free days": "Mag-imbita ng ibang tindahan at kumita ng libreng araw",
+        "Your name and password": "Pangalan at password mo",
+        "Saved on this phone only": "Sa phone lang na ito naka-save",
+        until: "hanggang",
         // Help and guides
         Help: "Tulong",
         Guide: "Gabay",
