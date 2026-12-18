@@ -120,6 +120,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       spark:
         '<path d="M12 3c.6 4.6 3.4 7.4 9 9-5.6 1.6-8.4 4.4-9 9-.6-4.6-3.4-7.4-9-9 5.6-1.6 8.4-4.4 9-9z" fill="currentColor" stroke="none"/>',
       chev: '<path d="m9 6 6 6-6 6"/>',
+      refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.6M20 4v4.6h-4.6"/>',
       chevd: '<path d="m6 9 6 6 6-6"/>',
       users:
         '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a5.5 5.5 0 0 1 3.5 6"/>',
@@ -3276,14 +3277,18 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     <div class="rline"><span>Reason</span><b>${h(q.note)}</b></div>
     <p class="hint" style="margin:6px 0 0">Check your receipt and send it again. Contact Kahera if you think this is a mistake.</p></div>`;
     }
-    // Admin: GCash payments waiting to be checked.
+    // Admin panels: icon, title, one-line description and the buttons on the right.
+    function kAdHead(icon, title, sub, count, acts) {
+      return `<header class="kad-h"><span class="kad-i">${c(icon, 20)}</span><div class="kad-t"><h3>${title}${count ? `<span class="kad-n num">${count}</span>` : ""}</h3><p>${sub}</p></div><div class="kad-acts"><button class="iconbtn" data-act="adPayRefresh" aria-label="Refresh" title="Refresh">${c("refresh", 18)}</button>${acts || ""}</div></header>`;
+    }
+    // Admin: GCash and BPI payments waiting to be checked.
     function kAdPending() {
       const L = s.adPending || [];
-      const head = `<section class="panel" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 style="margin:0">Payments to check</h3><button class="btn sm ghost" data-act="adPayRefresh">Refresh</button></div>`;
-      if (!L.length) return head + `<p class="hint">No payments waiting. Owners' GCash and BPI payments appear here.</p></section>`;
+      const head = `<section class="panel kad">${kAdHead("receipt", "Payments to check", "GCash and BPI payments from store owners.", L.length)}`;
+      if (!L.length) return head + `<div class="kad-empty"><span class="kad-ei ok">${c("check", 20)}</span><div><b>All caught up</b><p>New payments appear here for you to approve.</p></div></div></section>`;
       return `${head}
-    <p class="hint">Find each reference number and amount in Kahera's GCash or BPI (see Paid with) before approving.</p>
-    <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Store</th><th class="hide-m">Owner email</th><th>Amount</th><th>Paid with</th><th>Reference number</th><th class="hide-m">Sent</th><th class="r"></th></tr></thead><tbody>
+    <p class="kad-tip">Find each reference number and amount in Kahera's GCash or BPI (see Paid with) before approving.</p>
+    <div class="tablewrap kad-table"><table><thead><tr><th>Store</th><th class="hide-m">Owner email</th><th>Amount</th><th>Paid with</th><th>Reference number</th><th class="hide-m">Sent</th><th class="r"></th></tr></thead><tbody>
     ${L.map(
       (p) => `<tr><td><b>${h(p.storeName)}</b><span class="sm mono">${h(p.storeCode)}</span></td>
       <td class="hide-m">${h(p.ownerEmail || "—")}</td>
@@ -3347,7 +3352,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     function kAdWithdrawals(L) {
       const W = L.filter((a) => a.withdrawal).sort((x, y) => x.withdrawal.ts - y.withdrawal.ts);
       if (!W.length) return "";
-      return `<div class="kag-callout" style="margin-top:12px"><b>Withdrawal requests (${W.length})</b>
+      return `<div class="kag-callout" style="margin-top:16px"><b>Withdrawal requests (${W.length})</b>
     <div class="list" style="margin-top:8px">${W.map((a) => {
       const due = a.withdrawal.ts + 48 * 36e5,
         late = Date.now() > due;
@@ -3397,16 +3402,23 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     function kAdAgents() {
       const L = s.adAgents || [],
         owed = L.reduce((t, a) => t + a.owed, 0);
-      const head = `<section class="panel" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0">Sales agents</h3><div style="display:flex;gap:8px"><button class="btn sm ghost" data-act="adPayRefresh">Refresh</button><button class="btn sm primary" data-act="adAgent" data-id="">Add agent</button></div></div>
-    <p class="hint">Per store: \u20b1100 first sale (\u20b1996 if Yearly), then 20% through the store's 2nd year, then 10% from its 3rd year on. Agents ask for their money from their Kahera page; send it by GCash within 24 to 48 hours.</p>`;
-      if (!L.length) return head + `<p class="hint">No agents yet. Add one to get their AG- code.</p></section>`;
+      const add = `<button class="btn sm primary" data-act="adAgent" data-id="">${c("plus", 16)}<span>Add agent</span></button>`;
+      const head = `<section class="panel kad">${kAdHead("users", "Sales agents", "They sign up stores and earn from each plan payment.", L.length, L.length ? add : "")}
+    <p class="kad-lbl">What an agent earns per store</p>
+    <ol class="kad-rates">
+      <li><b class="num">\u20b1100</b><span>First sale</span><small>\u20b1996 if Yearly</small></li>
+      <li><b class="num">20%</b><span>Every payment after</span><small>Through the store's 2nd year</small></li>
+      <li><b class="num">10%</b><span>Every payment</span><small>From the store's 3rd year on</small></li>
+    </ol>
+    <p class="kad-note">${c("clock", 16)}<span>Agents ask for their money from their Kahera page. Send it by GCash within 24 to 48 hours.</span></p>`;
+      if (!L.length) return head + `<div class="kad-empty"><span class="kad-ei">${c("user", 20)}</span><div><b>No agents yet</b><p>Add one to get their AG- code and sign-up link.</p></div>${add}</div></section>`;
       return `${head}
     ${kAdWithdrawals(L)}
-    ${owed > 0 ? `<p style="margin:8px 0 0"><b>Owed to agents now: ${M(owed)}</b></p>` : ""}
-    <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Agent</th><th>Stores</th><th class="r">Owed now</th><th class="r hide-m">Earned in all</th><th class="r"></th></tr></thead><tbody>
+    ${owed > 0 ? `<p class="kad-owed"><span>Owed to agents now</span><b class="num">${M(owed)}</b></p>` : ""}
+    <div class="tablewrap kad-table kad-agt"><table><thead><tr><th>Agent</th><th>Stores</th><th class="r">Owed now</th><th class="r hide-m">Earned in all</th><th class="r"></th></tr></thead><tbody>
     ${L.map((a) => {
       const paying = a.stores.filter((x) => x.paidCount > 0).length;
-      return `<tr style="${a.active ? "" : "opacity:.55"}"><td><b>${h(a.name)}</b><span class="sm mono">${h(a.code)}${a.active ? "" : " \xB7 inactive"}</span></td>
+      return `<tr style="${a.active ? "" : "opacity:.55"}"><td><div class="pcell"><span class="avatar av-sm hide-m">${h(UA(a.name))}</span><div><b>${h(a.name)}</b><span class="sm mono">${h(a.code)}${a.active ? "" : " \xB7 <span>inactive</span>"}</span></div></div></td>
       <td class="num">${a.stores.length}<span class="sm">${paying} paying</span></td>
       <td class="r num"><b>${M(a.owed)}</b>${a.withdrawal ? '<span class="sm" style="color:var(--warn)">Asked to withdraw</span>' : ""}</td>
       <td class="r num hide-m">${M(a.earned)}</td>
@@ -6289,7 +6301,30 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         "Your last payment is still being checked. Wait for it before sending another.": "Sinusuri pa ang huling bayad mo. Hintayin ito bago magpadala ulit.",
         "That reference number was already used. Check your GCash receipt.": "Nagamit na ang reference number na iyan. Tingnan ang GCash receipt mo.",
         "Payments to check": "Mga bayad na susuriin",
-        "No payments waiting. Owners' GCash payments appear here.": "Walang naghihintay na bayad. Lalabas dito ang mga GCash na bayad ng may-ari.",
+        "No stores yet": "Wala pang tindahan",
+        "Pay": "Bayaran",
+        "Open": "Buksan",
+        "inactive": "hindi aktibo",
+        "GCash and BPI payments from store owners.": "Mga bayad sa GCash at BPI mula sa mga may-ari.",
+        "All caught up": "Tapos na lahat",
+        "New payments appear here for you to approve.": "Lalabas dito ang mga bagong bayad para aprubahan mo.",
+        "Sales agents": "Mga sales agent",
+        "They sign up stores and earn from each plan payment.": "Nagpapasali sila ng tindahan at kumikita sa bawat bayad sa plan.",
+        "Add agent": "Magdagdag ng agent",
+        "What an agent earns per store": "Kita ng agent sa bawat tindahan",
+        "First sale": "Unang benta",
+        "\u20b1996 if Yearly": "\u20b1996 kung Taunan",
+        "Every payment after": "Bawat sumunod na bayad",
+        "Through the store's 2nd year": "Hanggang ika-2 taon ng tindahan",
+        "Every payment": "Bawat bayad",
+        "From the store's 3rd year on": "Mula ika-3 taon ng tindahan",
+        "Agents ask for their money from their Kahera page. Send it by GCash within 24 to 48 hours.": "Humihingi ng bayad ang mga agent sa Kahera page nila. Ipadala ito sa GCash sa loob ng 24 hanggang 48 oras.",
+        "No agents yet": "Wala pang agent",
+        "Add one to get their AG- code and sign-up link.": "Magdagdag para makuha ang AG- code at sign-up link nila.",
+        "Owed to agents now": "Utang sa mga agent ngayon",
+        "Owed now": "Utang ngayon",
+        "Earned in all": "Kabuuang kita",
+        "Asked to withdraw": "Humiling ng withdraw",
         Refresh: "I-refresh",
         "Find each reference number and amount in Kahera's GCash before approving.": "Hanapin ang bawat reference number at halaga sa GCash ng Kahera bago aprubahan.",
         Check: "Suriin",
@@ -6604,7 +6639,6 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         "Enter the reference number from your BPI receipt.": "Ilagay ang reference number mula sa BPI receipt mo.",
         "Reference number from your BPI receipt": "Reference number mula sa BPI receipt mo",
         "That reference number was already used. Check your receipt.": "Nagamit na ang reference number na iyan. Tingnan ang receipt mo.",
-        "No payments waiting. Owners' GCash and BPI payments appear here.": "Walang naghihintay na bayad. Lalabas dito ang mga GCash at BPI na bayad ng may-ari.",
         "Find each reference number and amount in Kahera's GCash or BPI (see Paid with) before approving.":
           "Hanapin ang bawat reference number at halaga sa GCash o BPI ng Kahera (tingnan ang Binayaran gamit ang) bago aprubahan.",
         "e.g. No payment with this reference number": "hal. Walang bayad sa reference number na ito",
@@ -7428,6 +7462,11 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         [/^Copy into (.+)$/, "Kopyahin sa $1"],
         [/^Copied (\d+) products?\. They will sync to your account\.$/, "Nakopya ang $1 produkto. Isi-sync ito sa account mo."],
         [/^(\d+) days? left$/, "$1 araw na lang"],
+        [/^(\d+) paying$/, "$1 nagbabayad"],
+        [/^Asked (\w{3} \d.+) \xB7$/, "Humiling $1 \xB7"],
+        [/^Send by (\w{3} \d.+)$/, "Ipadala bago ang $1"],
+        [/^Late: was due (.+)$/, "Huli na: dapat noong $1"],
+        [/^Withdrawal requests \((\d+)\)$/, "Mga hiling na withdraw ($1)"],
       ];
     function uA(a) {
       if (a == null) return null;

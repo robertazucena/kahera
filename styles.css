@@ -214,3 +214,62 @@ a.navlink{text-decoration:none;display:inline-flex;align-items:center}
 .kref-row .btn{flex:none;min-height:0;gap:8px;padding:0 16px}
 .kref-row .btn:not(.primary){box-shadow:inset 0 0 0 1.2px var(--line-2)}
 @media (max-width:560px){.kref-row .btn{width:46px;padding:0}.kref-row .btn span{display:none}}
+
+/* Platform admin: Payments to check and Sales agents */
+.kad{margin-bottom:18px}
+.kad-h{display:flex;align-items:center;gap:14px}
+.kad-i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--brand-soft);color:var(--brand)}
+.kad-t{flex:1;min-width:0}
+.panel .kad-t h3{margin:0;font-size:18px;font-weight:600;letter-spacing:-.02em;line-height:1.25;color:var(--ink)}
+.panel .kad-t h3:before{display:none}
+.kad-t p{margin-top:2px;font-size:13.5px;line-height:1.4;color:var(--ink-2)}
+.kad-n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:12.5px;font-weight:600;letter-spacing:0}
+.kad-acts{flex:none;display:flex;align-items:center;gap:8px}
+.kad-acts .btn,.kad-empty .btn{gap:6px}
+.kad-empty{display:flex;align-items:center;gap:14px;margin-top:18px;padding:16px 18px;border-radius:var(--r);background:var(--surface-2)}
+.kad-empty>div{flex:1;min-width:0}
+.kad-empty b{font-weight:600}
+.kad-empty p{font-size:13.5px;color:var(--ink-2)}
+.kad-ei{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--surface);color:var(--ink-2);box-shadow:var(--sh-1)}
+.kad-ei.ok{background:#2ea86624;color:#24834f;box-shadow:none}
+:root[data-theme=dark] .kad-ei.ok{color:#5fd396}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .kad-ei.ok{color:#5fd396}}
+.kad-tip{margin-top:16px;font-size:13.5px;color:var(--ink-2)}
+.kad-lbl{margin:22px 0 8px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.kad-rates{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line-2)}
+.kad-rates li{display:flex;flex-direction:column;padding:16px 18px}
+.kad-rates li+li{border-left:1px solid var(--line-2)}
+.kad-rates b{font-size:26px;font-weight:600;letter-spacing:-.04em;line-height:1.15;color:var(--brand)}
+.kad-rates span{margin-top:6px;font-size:14px;font-weight:500}
+.kad-rates small{font-size:13px;line-height:1.4;color:var(--ink-2)}
+.kad-note{display:flex;gap:8px;margin-top:12px;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.kad-note .ico{margin-top:2px}
+.kad-owed{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:18px;padding:14px 18px;border-radius:var(--r);background:var(--brand-soft);font-weight:500}
+.kad-owed b{font-size:20px;font-weight:600;letter-spacing:-.03em}
+.kad-table{margin-top:16px;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line-2)}
+@media (max-width:600px){
+.kad.panel{padding:18px 16px}
+.kad-h{flex-wrap:wrap;gap:12px}
+.kad-acts:has(.btn){width:100%}.kad-acts .btn{flex:1;order:-1}
+.kad-rates{grid-template-columns:1fr}
+.kad-rates li{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:12px;align-items:center;padding:12px 16px}
+.kad-rates li+li{border-left:0;border-top:1px solid var(--line-2)}
+.kad-rates b{grid-row:1/3}.kad-rates span{margin:0}
+.kad-empty{flex-wrap:wrap;padding:14px}.kad-empty .btn{width:100%}
+.kad-table th,.kad-table td{padding-left:12px;padding-right:12px}
+}
+.kad .li .btn.sm{font-size:13.5px;color:var(--btn-ink)}
+@media (max-width:600px){
+/* Tables become cards, so nothing is cut off and the buttons stay in view */
+.kad-table thead{display:none}
+.kad-table table,.kad-table tbody{display:block}
+.kad-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:center;padding:14px}
+.kad-table tr+tr{border-top:1px solid var(--line-2)}
+.kad-table td{padding:0;border:0}
+.kad-table td.hide-m,.kad-table .avatar{display:none!important}
+.kad-table:not(.kad-agt) td:nth-child(3),.kad-table:not(.kad-agt) td:nth-child(5){text-align:right}
+.kad-table:not(.kad-agt) td:last-child{grid-column:1/-1}.kad-table:not(.kad-agt) td:last-child .btn{width:100%}
+.kad-agt td:nth-child(2){order:1}.kad-agt td:last-child{order:2}
+.kad .kag-callout .li{flex-wrap:wrap}.kad .kag-callout .li>div:last-child{width:100%;justify-content:space-between}
+.adminbar .right .btn{font-size:0;gap:0;padding:0 11px}
+}
