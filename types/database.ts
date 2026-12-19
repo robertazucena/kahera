@@ -557,6 +557,9 @@ export type Database = {
           created_at: string;
           updated_at: string;
           row_xid: string;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          review_note: string | null;
         };
         Insert: {
           id?: string;
@@ -577,6 +580,9 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           row_xid?: string;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          review_note?: string | null;
         };
         Update: {
           id?: string;
@@ -597,6 +603,9 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           row_xid?: string;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          review_note?: string | null;
         };
         Relationships: [];
       };
@@ -1675,17 +1684,27 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       adjust_stock: { Args: { p: Json }; Returns: Json };
+      admin_agents: { Args: {  }; Returns: Json };
       admin_list_stores: { Args: {  }; Returns: Json };
+      admin_pay_agent: { Args: { p_agent_id: string; p_reference?: string }; Returns: Json };
+      admin_pending_payments: { Args: {  }; Returns: Json };
       admin_record_manual_payment: { Args: { p_store_id: string; p_plan_id: string; p_method: string; p_reference?: string; p_amount_centavos?: number }; Returns: Database['public']['Tables']['payment_transactions']['Row'] };
+      admin_review_manual_payment: { Args: { p_payment_id: string; p_approve: boolean; p_note?: string }; Returns: Database['public']['Tables']['payment_transactions']['Row'] };
+      admin_save_agent: { Args: { p: Json }; Returns: Json };
+      admin_set_store_referral: { Args: { p_store_id: string; p_code: string }; Returns: Json };
       admin_set_store_status: { Args: { p_store_id: string; p_status: string; p_reason?: string }; Returns: Database['public']['Tables']['stores']['Row'] };
       admin_update_support_case: { Args: { p_case_id: string; p_status: string; p_assigned_to?: string }; Returns: Database['public']['Tables']['support_cases']['Row'] };
+      agent_request_withdrawal: { Args: {  }; Returns: Json };
+      apply_as_agent: { Args: { p: Json }; Returns: Json };
       close_cash_session: { Args: { p: Json }; Returns: Database['public']['Tables']['cash_sessions']['Row'] };
       create_product: { Args: { p: Json }; Returns: Database['public']['Tables']['products']['Row'] };
       create_store: { Args: { p: Json }; Returns: Database['public']['Tables']['stores']['Row'] };
       invite_store_member: { Args: { p_store_id: string; p_email: string; p_role: string }; Returns: Database['public']['Tables']['store_invitations']['Row'] };
       leave_store: { Args: { p_store_id: string }; Returns: undefined };
       list_store_members: { Args: { p_store_id: string }; Returns: Json };
+      my_agent: { Args: {  }; Returns: Json };
       my_invitations: { Args: {  }; Returns: Json };
+      my_referrals: { Args: { p_store_id: string }; Returns: Json };
       my_stores: { Args: {  }; Returns: Json };
       open_cash_session: { Args: { p: Json }; Returns: Database['public']['Tables']['cash_sessions']['Row'] };
       record_cash_movement: { Args: { p: Json }; Returns: Json };
@@ -1698,6 +1717,7 @@ export type Database = {
       respond_to_invitation: { Args: { p_invitation_id: string; p_accept: boolean }; Returns: Json };
       revoke_device: { Args: { p_store_id: string; p_device_id: string }; Returns: Database['public']['Tables']['devices']['Row'] };
       revoke_store_invitation: { Args: { p_invitation_id: string }; Returns: Database['public']['Tables']['store_invitations']['Row'] };
+      submit_manual_payment: { Args: { p_store_id: string; p_plan_id: string; p_reference: string; p_method?: string }; Returns: Database['public']['Tables']['payment_transactions']['Row'] };
       sync_ack: { Args: { p_store_id: string; p_device_id: string; p_cursor: string }; Returns: undefined };
       sync_pull: { Args: { p_store_id: string; p_cursor?: string; p_limit?: number }; Returns: Json };
       sync_push: { Args: { p_store_id: string; p_device_id: string; p_ops: Json }; Returns: Json };

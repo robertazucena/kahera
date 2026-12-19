@@ -65,7 +65,7 @@ test('functions: anon executes none; authenticated only the app API', async () =
     'private.stamp_row', 'private.try_uuid',
     'public.adjust_stock', 'public.admin_agents', 'public.admin_list_stores', 'public.admin_pay_agent', 'public.admin_pending_payments', 'public.admin_record_manual_payment',
     'public.admin_review_manual_payment', 'public.admin_save_agent', 'public.admin_set_store_referral', 'public.admin_set_store_status',
-    'public.admin_update_support_case', 'public.agent_request_withdrawal', 'public.close_cash_session', 'public.create_product', 'public.create_store',
+    'public.admin_update_support_case', 'public.agent_request_withdrawal', 'public.apply_as_agent', 'public.close_cash_session', 'public.create_product', 'public.create_store',
     'public.invite_store_member', 'public.leave_store', 'public.list_store_members', 'public.my_agent', 'public.my_invitations',
     'public.my_referrals', 'public.my_stores', 'public.open_cash_session', 'public.record_cash_movement', 'public.record_credit_payment',
     'public.record_expense', 'public.record_purchase', 'public.record_refund', 'public.record_sale',

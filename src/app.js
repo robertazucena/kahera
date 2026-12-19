@@ -1233,7 +1233,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         (!st || (st.cloud && !s.auth)) && (s.view = s.auth ? "stores" : "signin");
       }
       (s.view === "store" && !kTabs(z()).some((t) => t[0] === s.tab) && (s.tab = "sell"),
-        s.view === "stores" && !s.auth && (s.view = "signin"),
+        ["stores", "agentApply"].includes(s.view) && !s.auth && (s.view = "signin"),
         s.view === "register" && !s.reg && (s.view = "landing"),
         s.view === "admin" && !(s.auth && s.isAdmin) && (s.view = "adminLogin"),
         s.view === "signin" && s.auth && !s.afterAuth && (s.view = "stores"));
@@ -1243,6 +1243,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         signin: yt,
         reset: kResetView,
         stores: kStoresView,
+        agentApply: kAgentApplyView,
         store: Ct,
         blocked: Bt,
         adminLogin: kt,
@@ -1481,13 +1482,13 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     </div>
   </div></section>
   <section class="sec pricing2" id="pricing"><div class="wrap">${KA()}</div></section>
-  <footer class="foot"><div class="wrap"><span>\xA9 ${new Date().getFullYear()} Kahera. Made for Filipino small stores. <span class="credit">Portraits are AI-generated faces from the SFHQ dataset.</span></span><span class="mono">121.1029\xB0 E</span><span class="kfoot-r"><a class="link" href="/guide.html">Guide</a>${s.auth && s.isAdmin ? '<button class="link" data-act="go" data-v="adminLogin">Platform admin</button>' : ""}</span></div></footer>
+  <footer class="foot"><div class="wrap"><span>\xA9 ${new Date().getFullYear()} Kahera. Made for Filipino small stores. <span class="credit">Portraits are AI-generated faces from the SFHQ dataset.</span></span><span class="mono">121.1029\xB0 E</span><span class="kfoot-r"><a class="link" href="/agent-guide.html">Become an agent</a><a class="link" href="/guide.html">Guide</a>${s.auth && s.isAdmin ? '<button class="link" data-act="go" data-v="adminLogin">Platform admin</button>' : ""}</span></div></footer>
   </div>`;
     }
     function Et() {
       const a = s.reg,
         A = H[a.plan],
-        e = `<ol class="steps">${["Plan", "Account", "Verify email", "Store details", "Done"].map((i, n) => `<li class="${n === a.step ? "on" : n < a.step ? "done" : ""}">${i}</li>`).join("")}</ol>`;
+        e = a.forAgent ? kAgSteps(a.step - 1) : `<ol class="steps">${["Plan", "Account", "Verify email", "Store details", "Done"].map((i, n) => `<li class="${n === a.step ? "on" : n < a.step ? "done" : ""}">${i}</li>`).join("")}</ol>`;
       let o = "";
       if (a.step === 0)
         o = `<h1>Choose a plan</h1><p class="sub">You can change your plan later from your store settings.</p>
@@ -1496,7 +1497,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       .join("")}</div>
     <div class="actions"><button class="btn ghost" data-act="${s.auth ? "myStores" : "go"}" data-v="landing">Cancel</button><button class="btn primary lg" data-act="regNext">Continue${wa()}</button></div>`;
       else if (a.step === 1)
-        o = `<h1>Create your account</h1><p class="sub">You'll sign in with this email and password on any phone or computer.</p>
+        o = `<h1>${a.forAgent ? "Become a Kahera agent" : "Create your account"}</h1><p class="sub">${a.forAgent ? "It takes about 3 minutes. First, create the account you'll use to see your stores and withdraw what you earn." : "You'll sign in with this email and password on any phone or computer."}</p>
     <div class="stack" data-enter="regNext">
       <div class="field"><label for="r-name">Your full name</label><input class="input" id="r-name" value="${h(a.fullName)}" autocomplete="name" placeholder="Full name" data-autofocus></div>
       <div class="field"><label for="r-email">Email</label><input class="input" id="r-email" type="email" inputmode="email" autocomplete="email" value="${h(a.email)}" placeholder="name@example.com"></div>
@@ -1507,7 +1508,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       <p class="err" id="err"></p>
     </div>
     <div class="actions"><button class="btn ghost" data-act="regBack">${c("back", 18)}Back</button><button class="btn primary lg" data-act="regNext">Continue${wa()}</button></div>
-    <p class="notice">Already have an account? <button class="link" data-act="go" data-v="signin">Sign in</button></p>`;
+    <p class="notice">Already have an account? <button class="link" data-act="${a.forAgent ? "agentSignIn" : "go"}" data-v="signin">Sign in</button></p>`;
       else if (a.step === 2)
         o = `<h1>Check your email</h1><p class="sub">We sent a 6-digit code to <b>${h(a.email)}</b>. Enter it to confirm your email.</p>
     <div class="stack" data-enter="regVerify">
@@ -3359,6 +3360,30 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       return `<div class="li"><div><b>${h(a.name)}</b> <span class="sm mono" style="display:inline">${h(a.code)}</span><div class="sm">Asked ${kAgWhen(a.withdrawal.ts)} \xB7 <span style="color:${late ? "var(--sili)" : "inherit"}">${late ? "Late: was due" : "Send by"} ${kAgWhen(due)}</span> \xB7 GCash ${h(a.payout || a.phone || "\u2014")}</div></div><div style="display:flex;gap:10px;align-items:center"><b class="num">${M(a.owed)}</b><button class="btn sm primary" data-act="adAgentPay" data-id="${a.id}">Pay</button></div></div>`;
     }).join("")}</div></div>`;
     }
+    // Become an agent: account and email code (shared with store sign-up), then this form.
+    const kAgSteps = (on) =>
+      `<ol class="steps">${["Account", "Verify email", "Agent details", "Done"].map((i, n) => `<li class="${n === on ? "on" : n < on ? "done" : ""}">${i}</li>`).join("")}</ol>`;
+    const kAgLink = (code) => `https://kahera.co/?ref=${code}&src=agent`;
+    function kAgentApplyView() {
+      const g = s.agentMe,
+        a = s.ag || (s.ag = { name: (s.me && s.me.full_name) || "", payout: "", city: "" });
+      const body = g
+        ? `${kAgSteps(3)}<h1>You're a Kahera agent</h1><p class="sub">Give your code or link to every store you sign up, so it counts as yours.</p>
+    <div class="codebox"><div class="label">Your agent code</div><div class="code">${h(g.code)}</div></div>
+    <div class="field" style="margin-top:16px"><label for="ref-link">Your sign-up link</label><div class="kref-row kag-link"><input class="input mono" id="ref-link" value="${h(kAgLink(g.code))}" readonly><button class="btn" data-act="refCopy">Copy link</button></div></div>
+    <p class="notice">Next: read the 4 short lessons, then practise on the demo store before your first visit.</p>
+    <div class="actions kag-acts"><button class="btn ghost" data-act="myStores">Open my agent page</button><a class="btn primary lg" href="/agent-guide.html">Read the agent guide${wa()}</a></div>`
+        : `${kAgSteps(2)}<h1>Become a Kahera agent</h1><p class="sub">Your agent code is ready right after this. No joining fee.</p>
+    <div class="stack" data-enter="agentApply">
+      <div class="field"><label for="aa-name">Your full name</label><input class="input" id="aa-name" value="${h(a.name)}" autocomplete="name" maxlength="120" placeholder="Full name" data-autofocus></div>
+      <div class="field"><label for="aa-pay">Your GCash number</label><div class="prefix"><span>+63</span><input class="input" id="aa-pay" inputmode="numeric" value="${h(a.payout)}" placeholder="917 123 4567"></div><p class="hint" style="margin:4px 0 0">We send your earnings here. Check it carefully.</p></div>
+      <div class="field"><label for="aa-city">City or municipality</label><input class="input" id="aa-city" value="${h(a.city)}" maxlength="120" placeholder="e.g. Marikina"></div>
+      <p class="kag-callout" style="margin:0">You earn \u20b1100 when a store you signed up makes its first monthly payment (\u20b1249), or \u20b1996 if it pays yearly. Nothing is earned during its free trial.</p>
+      <p class="err" id="err"></p>
+    </div>
+    <div class="actions kag-acts"><button class="btn ghost" data-act="myStores">Cancel</button><button class="btn primary lg" data-act="agentApply">Get my agent code${wa()}</button></div>`;
+      return `<div class="authwrap"><div class="aura" aria-hidden="true"></div>${kTop('<button class="btn ghost" data-act="signout">Sign out</button>')}<div class="authcard">${body}</div></div>`;
+    }
     // Agent's own card on "Your stores": balance and Withdraw.
     function kAgentCard() {
       const g = s.agentMe;
@@ -3386,7 +3411,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
     function kAgentModal() {
       const g = s.agentMe;
       if (!g) return;
-      const link = `https://kahera.co/?ref=${g.code}&src=agent`;
+      const link = kAgLink(g.code);
       sa(`<h3>Your agent earnings</h3><p class="sub">Agent code <b class="mono">${h(g.code)}</b></p>
   <div class="field"><label for="agm-link">Your sign-up link (stores that join with it are yours)</label><input class="input mono" id="agm-link" value="${h(link)}" readonly></div>
   ${kAgSummary(g)}
@@ -4854,6 +4879,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         if (((s.afterAuth = null), s.isAdmin)) return qa();
         N("This account is not a Kahera admin.");
       }
+      if (s.afterAuth === "agent") return ((s.afterAuth = null), za.agentStart());
       // The admin link is hidden from signed-out visitors, so the admin signs in
       // through the normal page and lands on the admin home (it has My stores).
       if (s.isAdmin) return qa();
@@ -4943,6 +4969,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         ? ""
         : `<p class="notice" style="margin-top:0">You don't have a store yet. Register one, or ask a store owner to invite this email.</p>`
   }
+  ${s.agentMe ? "" : `<p class="notice">Want to earn by signing up stores? <button class="link" data-act="agentStart">Become an agent</button></p>`}
   ${kLegacyView(mine.filter((x) => x.role === "owner"))}
   <div class="actions">${s.isAdmin ? `<button class="btn ghost" data-act="adminHome" style="border:1px solid var(--line-2)">${c("shield", 18)}Platform admin</button>` : "<span></span>"}${owned < 5 && !(s.agentMe && !mine.length) ? `<button class="btn primary" data-act="startReg">${c("plus", 18)}Add a store</button>` : ""}</div>
   </div></div>`;
@@ -5183,7 +5210,10 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         if (code.length !== 6) return kErr("err", "Enter the 6-digit code from the email.");
         return kTry(b, "err", async () => {
           const res = await cloud.auth.verifySignup(s.reg.email, code);
-          if ((await kLoadAccount(res.user), s.invites.length))
+          const forAgent = s.reg.forAgent;
+          await kLoadAccount(res.user);
+          if (forAgent) return ((s.reg = null), za.agentStart(), N("Email confirmed."));
+          if (s.invites.length)
             // Invited staff: show the invitation instead of asking them to create a store.
             return ((s.reg = null), (s.view = "stores"), D(), window.scrollTo(0, 0), N("Email confirmed."));
           ((s.reg.step = 3), D(), window.scrollTo(0, 0));
@@ -5474,6 +5504,27 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         });
       },
       closeModal: aa,
+      agentStart: () => {
+        aa();
+        if (s.auth) ((s.ag = null), (s.view = s.agentMe ? "stores" : "agentApply"));
+        else
+          ((s.reg = { forAgent: !0, step: 1, plan: "trial", fullName: "", email: "", name: "", owner: "", phone: "", brgy: "", city: "" }),
+            sA(null),
+            (s.view = "register"));
+        (D(), window.scrollTo(0, 0));
+      },
+      agentSignIn: () => {
+        ((s.reg = null), (s.afterAuth = "agent"), (s.authNote = ""), (s.view = "signin"), D(), window.scrollTo(0, 0));
+      },
+      agentApply: (b) => {
+        const a = (s.ag = { name: f("aa-name"), payout: f("aa-pay").replace(/\D/g, "").replace(/^63/, "").replace(/^0/, ""), city: f("aa-city") });
+        if (!a.name) return kErr("err", "Enter your full name.");
+        if (!/^9\d{9}$/.test(a.payout)) return kErr("err", "Enter a 10-digit GCash number, like 917 123 4567.");
+        if (!a.city) return kErr("err", "Enter your city or municipality.");
+        return kTry(b && b.dataset && b.dataset.act === "agentApply" ? b : m('.actions [data-act="agentApply"]'), "err", async () => {
+          ((s.agentMe = await cloud.agent.apply(a)), (s.ag = null), D(), window.scrollTo(0, 0));
+        });
+      },
       startReg: (a) => {
         a && a.closest && a.closest("#modal") && aa();
         // A button that already names a plan (home page pricing) skips the Plan step,
@@ -5499,6 +5550,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
       },
       regBack: () => {
         const a = s.reg;
+        if (a.forAgent && a.step === 1) return ((s.reg = null), (s.view = "landing"), D(), window.scrollTo(0, 0));
         ((a.step = a.step === 3 ? 0 : a.step - 1), D());
       },
       regNext: (b) => {
@@ -5520,7 +5572,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
           if (res.user && Array.isArray(res.user.identities) && !res.user.identities.length)
             throw new Error("An account with that email already exists. Sign in instead.");
           (a.owner = a.owner || a.fullName),
-            res.session ? (await kLoadAccount(res.user), (a.step = 3)) : (a.step = 2),
+            res.session ? (await kLoadAccount(res.user), a.forAgent ? ((s.reg = null), (s.view = "agentApply")) : (a.step = 3)) : (a.step = 2),
             D(),
             window.scrollTo(0, 0);
         });
@@ -5564,7 +5616,7 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
           } catch (e) {
             if (e.code !== "email_not_confirmed") throw e;
             // Registered but never confirmed: send a fresh code and continue registration.
-            ((s.reg = { step: 2, plan: "trial", fullName: "", email, name: "", owner: "", phone: "", brgy: "", city: "" }),
+            ((s.reg = { forAgent: s.afterAuth === "agent", step: 2, plan: "trial", fullName: "", email, name: "", owner: "", phone: "", brgy: "", city: "" }),
               await cloud.auth.resendSignup(email).catch(() => {}),
               (s.view = "register"),
               D(),
@@ -6320,6 +6372,26 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         "From the store's 3rd year on": "Mula ika-3 taon ng tindahan",
         "Agents ask for their money from their Kahera page. Send it by GCash within 24 to 48 hours.": "Humihingi ng bayad ang mga agent sa Kahera page nila. Ipadala ito sa GCash sa loob ng 24 hanggang 48 oras.",
         "No agents yet": "Wala pang agent",
+        "Become an agent": "Maging agent",
+        "Become a Kahera agent": "Maging Kahera agent",
+        "Agent details": "Detalye ng agent",
+        "It takes about 3 minutes. First, create the account you'll use to see your stores and withdraw what you earn.": "Mga 3 minuto lang ito. Gumawa muna ng account. Dito mo makikita ang mga tindahan mo at iwi-withdraw ang kinita mo.",
+        "Your agent code is ready right after this. No joining fee.": "Makukuha mo agad ang agent code mo pagkatapos nito. Walang joining fee.",
+        "Your GCash number": "GCash number mo",
+        "We send your earnings here. Check it carefully.": "Dito namin ipapadala ang kinita mo. Suriin nang mabuti.",
+        "You earn \u20b1100 when a store you signed up makes its first monthly payment (\u20b1249), or \u20b1996 if it pays yearly. Nothing is earned during its free trial.": "Kikita ka ng \u20b1100 kapag nagbayad ng unang buwanang plan (\u20b1249) ang tindahang na-sign up mo, o \u20b1996 kung taunan. Wala pang kita habang naka-free trial sila.",
+        "Get my agent code": "Kunin ang agent code ko",
+        "You're a Kahera agent": "Kahera agent ka na",
+        "Give your code or link to every store you sign up, so it counts as yours.": "Ibigay ang code o link mo sa bawat tindahang isa-sign up mo, para mabilang na sa iyo.",
+        "Your agent code": "Ang agent code mo",
+        "Your sign-up link": "Ang sign-up link mo",
+        "Next: read the 4 short lessons, then practise on the demo store before your first visit.": "Susunod: basahin ang 4 na maiikling aralin, tapos mag-practice sa demo store bago ang una mong bisita.",
+        "Open my agent page": "Buksan ang agent page ko",
+        "Read the agent guide": "Basahin ang gabay ng agent",
+        "Want to earn by signing up stores?": "Gusto mo bang kumita sa pag-sign up ng mga tindahan?",
+        "Enter a 10-digit GCash number, like 917 123 4567.": "Maglagay ng 10-digit na GCash number, tulad ng 917 123 4567.",
+        "This agent account was switched off. Message the Kahera page on Facebook.": "Naka-off ang agent account na ito. I-message ang Kahera page sa Facebook.",
+        "You can't use your own agent code for your own store. Leave the box empty.": "Hindi mo puwedeng gamitin ang sarili mong agent code sa sarili mong tindahan. Iwanang blangko.",
         "Add one to get their AG- code and sign-up link.": "Magdagdag para makuha ang AG- code at sign-up link nila.",
         "Owed to agents now": "Utang sa mga agent ngayon",
         "Owed now": "Utang ngayon",
@@ -7587,7 +7659,8 @@ import { helpView as kHelpView, maybeWelcome as kWelcome } from "./guide.js";
         }
       })());
     async function jt() {
-      const go = location.hash.match(/^#(signin|register)$/);
+      const go = location.hash.match(/^#(signin|register|agent)$/);
+      if (go && go[1] === "agent" && ["landing", "stores", "signin"].includes(s.view)) return (history.replaceState(null, "", location.pathname), za.agentStart());
       if (go && s.view === "landing") {
         history.replaceState(null, "", location.pathname);
         return go[1] === "signin" ? ((s.view = "signin"), D()) : za.startReg({ dataset: {} });

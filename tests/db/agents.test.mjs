@@ -224,3 +224,43 @@ test('admin can fix a forgotten code, but not after something was earned', async
   const fresh = await newStore();
   await rejects(db.rpc(admin, 'admin_set_store_referral', fresh.store.id, 'AG-2222'), /bad_ref_code/);
 });
+
+test('anyone with a confirmed email can become an agent on the site, with a code at once', async () => {
+  const user = await db.createUser('Self.Agent@Example.com');
+  const form = { name: ' Ana Reyes ', payout_number: '+63 917 222 3333', city: 'Marikina' };
+  await rejects(db.rpc(user, 'apply_as_agent', { ...form, name: ' ' }), /full_name_required/);
+  await rejects(db.rpc(user, 'apply_as_agent', { ...form, payout_number: '12345' }), /bad_gcash/);
+  await rejects(db.rpc(user, 'apply_as_agent', { ...form, city: '' }), /city_required/);
+  assert.equal(await db.rpc(user, 'my_agent'), null);
+
+  const me = await db.rpc(user, 'apply_as_agent', form);
+  assert.match(me.code, /^AG-[A-HJKMNP-Z2-9]{4}$/);
+  assert.deepEqual([me.name, me.payout_number, me.active, me.stores.length], ['Ana Reyes', '09172223333', true, 0]);
+  // Applying again changes nothing.
+  const again = await db.rpc(user, 'apply_as_agent', { ...form, name: 'Someone Else' });
+  assert.deepEqual([again.id, again.name], [me.id, 'Ana Reyes']);
+  const row = await agentRow(me.id);
+  assert.equal(row.email, 'self.agent@example.com');
+  assert.match(row.note, /Marikina/);
+
+  // The code works like any other.
+  const s = await newStore({ ref_code: me.code });
+  await pay(s, 'monthly');
+  assert.equal(Number((await db.rpc(user, 'my_agent')).owed_centavos), 10000);
+
+  // Not without a confirmed email; not after being switched off.
+  const late = await db.createUser('unconfirmed.agent@example.com', 'Late', { verified: false });
+  await rejects(db.rpc(late, 'apply_as_agent', form), /email_not_verified/);
+  await db.rpc(admin, 'admin_save_agent', { id: me.id, name: row.name, email: row.email, active: false });
+  await rejects(db.rpc(user, 'apply_as_agent', form), /agent_inactive/);
+});
+
+test('an agent cannot use their own code on their own store', async () => {
+  const user = await db.createUser('owner.agent@example.com');
+  const me = await db.rpc(user, 'apply_as_agent', { name: 'Ben', payout_number: '09173334444', city: 'Pasig' });
+  await rejects(db.rpc(user, 'create_store', { name: 'Mine', ref_code: me.code }), /own_agent_code/);
+  const [{ n }] = await db.sql(`select count(*)::int n from public.stores where owner_id = $1`, [user.id]);
+  assert.equal(n, 0);
+  const store = await db.rpc(user, 'create_store', { name: 'Mine' });
+  await rejects(db.rpc(admin, 'admin_set_store_referral', store.id, me.code), /own_agent_code/);
+});

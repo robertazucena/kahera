@@ -273,3 +273,6 @@ a.navlink{text-decoration:none;display:inline-flex;align-items:center}
 .kad .kag-callout .li{flex-wrap:wrap}.kad .kag-callout .li>div:last-child{width:100%;justify-content:space-between}
 .adminbar .right .btn{font-size:0;gap:0;padding:0 11px}
 }
+
+/* Agent sign-up: full-width buttons on a phone */
+@media (max-width:560px){.kag-link{display:flex;flex-direction:column;align-items:stretch}.kag-link .btn{width:100%;min-height:48px;flex:none}.kag-acts{flex-direction:column-reverse;align-items:stretch}.kag-acts .btn{width:100%;justify-content:center}}

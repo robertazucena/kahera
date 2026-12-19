@@ -136,10 +136,11 @@ function home() {
   return `<section class="hero">
     ${AGENT_PAGE ? `<p class="eyebrow">${T('Kahera agent guide', 'Gabay para sa Kahera agent')}</p>
     <h1>${T('Sign up stores. Earn on every payment.', 'Mag-sign up ng tindahan. Kumita sa bawat bayad.')}</h1>
-    <p class="lede">${T('Four short lessons for Kahera agents: how you earn, signing up a store, tracking your stores, and getting paid to your GCash.', 'Apat na maiikling aralin para sa Kahera agent: paano ka kikita, pag-sign up ng tindahan, pagbabantay sa mga tindahan mo, at pagtanggap ng bayad sa GCash.')}</p>
+    <p class="lede">${T('Help sari-sari stores start with Kahera and get ₱100 when a store makes its first monthly payment, then a share of each payment after. No joining fee. Apply here and get your agent code at once.', 'Tulungan ang mga sari-sari store na magsimula sa Kahera. May ₱100 ka kapag nagbayad ang tindahan ng unang buwanang plan, at may bahagi ka sa bawat bayad pagkatapos. Walang joining fee. Mag-apply dito at kunin agad ang agent code mo.')}</p>
     <div class="hero-a">
-      <button class="btn primary lg" data-go="agent-earn">${ico('play', 18)}${T('Start: how agents earn', 'Simulan: paano kumikita ang agent')}</button>
-      <a class="btn ghost lg" style="color:var(--ink)" href="/#signin">${ico('user', 18)}${T('Open my agent page', 'Buksan ang agent page ko')}</a>` : `<p class="eyebrow">${T('Kahera Guide', 'Gabay sa Kahera')}</p>
+      <a class="btn primary lg" href="/#agent">${ico('user', 18)}${T('Become an agent', 'Maging agent')}</a>
+      <button class="btn ghost lg" style="color:var(--ink)" data-go="agent-earn">${ico('play', 18)}${T('How agents earn', 'Paano kumikita ang agent')}</button>
+      <a class="btn ghost lg" style="color:var(--ink)" href="/#signin">${T('Already an agent? Sign in', 'Agent ka na? Mag-sign in')}</a>` : `<p class="eyebrow">${T('Kahera Guide', 'Gabay sa Kahera')}</p>
     <h1>${T('Learn your store system in a few minutes.', 'Matutunan ang Kahera sa ilang minuto lang.')}</h1>
     <p class="lede">${T('Short, step-by-step lessons for owners and cashiers of sari-sari stores. Tap a lesson and follow along on the phone.', 'Maiikling aralin para sa may-ari at kahera ng sari-sari store. Pumili ng aralin at sundan sa phone.')}</p>
     <div class="hero-a">
@@ -178,7 +179,7 @@ function cta() {
       <p>${T('Show owners a real sale, sukli and utang on your own phone. The demo store already has paninda, and nothing you do there touches a real store.', 'Ipakita sa may-ari ang totoong benta, sukli at utang sa sarili mong phone. May paninda na ang demo store, at walang epekto sa totoong tindahan ang gagawin mo roon.')}</p>` : `<p class="cta-eb">${T('Free to try', 'Libreng subukan')}</p>
       <h2>${T('Run your tindahan the easy way.', 'Patakbuhin ang tindahan nang madali.')}</h2>
       <p>${T('Play with the demo store first. It already has paninda, sales and utang, and nothing you do there touches a real store.', 'Subukan muna ang demo store. May paninda, benta at utang na ito, at walang epekto sa totoong tindahan ang gagawin mo roon.')}</p>`}
-      <div class="cta-a"><a class="cta-btn" href="/">${T('Try the demo store', 'Subukan ang demo store')}${ico('chev', 18)}</a>${AGENT_PAGE ? `<a class="cta-link" href="/#signin">${T('Open my agent page', 'Buksan ang agent page ko')}</a>` : `<a class="cta-link" href="/">${T('Register your store', 'I-register ang tindahan')}</a>`}</div>
+      <div class="cta-a"><a class="cta-btn" href="/">${T('Try the demo store', 'Subukan ang demo store')}${ico('chev', 18)}</a>${AGENT_PAGE ? `<a class="cta-link" href="/#agent">${T('Become an agent', 'Maging agent')}</a>` : `<a class="cta-link" href="/">${T('Register your store', 'I-register ang tindahan')}</a>`}</div>
       <ul class="cta-pts">${[T('Free trial', 'Libreng trial'), T('Works without internet', 'Gumagana kahit walang internet'), T('Tagalog and English', 'Tagalog at English')].map((x) => `<li>${ico('check', 14)}${x}</li>`).join('')}</ul>
     </div>
     <div class="cta-art" aria-hidden="true">

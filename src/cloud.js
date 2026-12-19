@@ -57,6 +57,11 @@ const MESSAGES = {
   bad_ref_code: 'That agent or referral code doesn\'t exist. Check it, or leave the box empty.',
   own_ref_code: 'You can\'t use the code of your own store.',
   agent_name_required: 'Enter the agent\'s name.',
+  full_name_required: 'Enter your full name.',
+  bad_gcash: 'Enter a 10-digit GCash number, like 917 123 4567.',
+  city_required: 'Enter your city or municipality.',
+  agent_inactive: 'This agent account was switched off. Message the Kahera page on Facebook.',
+  own_agent_code: 'You can\'t use your own agent code for your own store. Leave the box empty.',
   nothing_owed: 'This agent has nothing to be paid yet.',
   already_earned: 'A commission or free month was already given for this store, so its code can\'t change.',
   store_not_found: 'Store not found.',
@@ -408,7 +413,13 @@ const agentWithdrawal = (w) => (w ? { id: w.id, amt: Number(w.amount_centavos) /
 export const agent = {
   /** The signed-in user's agent record (null if they are not an agent). */
   async mine() {
-    const a = await rpc('my_agent');
+    return this.fields(await rpc('my_agent'));
+  },
+  /** Become an agent: { name, payout, city }. Their code is ready at once. */
+  async apply(a) {
+    return this.fields(await rpc('apply_as_agent', { p: { name: a.name, payout_number: a.payout, city: a.city } }));
+  },
+  fields(a) {
     if (!a) return null;
     return {
       id: a.id,
